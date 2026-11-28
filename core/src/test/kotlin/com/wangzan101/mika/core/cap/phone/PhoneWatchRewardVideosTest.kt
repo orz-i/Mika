@@ -634,6 +634,56 @@ class PhoneWatchRewardVideosTest {
     }
 
     /**
+     * 阶梯九格全领完之后，卡片右侧写的是「已领取」，而它下面还是并排着
+     * 「完成 3 个广告任务」「完成 1 个广告任务」「做任务得白泽宇航员装扮」各自的「去完成」。
+     *
+     * 这些「去完成」离「激励任务」标题都差着好几百像素，不是这一块的入口。旧代码会把它们
+     * 当成入口点下去，广告照播、奖励记在别的任务上，这一块永远判不出完成。
+     */
+    @Test
+    fun stopsWhenTheIncentiveCardSaysAlreadyClaimed() = runTest {
+        val dispatcher = toolDispatcher(FakeScreen())
+        val taps = mutableListOf<String>()
+        val fake = SubActions { call ->
+            when (call.name) {
+                "phone_query" -> when (text(call.argsJson)) {
+                    // 灰按钮：查询词命中「领取」，但元素自己写的是「已领取」
+                    "领取" -> reply(listOf(match("已领取", "@gray")))
+                    "激励任务" -> reply(listOf(match("激励任务", "@title", listOf(100, 690, 400, 770))))
+                    "去完成" -> reply(listOf(
+                        match("去完成", "@go-3ads", listOf(900, 1280, 1150, 1360)),
+                        match("去完成", "@go-1ad", listOf(900, 1720, 1150, 1800)),
+                        match("去完成", "@go-dress", listOf(900, 2160, 1150, 2240)),
+                    ))
+                    "已领取" -> reply(listOf(match("已领取", "@claimed", listOf(900, 700, 1150, 780))))
+                    "惊喜礼包" -> reply(listOf(match("惊喜礼包", "@label", listOf(200, 860, 400, 900))))
+                    else -> reply(emptyList())
+                }
+                "phone_tap", "phone_gesture" -> {
+                    taps += call.argsJson
+                    ToolExecution(buildJsonObject { put("ok", true) })
+                }
+                "phone_diagnose" -> ToolExecution(buildJsonObject { put("ok", true); put("currentApp", HOST) })
+                else -> ToolExecution(buildJsonObject { put("ok", false) })
+            }
+        }
+
+        val r = dispatcher.execute(
+            Part.ToolCall("c1", "phone_watch_reward_videos", """{"taskText":"惊喜礼包","rounds":3}"""),
+            ActionPass(),
+            sub = fake,
+        )
+
+        assertEquals("done", r.content["stopped"]!!.jsonPrimitive.content)
+        assertEquals(0, r.content["taps"]!!.jsonPrimitive.int)
+        assertEquals(0, r.content["watched"]!!.jsonPrimitive.int)
+        assertTrue(taps.none {
+            it.contains("@gray") || it.contains("@label") ||
+                it.contains("@go-3ads") || it.contains("@go-1ad") || it.contains("@go-dress")
+        })
+    }
+
+    /**
      * 横版素材的 ✕ 不在 OCR 里，但在无障碍树里：优量汇给它的 content-desc 是「点击退出关闭视频」，
      * 还带 ref。2026-11 实测整屏只有这一个可点元素——按坐标猜只会在 2772×1272 上乱戳。
      */

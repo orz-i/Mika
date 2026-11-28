@@ -120,6 +120,23 @@ private const val TASK_TITLE = "激励任务"
  */
 private const val ENTRY_TEXTS = "去完成,立即做任务,做任务"
 
+/**
+ * 「激励任务」这一块整块领完之后，卡片右侧按钮上的文字。
+ *
+ * 它不是入口：点它页面不动，而且说明九阶已经全领完了。真机上就是靠它认「今天没活了」——
+ * 否则会去点下面「完成 3 个广告任务」「完成 1 个广告任务」那几行各自的「去完成」，
+ * 广告照播、奖励记在别的任务上，这一块永远判不出 `done`。
+ */
+private const val CLAIMED_TEXTS = "已领取,明天再来,明日再来"
+
+/**
+ * 「和标题同一行」的容差（像素）。
+ *
+ * 福利中心的卡片右侧入口和卡片左上角的标题基本一条水平线；下面几条独立任务
+ * （`完成 3 个广告任务` 之类）各自的「去完成」差着好几百像素，不能算同一个入口。
+ */
+private const val ROW_TOLERANCE = 320
+
 /** 一次运行里给子动作编的号，作用域仅限本次调用；顺带记下最近一屏的尺寸。 */
 private class Steps {
     var n = 0
@@ -224,6 +241,14 @@ internal object PhoneWatchRewardVideos : PhoneTool {
             //    右侧那个「去完成」。2026-11 起「激励任务」整块只有一个「去完成」，
             //    所以先认它，认不到才退回阶梯文字。
             if (taskTexts.isEmpty()) { stopped = "nothing_to_watch"; break }
+            // 先认「这一块今天领满了」：卡片右侧那个按钮和「激励任务」标题在同一行，
+            // 写着「已领取」就没有入口可点了。必须放在 findEntry 前面——下面几条独立任务
+            // （「完成 3 个广告任务」之类）的「去完成」离标题也不算远，先找入口就会点错它们，
+            // 广告照播、奖励记在别处，这一块永远判不出完成。
+            if (incentiveClaimed(sub, ctx, steps)) {
+                stopped = "done"
+                break
+            }
             val entry = findEntry(sub, ctx, steps, taskTexts)
             val target = entry ?: find(sub, ctx, steps, taskTexts)
             if (target == null) { stopped = "task_not_found"; break }
@@ -691,6 +716,24 @@ internal object PhoneWatchRewardVideos : PhoneTool {
     }
 
     /**
+     * 「激励任务」这一块今天是不是已经领满了。
+     *
+     * 判据是卡片右侧那个按钮的文字：它跟标题在同一条水平线上，写着「已领取」「明天再来」这类字。
+     * 不能只看「屏上有没有已领取」——别的任务也可能已经领过，那会把还有阶梯要走的一天误判成收工。
+     *
+     * 查询顺序同样是为了 ref 不过期：标题先查，按钮后查。
+     */
+    private suspend fun incentiveClaimed(sub: SubActions, ctx: ToolContext, steps: Steps): Boolean {
+        val anchor = find(sub, ctx, steps, listOf(TASK_TITLE)) ?: return false
+        if (anchor.bounds.size < 4) return false
+        val ay = (anchor.bounds[1] + anchor.bounds[3]) / 2
+        val claimed = find(sub, ctx, steps, split(CLAIMED_TEXTS)) ?: return false
+        if (claimed.bounds.size < 4) return false
+        val cy = (claimed.bounds[1] + claimed.bounds[3]) / 2
+        return kotlin.math.abs(cy - ay) < ROW_TOLERANCE
+    }
+
+    /**
      * 「激励任务」这张卡片右侧的「去完成」。
      *
      * 2026-11 起福利中心把任务入口收成了卡片右侧一个「去完成」，阶梯上的奖励名只是标签，
@@ -712,10 +755,16 @@ internal object PhoneWatchRewardVideos : PhoneTool {
         if (anchor == null) return entries.first()
         if (anchor.bounds.size < 4) return entries.first()
         val ay = (anchor.bounds[1] + anchor.bounds[3]) / 2
-        return entries.filter { it.bounds.size >= 4 }
-            .minByOrNull { hit -> kotlin.math.abs((hit.bounds[1] + hit.bounds[3]) / 2 - ay) }
-            ?.takeIf { hit -> kotlin.math.abs((hit.bounds[1] + hit.bounds[3]) / 2 - ay) < 1200 }
-            ?: entries.first()
+        // 只认「和标题同一行」的按钮：卡片右侧那个入口跟左上角标题基本一条水平线，
+        // 下面几条独立任务各自的「去完成」差着好几百像素。以前阈值放到 1200px，
+        // 而且最后还会 `?: entries.first()` 兜回一个，于是阶梯领完之后一直去点别人的「去完成」，
+        // 广告照播、奖励记在别的任务上。
+        return entries.asSequence()
+            .filter { it.bounds.size >= 4 }
+            .map { it to kotlin.math.abs((it.bounds[1] + it.bounds[3]) / 2 - ay) }
+            .filter { (_, dy) -> dy < ROW_TOLERANCE }
+            .minByOrNull { (_, dy) -> dy }
+            ?.first
     }
 
     private fun round(n: Int, what: String, label: String) = buildJsonObject {
