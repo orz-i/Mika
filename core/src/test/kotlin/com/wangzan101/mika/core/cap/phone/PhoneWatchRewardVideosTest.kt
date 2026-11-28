@@ -72,7 +72,7 @@ class PhoneWatchRewardVideosTest {
                     // 点任务格用的是位置（网页里的文字没有可点编号）
                     if (call.argsJson.contains("[60,40]")) phase = 1
                     // 点 CTA 之后人到了别的 App
-                    if (call.argsJson.contains("[500,706]")) app = "com.tencent.mm"
+                    if (call.argsJson.contains("[500,731]")) app = "com.tencent.mm"
                     ToolExecution(buildJsonObject { put("ok", true) })
                 }
                 // 任务格在 WebView 里没有可点编号，只有 OCR 的一行字
@@ -104,7 +104,7 @@ class PhoneWatchRewardVideosTest {
         // 任务格、CTA：一下按位置，一下按 CTA 位置；回来之后网页上的入口已经在了，不用再点 ✕
         assertEquals(2, r.content["taps"]!!.jsonPrimitive.int)
         assertTrue(taps[0].contains("\"paths\""))
-        assertTrue(taps[1].contains("[500,706]"))
+        assertTrue(taps[1].contains("[500,731]"))
         assertEquals(HOST, app)
     }
 
@@ -127,7 +127,7 @@ class PhoneWatchRewardVideosTest {
                 "phone_tap", "phone_gesture" -> {
                     taps += call.argsJson
                     if (call.argsJson.contains("@e1")) phase = 1
-                    if (call.argsJson.contains("[500,706]")) app = "com.hihonor.intentresolver"
+                    if (call.argsJson.contains("[500,731]")) app = "com.hihonor.intentresolver"
                     if (call.argsJson.contains("@cancel")) { app = HOST; phase = 2 }
                     ToolExecution(buildJsonObject { put("ok", true) })
                 }
@@ -175,7 +175,7 @@ class PhoneWatchRewardVideosTest {
                 "phone_tap", "phone_gesture" -> {
                     taps += call.argsJson
                     when {
-                        call.argsJson.contains("[500,706]") -> dialogUp = true
+                        call.argsJson.contains("[500,731]") -> dialogUp = true
                         call.argsJson.contains("@cancel") -> { dialogUp = false; phase = 2 }
                         call.argsJson.contains("@e1") -> phase = 1
                     }
@@ -223,7 +223,7 @@ class PhoneWatchRewardVideosTest {
                 "phone_tap", "phone_gesture" -> {
                     taps += call.argsJson
                     when {
-                        call.argsJson.contains("[500,706]") -> dialogUp = true
+                        call.argsJson.contains("[500,731]") -> dialogUp = true
                         call.argsJson.contains("@deny") -> { dialogUp = false; phase = 2 }
                         call.argsJson.contains("@e1") -> phase = 1
                     }
@@ -266,7 +266,7 @@ class PhoneWatchRewardVideosTest {
                 "phone_tap", "phone_gesture" -> {
                     taps += call.argsJson
                     when {
-                        call.argsJson.contains("[500,706]") -> phase = 2
+                        call.argsJson.contains("[500,731]") -> phase = 2
                         call.argsJson.contains("@e1") -> phase = 1
                     }
                     ToolExecution(buildJsonObject { put("ok", true) })
@@ -310,7 +310,7 @@ class PhoneWatchRewardVideosTest {
                         // 标签点了什么也没发生，phase 不动
                         call.argsJson.contains("@label") -> Unit
                         call.argsJson.contains("@go") -> phase = 1
-                        call.argsJson.contains("[500,706]") -> phase = 2
+                        call.argsJson.contains("[500,731]") -> phase = 2
                     }
                     ToolExecution(buildJsonObject { put("ok", true) })
                 }
