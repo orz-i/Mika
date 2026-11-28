@@ -587,6 +587,53 @@ class PhoneWatchRewardVideosTest {
     }
 
     /**
+     * 真机上 `ad_timeout` 的直接原因：点了 CTA，可是既不弹「即将打开微信」这种确认框，
+     * 前台也没换（落地页开在广告自己的 WebView 里）。旧代码认为「什么都没发生」，
+     * 2.5 秒后就去点 ✕，广告判定「没浏览够 15 秒」，弹「现在退出就没有奖励哦」。
+     *
+     * 这条路必须照样把浏览时长耗满，哪怕屏幕上看不出任何变化。
+     */
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    @Test
+    fun waitsOutTheBrowseWindowWhenTheLandingPageStaysInsideTheAd() = runTest {
+        val dispatcher = toolDispatcher(FakeScreen())
+        val taps = mutableListOf<String>()
+        var phase = 0
+        val fake = SubActions { call ->
+            when (call.name) {
+                "phone_query" -> when (text(call.argsJson)) {
+                    "惊喜礼包" -> if (phase == 1) reply(emptyList()) else reply(listOf(match("惊喜礼包", "@e1")))
+                    else -> reply(emptyList())
+                }
+                "phone_tap", "phone_gesture" -> {
+                    taps += call.argsJson
+                    when {
+                        call.argsJson.contains("@e1") -> phase = 1
+                        // 点了 CTA：广告里的落地页开了，但前台一直是起点
+                        call.argsJson.contains("[500,731]") -> phase = 2
+                    }
+                    ToolExecution(buildJsonObject { put("ok", true) })
+                }
+                "phone_diagnose" -> ToolExecution(buildJsonObject { put("ok", true); put("currentApp", HOST) })
+                else -> ToolExecution(buildJsonObject { put("ok", false) })
+            }
+        }
+
+        val r = dispatcher.execute(
+            Part.ToolCall("c1", "phone_watch_reward_videos", """{"taskText":"惊喜礼包","rounds":1}"""),
+            ActionPass(),
+            sub = fake,
+        )
+
+        assertEquals("round_limit", r.content["stopped"]!!.jsonPrimitive.content)
+        assertEquals(1, r.content["watched"]!!.jsonPrimitive.int)
+        val rounds = r.content["rounds"]!!.jsonArray.map { it.jsonObject["do"]!!.jsonPrimitive.content }
+        assertTrue(rounds.contains("browse"))
+        // 正片约 15.6 秒 + 浏览约 15.6 秒；没等浏览那段总时长到不了 30 秒
+        assertTrue("只等了 ${testScheduler.currentTime}ms，浏览时长没耗够", testScheduler.currentTime >= 30_000)
+    }
+
+    /**
      * 横版素材的 ✕ 不在 OCR 里，但在无障碍树里：优量汇给它的 content-desc 是「点击退出关闭视频」，
      * 还带 ref。2026-11 实测整屏只有这一个可点元素——按坐标猜只会在 2772×1272 上乱戳。
      */

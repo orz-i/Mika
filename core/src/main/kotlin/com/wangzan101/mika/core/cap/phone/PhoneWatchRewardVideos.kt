@@ -311,6 +311,7 @@ internal object PhoneWatchRewardVideos : PhoneTool {
         // 3. 点 CTA，让广告记下「跳出去了」，再待够时长
         var target: String? = null
         var dialog: Hit? = null
+        var ctaTapped = false
         if (host != null) {
             // 先按屏上的字找 CTA；读不到字才退回固定位置戳
             val cta = pickCta(screenWords(sub, ctx, steps))
@@ -318,6 +319,7 @@ internal object PhoneWatchRewardVideos : PhoneTool {
             for ((x, y) in points) {
                 if (!tapAt(sub, ctx, steps, x, y)) return AdRun("tap_failed", taps)
                 taps++
+                ctaTapped = true
                 trace += round(n, "cta", cta?.text?.take(20) ?: "$x,$y")
                 delay(CTA_SETTLE_MS)
                 // 先认框、再看前台：确认框弹出来的这一刻，广告那边已经把「用户点了跳转」记上了，
@@ -362,6 +364,13 @@ internal object PhoneWatchRewardVideos : PhoneTool {
             trace += round(n, "back", "$backs")
             // 退不回来就别接着点了：后面每一下都会落在别人家的界面上
             if (foreground(sub, ctx, steps) != host) return AdRun("stuck_outside", taps)
+        } else if (ctaTapped) {
+            // 点了 CTA，可既没弹跳转确认框，前台也没换——落地页开在广告自己的 WebView 里。
+            // 2026-11 的学而思素材就是这样：广告计的是「在落地页停留 15 秒」，
+            // 不看前台是谁。以前这条路会立刻去关广告，结果弹「现在退出就没有奖励哦」，
+            // 三轮打完走 `ad_timeout`，一整支广告白放。所以这里照样把时长耗满。
+            trace += round(n, "browse", "in_ad")
+            repeat(BROWSE_POLLS) { delay(POLL_MS) }
         }
 
         // 4. 关掉广告，回到网页。
