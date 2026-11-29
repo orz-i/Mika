@@ -47,18 +47,29 @@ private const val BROWSE_POLLS = 13
 /** 点一下 CTA 之后等这么久，看有没有离开当前 App。 */
 private const val CTA_SETTLE_MS = 2_500L
 
+/**
+ * 广告刚盖上来读不到 CTA 时，再读几次屏。
+ *
+ * 素材是淡入的，第一次 `phone_observe` 常常一个 CTA 字都读不出来；这时如果直接按兜底坐标戳，
+ * 五下十有八九全空（真机上就这么废掉过一整支广告），等挽留页弹出来反而又读得到字了。
+ * 所以先重读几次，每次隔一个 `POLL_MS`。
+ */
+private const val CTA_REREADS = 3
+
 /** 点一下 ✕ 之后等这么久，看回没回到网页。 */
 private const val CLOSE_SETTLE_MS = 2_000L
 
 /**
- * 读不到 CTA 文字时的兜底位置（千分比），从上往下试。
+ * 读不到 CTA 文字时按这几个位置戳（千分比），从上往下试。
  *
- * 2026-11 真机实测：学而思（优量汇）素材的 CTA 中心在 (499,731)，点下去能进落地页；
- * 706 差 25‰ 就落在按钮上沿之外，一整支广告作废。所以 731 排第一。
- * 微信小游戏那批竖版卡片 CTA 在底部 y≈706‰（比学而思高一档），706 留作第二个。
- * 之前按 y=800 戳在卡片下方的空白里，三次都没中。
+ * 只留两个有真机依据的：
+ * - 学而思（优量汇）2026-11 那批素材，CTA 中心在 (499,731)，点下去确实进了落地页；
+ * - 微信小游戏那批竖版卡片在 y≈706，706 差 25‰ 就落到按钮上沿之外，所以排第二。
+ *
+ * 690 / 770 / 800 是早期按「卡片大概在底部」瞎猜的，从没有过一次真机命中。
+ * 2026-11 有两支广告在这三个位置上各戳了 7 秒多，一次没中，白等了一场。
  */
-private val CTA_POINTS = listOf(500 to 731, 500 to 706, 500 to 690, 500 to 770, 500 to 800)
+private val CTA_POINTS = listOf(500 to 731, 500 to 706)
 
 /**
  * 广告里那个「点了就走」的按钮，按优先级。
@@ -346,14 +357,36 @@ internal object PhoneWatchRewardVideos : PhoneTool {
         var dialog: Hit? = null
         var ctaTapped = false
         if (host != null) {
-            // 先按屏上的字找 CTA；读不到字才退回固定位置戳
-            val cta = pickCta(screenWords(sub, ctx, steps))
-            val points = if (cta != null) listOf(cta.x to cta.y) else CTA_POINTS
-            for ((x, y) in points) {
+            // 广告刚盖上来那一刻素材还在淡入，第一次读屏经常一个字都读不到。
+            // 2026-11 真机上有一整支就是这么废掉的：读到 null → 五个兜底坐标挨个落空 →
+            // 关了三次 ✕、弹出「现在退出就没有奖励哦」→ 白跑。可等到挽留页那会儿，
+            // 同一屏又能读到「去微信看看」，说明字一直都在，只是读早了。
+            // 所以读不到就隔一会儿再读，多花三四秒，比放掉一支广告划算。
+            var cta = pickCta(screenWords(sub, ctx, steps))
+            var reread = 0
+            while (cta == null && reread < CTA_REREADS) {
+                reread++
+                delay(POLL_MS)
+                cta = pickCta(screenWords(sub, ctx, steps))
+            }
+            // 记的是「为了等字出现多读了几次」，0 表示第一眼就看到了
+            if (reread > 0) trace += round(n, "cta_wait", "$reread")
+            val hit = cta
+            // 文字中心只算第一次尝试，没反应就接着按实测坐标戳。
+            // OCR 给的是文字框的中心，而可点区域是卡片渲染出来的那块，两者差几十像素很常见；
+            // 以前这里二选一（有字就不试兜底坐标），等于把兜底表废掉了。
+            val points = buildList {
+                if (hit != null) add(hit.x to hit.y)
+                for (p in CTA_POINTS) if (p != hit?.let { it.x to it.y }) add(p)
+            }
+            for ((i, point) in points.withIndex()) {
+                val (x, y) = point
                 if (!tapAt(sub, ctx, steps, x, y)) return AdRun("tap_failed", taps)
                 taps++
                 ctaTapped = true
-                trace += round(n, "cta", cta?.text?.take(20) ?: "$x,$y")
+                // 第一下按字点的，日志留字方便对照；后面按坐标点的，记坐标
+                val where = if (i == 0 && hit != null) hit.text.take(20) else "$x,$y"
+                trace += round(n, "cta", where)
                 delay(CTA_SETTLE_MS)
                 // 先认框、再看前台：确认框弹出来的这一刻，广告那边已经把「用户点了跳转」记上了，
                 // 而人还留在原地。有的系统确认框会换前台（变成 intentresolver），有的不换，

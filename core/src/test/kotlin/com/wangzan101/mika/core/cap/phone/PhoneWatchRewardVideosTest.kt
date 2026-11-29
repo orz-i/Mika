@@ -382,6 +382,68 @@ class PhoneWatchRewardVideosTest {
     }
 
     /**
+     * 广告刚盖上来，素材还在淡入，第一次读屏一个 CTA 字都读不到。
+     *
+     * 2026-11 真机上有一整支就是这么废掉的：读到 null → 五个兜底坐标挨个落空 →
+     * 关了三次 ✕ → 弹「现在退出就没有奖励哦」→ 白跑。可等到挽留页弹出来那会儿，
+     * 同一屏又能读到「去微信看看」，说明字一直都在，只是头一次读早了。
+     */
+    @Test
+    fun rereadsTheAdWhenTheCtaTextIsNotThereYet() = runTest {
+        val dispatcher = toolDispatcher(FakeScreen())
+        val taps = mutableListOf<String>()
+        var phase = 0
+        var app = HOST
+        var reads = 0
+        val fake = SubActions { call ->
+            when (call.name) {
+                "phone_query" -> when (text(call.argsJson)) {
+                    "去完成" -> reply(listOf(match("去完成", "@go")))
+                    "惊喜礼包" -> if (phase == 1) reply(emptyList()) else reply(listOf(match("惊喜礼包", "@e1")))
+                    "激励任务" -> if (phase == 1) reply(emptyList()) else reply(listOf(match("激励任务", "@title")))
+                    else -> reply(emptyList())
+                }
+                "phone_observe" -> {
+                    reads++
+                    ToolExecution(buildJsonObject {
+                        put("ok", true)
+                        // 第一眼什么都没有：素材还在淡入
+                        if (reads == 1) {
+                            put("visibleText", JsonArray(emptyList()))
+                        } else {
+                            put("visibleText", JsonArray(listOf(
+                                buildJsonObject { put("text", "去微信立即玩小游戏"); put("center", JsonArray(listOf(JsonPrimitive(500), JsonPrimitive(680)))) },
+                            )))
+                        }
+                    })
+                }
+                "phone_tap", "phone_gesture" -> {
+                    taps += call.argsJson
+                    when {
+                        call.argsJson.contains("@go") -> phase = 1
+                        call.argsJson.contains("[500,680]") -> { app = "com.tencent.mm"; phase = 2 }
+                    }
+                    ToolExecution(buildJsonObject { put("ok", true) })
+                }
+                "phone_diagnose" -> ToolExecution(buildJsonObject { put("ok", true); put("currentApp", app) })
+                "phone_back" -> { app = HOST; ToolExecution(buildJsonObject { put("ok", true) }) }
+                else -> ToolExecution(buildJsonObject { put("ok", false) })
+            }
+        }
+
+        val r = dispatcher.execute(
+            Part.ToolCall("c1", "phone_watch_reward_videos", """{"taskText":"惊喜礼包","rounds":1}"""),
+            ActionPass(),
+            sub = fake,
+        )
+
+        assertTrue("读不到 CTA 得再读一次", reads >= 2)
+        assertTrue("重读之后按字点", taps.any { it.contains("[500,680]") })
+        assertTrue("重读读到了就别去戳兜底坐标", taps.none { it.contains("[500,731]") })
+        assertEquals(1, r.content["watched"]!!.jsonPrimitive.int)
+    }
+
+    /**
      * 挽留弹窗盖上来时，别去点落地页底部那个「去微信看看」。
      *
      * 2026-11 真机凑到的这一屏：弹窗里「点击去浏览」在 y≈611，落地页底部还有个
@@ -437,6 +499,54 @@ class PhoneWatchRewardVideosTest {
         assertTrue("弹窗里那个「点击去浏览」才是能点的", taps.any { it.contains("[499,611]") })
         assertTrue("别去点被遮罩盖住的落地页按钮", taps.none { it.contains("[498,876]") })
         assertEquals(1, r.content["watched"]!!.jsonPrimitive.int)
+    }
+
+    /**
+     * 三次重读都读不到 CTA 时，兜底坐标只戳实测过的两个。
+     *
+     * 690 / 770 / 800 是早期按「卡片大概在底部」猜的，从没有一次真机命中；
+     * 2026-11 有两支广告在那三个位置上白戳了 7 秒多，一次没中。
+     */
+    @Test
+    fun tapsOnlyTheMeasuredPointsWhenTheCtaStaysUnreadable() = runTest {
+        val dispatcher = toolDispatcher(FakeScreen())
+        val taps = mutableListOf<String>()
+        var phase = 0
+        val fake = SubActions { call ->
+            when (call.name) {
+                "phone_query" -> when (text(call.argsJson)) {
+                    "去完成" -> reply(listOf(match("去完成", "@go")))
+                    "惊喜礼包" -> if (phase == 1) reply(emptyList()) else reply(listOf(match("惊喜礼包", "@e1")))
+                    "激励任务" -> if (phase == 1) reply(emptyList()) else reply(listOf(match("激励任务", "@title")))
+                    else -> reply(emptyList())
+                }
+                // 广告页整屏一个字都读不出来，重读多少次都一样
+                "phone_observe" -> ToolExecution(buildJsonObject {
+                    put("ok", true)
+                    put("visibleText", JsonArray(emptyList()))
+                })
+                "phone_tap", "phone_gesture" -> {
+                    taps += call.argsJson
+                    if (call.argsJson.contains("@go")) phase = 1
+                    ToolExecution(buildJsonObject { put("ok", true) })
+                }
+                "phone_diagnose" -> ToolExecution(buildJsonObject { put("ok", true); put("currentApp", HOST) })
+                "phone_back" -> ToolExecution(buildJsonObject { put("ok", true) })
+                else -> ToolExecution(buildJsonObject { put("ok", false) })
+            }
+        }
+
+        dispatcher.execute(
+            Part.ToolCall("c1", "phone_watch_reward_videos", """{"taskText":"惊喜礼包","rounds":1}"""),
+            ActionPass(),
+            sub = fake,
+        )
+
+        // 关闭按钮的候选都在右上角（920 一带），按 [500, 前缀就能把 CTA 那几下单独拎出来
+        val ctaTaps = taps.filter { it.contains("[500,") }
+        assertEquals("读不到字时就戳实测过的两个位置", 2, ctaTaps.size)
+        assertTrue(ctaTaps[0].contains("[500,731]"))
+        assertTrue(ctaTaps[1].contains("[500,706]"))
     }
 
     @Test
@@ -510,6 +620,7 @@ class PhoneWatchRewardVideosTest {
         val dispatcher = toolDispatcher(FakeScreen())
         val taps = mutableListOf<String>()
         var phase = 0
+        var app = HOST
         val fake = SubActions { call ->
             when (call.name) {
                 "phone_query" -> when (text(call.argsJson)) {
@@ -530,11 +641,13 @@ class PhoneWatchRewardVideosTest {
                     taps += call.argsJson
                     when {
                         call.argsJson.contains("@go") -> phase = 1
-                        call.argsJson.contains("[500,706]") -> phase = 2
+                        // 第一下按文字中心点下去就进了微信：后面的兜底坐标一下都不该再试
+                        call.argsJson.contains("[500,706]") -> { app = "com.tencent.mm"; phase = 2 }
                     }
                     ToolExecution(buildJsonObject { put("ok", true) })
                 }
-                "phone_diagnose" -> ToolExecution(buildJsonObject { put("ok", true); put("currentApp", HOST) })
+                "phone_diagnose" -> ToolExecution(buildJsonObject { put("ok", true); put("currentApp", app) })
+                "phone_back" -> { app = HOST; ToolExecution(buildJsonObject { put("ok", true) }) }
                 else -> ToolExecution(buildJsonObject { put("ok", false) })
             }
         }
@@ -546,7 +659,61 @@ class PhoneWatchRewardVideosTest {
         )
 
         assertTrue(taps.any { it.contains("[500,706]") })
-        assertTrue(taps.none { it.contains("[500,800]") })
+        assertTrue("文字点就已经跳出去了，不该再按兜底坐标戳", taps.none { it.contains("[500,731]") })
+        assertEquals(1, r.content["watched"]!!.jsonPrimitive.int)
+    }
+
+    /**
+     * OCR 读出来的文字中心不一定是按钮热区。
+     *
+     * 2026-11 的学而思素材就是这样：屏上明明读得到「去微信立即玩小游戏」，按它的中心点下去
+     * 既不弹跳转框、前台也没换，连着两轮白跑——文字框比真正能点的那块高了六七十像素。
+     * 以前这里二选一（有字就不试兜底坐标），等于把整张表废掉；现在文字点只算第一下。
+     */
+    @Test
+    fun fallsBackToTheTapGridWhenTheTextCenterMisses() = runTest {
+        val dispatcher = toolDispatcher(FakeScreen())
+        val taps = mutableListOf<String>()
+        var phase = 0
+        var app = HOST
+        val fake = SubActions { call ->
+            when (call.name) {
+                "phone_query" -> when (text(call.argsJson)) {
+                    "去完成" -> reply(listOf(match("去完成", "@go")))
+                    "惊喜礼包" -> if (phase == 1) reply(emptyList()) else reply(listOf(match("惊喜礼包", "@e1")))
+                    "激励任务" -> if (phase == 1) reply(emptyList()) else reply(listOf(match("激励任务", "@title")))
+                    else -> reply(emptyList())
+                }
+                "phone_observe" -> ToolExecution(buildJsonObject {
+                    put("ok", true)
+                    put("visibleText", JsonArray(listOf(
+                        buildJsonObject { put("text", "开玩 15秒 小游戏"); put("center", JsonArray(listOf(JsonPrimitive(500), JsonPrimitive(250)))) },
+                        // 文字框中心偏上，真正能点的那块在 731
+                        buildJsonObject { put("text", "去微信立即玩小游戏"); put("center", JsonArray(listOf(JsonPrimitive(500), JsonPrimitive(660)))) },
+                    )))
+                })
+                "phone_tap", "phone_gesture" -> {
+                    taps += call.argsJson
+                    when {
+                        call.argsJson.contains("@go") -> phase = 1
+                        call.argsJson.contains("[500,731]") -> { app = "com.tencent.mm"; phase = 2 }
+                    }
+                    ToolExecution(buildJsonObject { put("ok", true) })
+                }
+                "phone_diagnose" -> ToolExecution(buildJsonObject { put("ok", true); put("currentApp", app) })
+                "phone_back" -> { app = HOST; ToolExecution(buildJsonObject { put("ok", true) }) }
+                else -> ToolExecution(buildJsonObject { put("ok", false) })
+            }
+        }
+
+        val r = dispatcher.execute(
+            Part.ToolCall("c1", "phone_watch_reward_videos", """{"taskText":"惊喜礼包","rounds":1}"""),
+            ActionPass(),
+            sub = fake,
+        )
+
+        assertTrue("先按文字中心点一下", taps.any { it.contains("[500,660]") })
+        assertTrue("文字点没中，得接着按 731 戳", taps.any { it.contains("[500,731]") })
         assertEquals(1, r.content["watched"]!!.jsonPrimitive.int)
     }
 
