@@ -381,6 +381,64 @@ class PhoneWatchRewardVideosTest {
         assertEquals(1, r.content["watched"]!!.jsonPrimitive.int)
     }
 
+    /**
+     * 挽留弹窗盖上来时，别去点落地页底部那个「去微信看看」。
+     *
+     * 2026-11 真机凑到的这一屏：弹窗里「点击去浏览」在 y≈611，落地页底部还有个
+     * 「去微信看看」在 y≈876——它被遮罩挡着，点上去一点反应都没有。`pickCta` 原来
+     * 按 `CTA_TEXTS` 的书写顺序认，先命中「去微信看看」，整支广告就这么空转掉了。
+     */
+    @Test
+    fun tapsTheBrowseButtonInsideTheRetentionSheet() = runTest {
+        val dispatcher = toolDispatcher(FakeScreen())
+        val taps = mutableListOf<String>()
+        var phase = 0
+        var app = HOST
+        val fake = SubActions { call ->
+            when (call.name) {
+                "phone_query" -> when (text(call.argsJson)) {
+                    "去完成" -> reply(listOf(match("去完成", "@go")))
+                    "惊喜礼包" -> if (phase == 1) reply(emptyList()) else reply(listOf(match("惊喜礼包", "@e1")))
+                    "激励任务" -> if (phase == 1) reply(emptyList()) else reply(listOf(match("激励任务", "@title")))
+                    else -> reply(emptyList())
+                }
+                "phone_observe" -> ToolExecution(buildJsonObject {
+                    put("ok", true)
+                    put("visibleText", JsonArray(listOf(
+                        buildJsonObject { put("text", "现在退出"); put("center", JsonArray(listOf(JsonPrimitive(281), JsonPrimitive(375)))) },
+                        buildJsonObject { put("text", "就没有奖励哦"); put("center", JsonArray(listOf(JsonPrimitive(329), JsonPrimitive(403)))) },
+                        buildJsonObject { put("text", "点击广告浏览 0秒"); put("center", JsonArray(listOf(JsonPrimitive(498), JsonPrimitive(497)))) },
+                        buildJsonObject { put("text", "点击去浏览"); put("center", JsonArray(listOf(JsonPrimitive(499), JsonPrimitive(611)))) },
+                        buildJsonObject { put("text", "放弃奖励"); put("center", JsonArray(listOf(JsonPrimitive(497), JsonPrimitive(681)))) },
+                        // 落地页底部那个同名按钮：在遮罩下面，点了不会有事发生
+                        buildJsonObject { put("text", "去微信看看"); put("center", JsonArray(listOf(JsonPrimitive(498), JsonPrimitive(876)))) },
+                    )))
+                })
+                "phone_tap", "phone_gesture" -> {
+                    taps += call.argsJson
+                    when {
+                        call.argsJson.contains("@go") -> phase = 1
+                        call.argsJson.contains("[499,611]") -> { app = "com.tencent.mm"; phase = 2 }
+                    }
+                    ToolExecution(buildJsonObject { put("ok", true) })
+                }
+                "phone_diagnose" -> ToolExecution(buildJsonObject { put("ok", true); put("currentApp", app) })
+                "phone_back" -> { app = HOST; ToolExecution(buildJsonObject { put("ok", true) }) }
+                else -> ToolExecution(buildJsonObject { put("ok", false) })
+            }
+        }
+
+        val r = dispatcher.execute(
+            Part.ToolCall("c1", "phone_watch_reward_videos", """{"taskText":"惊喜礼包","rounds":1}"""),
+            ActionPass(),
+            sub = fake,
+        )
+
+        assertTrue("弹窗里那个「点击去浏览」才是能点的", taps.any { it.contains("[499,611]") })
+        assertTrue("别去点被遮罩盖住的落地页按钮", taps.none { it.contains("[498,876]") })
+        assertEquals(1, r.content["watched"]!!.jsonPrimitive.int)
+    }
+
     @Test
     fun stopsWhenTheAdNeverShowsUp() = runTest {
         val dispatcher = toolDispatcher(FakeScreen())

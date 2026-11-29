@@ -77,6 +77,14 @@ private val CTA_TEXTS = listOf(
 )
 
 /**
+ * 挽留弹窗里那个「继续浏览」按钮写什么。
+ *
+ * 2026-11 真机读到的是「点击去浏览」，紧跟在「点击广告浏览 0 秒 / 即可领取奖励」下面。
+ * 它是弹窗里唯一能点的那一个：落地页底部同样写着「去微信看看」，但隔着这层遮罩。
+ */
+private val RETENTION_CTA_TEXTS = listOf("去浏览", "继续浏览", "继续观看")
+
+/**
  * 广告右上角那个 ✕ 的千分比候选，按顺序试。
  *
  * 优量汇这批素材的 ✕ 在 (920, 82)，之前的 (923, 115) 落在图标下沿外，
@@ -584,8 +592,16 @@ internal object PhoneWatchRewardVideos : PhoneTool {
      *
      * 同一批素材里正文也会出现「微信」（「去微信立即玩小游戏」的落地页尤其多），
      * 单取第一个命中会点到标题上。CTA 永远在卡片底部，所以同一个词取 y 最大的那行。
+     *
+     * 但挽留弹窗（「现在退出就没有奖励哦」）盖上来以后，这条规则会点错地方：
+     * 落地页底部那个「去微信看看」还在 OCR 里（y≈876），可它被这层遮罩挡着，
+     * 点上去什么都不会发生；弹窗里真正能点的是「点击去浏览」（y≈611）。
+     * 真机上就这么空转过一整支广告。所以先认弹窗，认到了只点弹窗里的按钮。
      */
     private fun pickCta(words: List<ScreenWord>): ScreenWord? {
+        if (words.any { it.text.contains("没有奖励") || it.text.contains("放弃奖励") }) {
+            pick(words, RETENTION_CTA_TEXTS)?.let { return it }
+        }
         for (k in CTA_TEXTS) {
             val hit = words.filter { it.text.contains(k) }.maxByOrNull { it.y }
             if (hit != null) return hit
