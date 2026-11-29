@@ -18,7 +18,9 @@ import kotlinx.serialization.json.intOrNull
  * @property title 任务标题（`激励任务` 这类），可能没有
  * @property process 已完成阶梯数
  * @property total 阶梯总数（`TaskList` 长度）
- * @property claimable 已达成的阶梯里还没领奖的条数
+ * @property claimable 已达成的阶梯里还没领奖的条数。**只作展示用**：它依赖 `IsReceived`，
+ *   而起点在九阶走完之后并不会把这个字段置 1（2026-11 实测），所以这个数到了顶也还是 9。
+ *   判断「走完没有」一律用 [process] 与 [total] 比。
  */
 data class RewardTaskState(
     val title: String?,
@@ -26,8 +28,13 @@ data class RewardTaskState(
     val total: Int,
     val claimable: Int,
 ) {
-    /** 还能不能往下做：要么有奖可领，要么还有没走完的阶梯。 */
-    val hasWork: Boolean get() = claimable > 0 || process < total
+    /**
+     * 还能不能往下做：只看还有没有没走完的阶梯。
+     *
+     * 不拿 `claimable` 参与判断——它依赖 `TaskList[].IsReceived`，而这个字段在 2026-11 的真机上
+     * 领满之后依然全是 0，按它算出来「有九笔奖没领」，永远收不了工。
+     */
+    val hasWork: Boolean get() = process < total
 }
 
 /** 下一步该做什么。 */
@@ -75,11 +82,19 @@ object RewardTaskPlan {
         )
     }
 
-    /** 下一步。 */
+    /**
+     * 下一步。
+     *
+     * 「今天走完了没有」先看 `process`：它等于阶梯总数就是九阶全完成。
+     *
+     * 2026-11 真机上验过：九阶走完之后，每条 `TaskList[].IsReceived` 还是 0，按它算出来的
+     * `claimable` 等于 9，于是一直返回 [RewardTaskMove.Claim]，工具到顶了还在那儿找「领取」按钮。
+     * 所以 `IsReceived` 只在没走完的时候用来判断「这一格达成的奖领了没」。
+     */
     fun nextMove(state: RewardTaskState): RewardTaskMove = when {
+        state.process >= state.total -> RewardTaskMove.Done
         state.claimable > 0 -> RewardTaskMove.Claim
-        state.process < state.total -> RewardTaskMove.Watch
-        else -> RewardTaskMove.Done
+        else -> RewardTaskMove.Watch
     }
 
     /**

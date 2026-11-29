@@ -51,6 +51,22 @@ class RewardTaskPlanTest {
         assertTrue(!state.hasWork)
     }
 
+    /**
+     * 九阶全走完，可每条 `IsReceived` 还是 0。
+     *
+     * 2026-11 真机就是这样：`Process` 到 9 了，`TaskList` 里九条 `IsReceived` 全是 0，
+     * 按它算出的 `claimable` 也是 9。以前 `nextMove` 先看 `claimable`，于是一直返回 `Claim`，
+     * 工具到顶了还在那儿找「领取」按钮，`nextMove` 永远给不出 `Done`。
+     * `Process` 才是权威的进度，它等于阶梯数就是走完了。
+     */
+    @Test
+    fun finishesTheDayEvenWhenTheServerNeverMarksStepsReceived() {
+        val state = RewardTaskPlan.readMainPage(page(3, 1 to 0, 1 to 0, 1 to 0))!!
+        assertEquals(3, state.claimable)
+        assertEquals(RewardTaskMove.Done, RewardTaskPlan.nextMove(state))
+        assertTrue(!state.hasWork)
+    }
+
     @Test
     fun toleratesBomAndWhitespace() {
         val body = "\uFEFF \n" + page(0, 0 to 0, 0 to 0) + "\n"

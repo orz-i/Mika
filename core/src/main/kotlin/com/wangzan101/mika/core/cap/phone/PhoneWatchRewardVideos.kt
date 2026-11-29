@@ -241,6 +241,15 @@ internal object PhoneWatchRewardVideos : PhoneTool {
         for (n in 1..rounds) {
             // 第一轮不看接口说的,那一屏可能是几分钟前甚至昨天的:只在自己走过一轮之后再拿它判「今天走完了」
             if (n > 1 && state != null && RewardTaskPlan.nextMove(state) == RewardTaskMove.Done) {
+                // 收工前再认一次奖。接口说九阶都走完了，可 `IsReceived` 实测不会置 1，
+                // 光看它分不清「领过了」和「还没领」，所以按屏幕上的领奖按钮最后试一下。
+                val rest = find(sub, ctx, steps, claimTexts) { it.key !in claimedKeys && !it.name.contains("已领") }
+                if (rest != null && tap(sub, ctx, steps, rest)) {
+                    claimedKeys += rest.key
+                    taps++
+                    claimed++
+                    trace += round(n, "claim", rest.name)
+                }
                 stopped = "done"
                 break
             }
