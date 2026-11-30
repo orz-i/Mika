@@ -137,6 +137,19 @@
             android:taskAffinity=""
             android:theme="@android:style/Theme.NoDisplay" />
 
+        <!-- 激励广告的「临时授权」遮罩:点完 CTA 盖上来,倒计时结束自己撤,人一次不进小程序。
+             必须 exported:靠 am start 带 display 参数从 shell(uid 2000)投到任务那块虚拟屏,
+             这台机器上 shell 没有 START_ANY_ACTIVITY,非导出的会被 Permission Denial 挡下。
+             它只画一层倒计时,不读写任何数据,被别的 App 拉起也没有可被利用的行为。 -->
+        <activity
+            android:name=".cap.phone.hold.HoldOverlayActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:launchMode="singleInstance"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+
         <!-- App 里的文件查看页(网页、Markdown、PDF、图片、文本) -->
         <activity
             android:name=".ui.viewer.FileViewerActivity"
