@@ -986,4 +986,67 @@ class PhoneWatchRewardVideosTest {
         }
         assertEquals(setOf(14, 15, 16), seen)
     }
+
+    /**
+     * 「激励任务」那张卡今天领满了，不代表并排的「完成 3 个广告任务得奖励」也做完了。
+     *
+     * 2026-11 真机上就是这么空跑一趟：工具一进来先认「已领取」，直接 break，watched 0、
+     * rounds 空。指定任务名时得先按它自己的锚点找「去完成」，找不到才轮到收工判断。
+     */
+    @Test
+    fun runsTheStandaloneTaskEvenWhenTheIncentiveCardIsClaimed() = runTest {
+        val dispatcher = toolDispatcher(FakeScreen())
+        val taps = mutableListOf<String>()
+        // 0 = 福利页，1 = 广告盖着，2 = 退回来之后
+        var phase = 0
+        var app = HOST
+        val fake = SubActions { call ->
+            when (call.name) {
+                "phone_query" -> when (text(call.argsJson)) {
+                    "激励任务" -> if (phase == 1) reply(emptyList())
+                        else reply(listOf(match("激励任务", "@title", listOf(100, 690, 400, 770))))
+                    "已领取" -> reply(listOf(match("已领取", "@claimed", listOf(900, 690, 1150, 770))))
+                    "完成3个广告任务得奖励" -> if (phase == 1) reply(emptyList()) else reply(listOf(
+                        match("完成3个广告任务得奖励", "@t3", listOf(100, 1260, 760, 1340)),
+                    ))
+                    "去完成" -> if (phase == 1) reply(emptyList()) else reply(listOf(
+                        match("去完成", "@go-3ads", listOf(900, 1260, 1150, 1340)),
+                        match("去完成", "@go-1ad", listOf(900, 1720, 1150, 1800)),
+                    ))
+                    else -> reply(emptyList())
+                }
+                "phone_tap", "phone_gesture" -> {
+                    taps += call.argsJson
+                    if (call.argsJson.contains("@go-3ads")) phase = 1
+                    if (call.argsJson.contains("[500,731]")) app = "com.tencent.mm"
+                    ToolExecution(buildJsonObject { put("ok", true) })
+                }
+                "phone_observe" -> ToolExecution(buildJsonObject {
+                    put("ok", true)
+                    put("visibleText", JsonArray(listOf(buildJsonObject {
+                        put("text", "广告")
+                        put("center", JsonArray(listOf(JsonPrimitive(500), JsonPrimitive(180))))
+                    })))
+                })
+                "phone_diagnose" -> ToolExecution(buildJsonObject { put("ok", true); put("currentApp", app) })
+                "phone_back" -> {
+                    app = HOST
+                    phase = 2
+                    ToolExecution(buildJsonObject { put("ok", true) })
+                }
+                else -> ToolExecution(buildJsonObject { put("ok", false) })
+            }
+        }
+
+        val r = dispatcher.execute(
+            Part.ToolCall("c1", "phone_watch_reward_videos",
+                """{"taskText":"完成3个广告任务得奖励","rounds":1}"""),
+            ActionPass(),
+            sub = fake,
+        )
+
+        assertEquals(1, r.content["watched"]!!.jsonPrimitive.int)
+        assertTrue("没点这条任务自己的入口", taps.any { it.contains("@go-3ads") })
+        assertTrue("点到了别人的去完成", taps.none { it.contains("@go-1ad") })
+    }
 }

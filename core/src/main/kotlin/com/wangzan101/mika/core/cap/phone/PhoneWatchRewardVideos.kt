@@ -257,10 +257,16 @@ internal object PhoneWatchRewardVideos : PhoneTool {
         var state: RewardTaskState? = apiState(ctx)
         // 点过的领奖按钮。灰按钮点下去没反应，靠 key 记住它，别每一轮都去点同一个
         val claimedKeys = mutableSetOf<String>()
+        // 这一趟是不是奔着「激励任务」那张卡去的。接口里的九阶进度只描述那张卡，
+        // 指定了并排的独立任务（「完成 3 个广告任务」）时，它九阶走完不代表这条也做完——
+        // 拿它判收工，独立任务只跑一轮就报 done。
+        val forIncentive = taskTexts.isEmpty() || taskTexts.any { it.contains(TASK_TITLE) }
 
         for (n in 1..rounds) {
             // 第一轮不看接口说的,那一屏可能是几分钟前甚至昨天的:只在自己走过一轮之后再拿它判「今天走完了」
-            if (n > 1 && state != null && RewardTaskPlan.nextMove(state) == RewardTaskMove.Done) {
+            if (forIncentive && n > 1 && state != null &&
+                RewardTaskPlan.nextMove(state) == RewardTaskMove.Done
+            ) {
                 // 收工前再认一次奖。接口说九阶都走完了，可 `IsReceived` 实测不会置 1，
                 // 光看它分不清「领过了」和「还没领」，所以按屏幕上的领奖按钮最后试一下。
                 val rest = find(sub, ctx, steps, claimTexts) { it.key !in claimedKeys && !it.name.contains("已领") }
@@ -289,15 +295,16 @@ internal object PhoneWatchRewardVideos : PhoneTool {
             //    右侧那个「去完成」。2026-11 起「激励任务」整块只有一个「去完成」，
             //    所以先认它，认不到才退回阶梯文字。
             if (taskTexts.isEmpty()) { stopped = "nothing_to_watch"; break }
-            // 先认「这一块今天领满了」：卡片右侧那个按钮和「激励任务」标题在同一行，
-            // 写着「已领取」就没有入口可点了。必须放在 findEntry 前面——下面几条独立任务
-            // （「完成 3 个广告任务」之类）的「去完成」离标题也不算远，先找入口就会点错它们，
-            // 广告照播、奖励记在别处，这一块永远判不出完成。
-            if (incentiveClaimed(sub, ctx, steps)) {
+            // 先找这一趟要点的那个「去完成」，找不到、且「激励任务」这张卡右侧写着「已领取」，
+            // 才是真的收工。顺序不能反：以前先判已领取就 break，指定「完成 3 个广告任务得奖励」
+            // 这种并排任务时也被这张卡拖着提前结束，一条都没跑就报 done。
+            // 当年必须放前面是因为阈值放到 1200px、最后还兜回 entries.first()，先找入口会点错；
+            // 现在只认同行（ROW_TOLERANCE）且不兜底，先找入口是安全的。
+            val entry = findEntry(sub, ctx, steps, taskTexts)
+            if (entry == null && incentiveClaimed(sub, ctx, steps)) {
                 stopped = "done"
                 break
             }
-            val entry = findEntry(sub, ctx, steps, taskTexts)
             val target = entry ?: find(sub, ctx, steps, taskTexts)
             if (target == null) { stopped = "task_not_found"; break }
             if (!tap(sub, ctx, steps, target)) { stopped = "tap_failed"; break }
@@ -861,18 +868,37 @@ internal object PhoneWatchRewardVideos : PhoneTool {
         steps: Steps,
         taskTexts: List<String>,
     ): Hit? {
+        // 指定了任务名就先拿它当锚点：屏上并排着「完成 3 个广告任务」「完成 1 个广告任务」，
+        // 各有各的「去完成」。一律按「激励任务」去找，要么点到别人那张卡，要么那张卡已领满
+        // （右侧压根没有按钮）时一个都取不到。
+        // 指定词只是阶梯奖品的标签时不跟任何按钮同一行，nearestEntry 会返回 null，
+        // 自然回落到标题，行为跟以前一样。
+        val named = taskTexts.firstOrNull()?.takeIf { it != TASK_TITLE }
+        if (named != null) {
+            val anchor = find(sub, ctx, steps, listOf(named))
+            if (anchor != null) nearestEntry(sub, ctx, steps, anchor)?.let { return it }
+        }
+        val anchor = find(sub, ctx, steps, listOf(TASK_TITLE)) ?: return null
+        return nearestEntry(sub, ctx, steps, anchor)
+    }
+
+    /**
+     * 离 [anchor] 最近的那个「去完成」，只认同一行的。
+     *
+     * 阈值以前放到 1200px、最后还会 `?: entries.first()` 兜回一个，于是阶梯领完之后
+     * 一直去点别人的「去完成」，广告照播、奖励记在别的任务上。现在超出容差就是没有。
+     */
+    private suspend fun nearestEntry(
+        sub: SubActions,
+        ctx: ToolContext,
+        steps: Steps,
+        anchor: Hit,
+    ): Hit? {
         // 顺序同样是为了 ref 不过期：锚点先查，要点的「去完成」最后查。
-        val anchor = find(sub, ctx, steps, listOf(TASK_TITLE))
-            ?: taskTexts.firstOrNull()?.let { find(sub, ctx, steps, listOf(it)) }
         val entries = findAll(sub, ctx, steps, split(ENTRY_TEXTS))
         if (entries.isEmpty()) return null
-        if (anchor == null) return entries.first()
         if (anchor.bounds.size < 4) return entries.first()
         val ay = (anchor.bounds[1] + anchor.bounds[3]) / 2
-        // 只认「和标题同一行」的按钮：卡片右侧那个入口跟左上角标题基本一条水平线，
-        // 下面几条独立任务各自的「去完成」差着好几百像素。以前阈值放到 1200px，
-        // 而且最后还会 `?: entries.first()` 兜回一个，于是阶梯领完之后一直去点别人的「去完成」，
-        // 广告照播、奖励记在别的任务上。
         return entries.asSequence()
             .filter { it.bounds.size >= 4 }
             .map { it to kotlin.math.abs((it.bounds[1] + it.bounds[3]) / 2 - ay) }
