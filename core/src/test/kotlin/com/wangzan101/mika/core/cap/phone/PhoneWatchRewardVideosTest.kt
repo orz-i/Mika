@@ -21,6 +21,7 @@ import kotlinx.serialization.json.put
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import kotlin.random.Random
 
 /**
  * 「连看看广告任务」的走法。
@@ -968,5 +969,21 @@ class PhoneWatchRewardVideosTest {
         assertTrue(taps.none { it.contains("[920,82]") || it.contains("[978,30]") })
         assertEquals(1, r.content["watched"]!!.jsonPrimitive.int)
         assertEquals("round_limit", r.content["stopped"]!!.jsonPrimitive.content)
+    }
+
+    /**
+     * 不传 `hold` 时按 14~16 摇：广告要的是停留 15 秒，点下去到落地有一两秒延迟，补这段就够；
+     * 少于 14 可能被判没看完，多于 16 纯属白等。
+     */
+    @Test
+    fun defaultHoldStaysBetween14And16() {
+        val random = Random(7)
+        val seen = mutableSetOf<Int>()
+        repeat(500) {
+            val seconds = defaultHoldSeconds(random)
+            assertTrue("hold 秒数越界: $seconds", seconds in 14..16)
+            seen += seconds
+        }
+        assertEquals(setOf(14, 15, 16), seen)
     }
 }

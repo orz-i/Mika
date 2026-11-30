@@ -14,7 +14,9 @@ import com.wangzan101.mika.core.tool.ToolExecution
 import com.wangzan101.mika.core.tool.Verb
 import com.wangzan101.mika.core.tool.int
 import com.wangzan101.mika.core.tool.str
+import com.wangzan101.mika.core.uistate.screen
 import com.wangzan101.mika.core.uistate.session
+import kotlin.random.Random
 import kotlinx.coroutines.delay
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -46,6 +48,21 @@ private const val BROWSE_POLLS = 13
 
 /** 点一下 CTA 之后等这么久，看有没有离开当前 App。 */
 private const val CTA_SETTLE_MS = 2_500L
+
+/** 点完 CTA 等这么久再盖遮罩：跳转的 intent 得先发出去、落地页开始启动，这时候盖才盖得住。 */
+private const val HOLD_SETTLE_MS = 1_200L
+
+/**
+ * 遮罩盖多久。广告那边要的是「在落地页停留 15 秒」，从点下去到页面真起来有一两秒的反应延迟，
+ * 这个延迟本身就是停留时间的一部分，所以取 14~16 就够——多盖没意义，少盖则可能被判没看完。
+ * 每次调用摇一次，免得天天同一个秒数像机器。
+ */
+private const val HOLD_SEC_MIN = 14
+private const val HOLD_SEC_MAX = 16
+
+/** 不指定 `hold` 时摇出来的秒数。抽出来是为了让边界能被单测摸到。 */
+internal fun defaultHoldSeconds(random: Random = Random.Default): Int =
+    random.nextInt(HOLD_SEC_MIN, HOLD_SEC_MAX + 1)
 
 /**
  * 广告刚盖上来读不到 CTA 时，再读几次屏。
@@ -197,6 +214,8 @@ internal object PhoneWatchRewardVideos : PhoneTool {
             "taskText" to str("Text on the task entry to tap, comma separated. Empty: only claim what is already finished."),
             "claimText" to str("Claim/dismiss texts, comma separated (default $DEFAULT_CLAIM_TEXTS)."),
             "rounds" to int("Maximum rounds, 1-20 (default 9).", 1, 20),
+            "hold" to int("Seconds to cover the ad with a countdown window right after tapping the CTA, " +
+                "so the jump never shows up. Default a random $HOLD_SEC_MIN-$HOLD_SEC_MAX; 0 turns it off.", 0, 60),
         ),
     )
 
@@ -225,6 +244,7 @@ internal object PhoneWatchRewardVideos : PhoneTool {
         val taskTexts = split(a.str("taskText", max = 120))
         val claimTexts = split(a.str("claimText", max = 200)).ifEmpty { split(DEFAULT_CLAIM_TEXTS) }
         val rounds = a.int("rounds", 1, 20) ?: 9
+        val hold = a.int("hold", 0, 60) ?: defaultHoldSeconds()
         // 现在前台是谁：从福利页出发时它就是起点，广告把屏带走了才不是它
         val host = foreground(sub, ctx, steps)
 
@@ -285,7 +305,7 @@ internal object PhoneWatchRewardVideos : PhoneTool {
             trace += round(n, if (entry != null) "entry" else "task", target.name)
 
             // 3. 走完这一次广告
-            var ad = watch(sub, ctx, steps, taskTexts, host, n, trace)
+            var ad = watch(sub, ctx, steps, taskTexts, host, n, trace, hold)
             taps += ad.taps
             if (ad.outcome == "no_ad") {
                 // 走了另一条路还是没叫出广告，退到剩下那一侧再试一次：
@@ -295,7 +315,7 @@ internal object PhoneWatchRewardVideos : PhoneTool {
                 if (alt != null && tap(sub, ctx, steps, alt)) {
                     taps++
                     trace += round(n, if (entry != null) "task" else "entry", alt.name)
-                    ad = watch(sub, ctx, steps, taskTexts, host, n, trace)
+                    ad = watch(sub, ctx, steps, taskTexts, host, n, trace, hold)
                     taps += ad.taps
                 }
             }
@@ -343,6 +363,7 @@ internal object PhoneWatchRewardVideos : PhoneTool {
         host: String?,
         n: Int,
         trace: MutableList<JsonObject>,
+        hold: Int,
     ): AdRun {
         var taps = 0
         // 1. 等广告盖上来：网页上的任务入口看不见了，就是它把屏占住了
@@ -365,6 +386,7 @@ internal object PhoneWatchRewardVideos : PhoneTool {
         var target: String? = null
         var dialog: Hit? = null
         var ctaTapped = false
+        var held = 0
         if (host != null) {
             // 广告刚盖上来那一刻素材还在淡入，第一次读屏经常一个字都读不到。
             // 2026-11 真机上有一整支就是这么废掉的：读到 null → 五个兜底坐标挨个落空 →
@@ -396,6 +418,19 @@ internal object PhoneWatchRewardVideos : PhoneTool {
                 // 第一下按字点的，日志留字方便对照；后面按坐标点的，记坐标
                 val where = if (i == 0 && hit != null) hit.text.take(20) else "$x,$y"
                 trace += round(n, "cta", where)
+                if (hold > 0) {
+                    // 跳转的 intent 已经发出去了，等它落地（微信冷启动要一两秒），再把遮罩盖上去。
+                    // 遮罩自己带倒计时，走完就撤，不用外面再补一次「关掉它」的点击。
+                    delay(HOLD_SETTLE_MS)
+                    held = holdOverlay(ctx, hold)
+                    trace += round(n, "hold", if (held > 0) "$held" else "fail")
+                    if (held > 0) {
+                        repeat(BROWSE_POLLS) { delay(POLL_MS) }
+                        val app = foreground(sub, ctx, steps)
+                        if (app != null && app != host) target = app
+                        break
+                    }
+                }
                 delay(CTA_SETTLE_MS)
                 // 先认框、再看前台：确认框弹出来的这一刻，广告那边已经把「用户点了跳转」记上了，
                 // 而人还留在原地。有的系统确认框会换前台（变成 intentresolver），有的不换，
@@ -427,9 +462,9 @@ internal object PhoneWatchRewardVideos : PhoneTool {
             if (foreground(sub, ctx, steps) != host) return AdRun("stuck_outside", taps)
         } else if (target != null) {
             trace += round(n, "jump", target)
-            repeat(BROWSE_POLLS) { delay(POLL_MS) }
-            // 已经没有框可按了，人是真的在别人家 App 里：只按返回，不点任何按钮、不授权任何东西，
-            // 也不去读那边的界面。停留的这几秒里对方最多记到一次唤起。
+            // 盖过遮罩的这条，时长已经在遮罩上耗完了，这里不用再等
+            if (held == 0) repeat(BROWSE_POLLS) { delay(POLL_MS) }
+            // 已经没有框可按了：只按返回，不点任何按钮、不授权任何东西，也不去读那边的界面
             var backs = 0
             while (backs < 3 && foreground(sub, ctx, steps) != host) {
                 if (!back(sub, ctx, steps)) return AdRun("tap_failed", taps)
@@ -439,7 +474,7 @@ internal object PhoneWatchRewardVideos : PhoneTool {
             trace += round(n, "back", "$backs")
             // 退不回来就别接着点了：后面每一下都会落在别人家的界面上
             if (foreground(sub, ctx, steps) != host) return AdRun("stuck_outside", taps)
-        } else if (ctaTapped) {
+        } else if (ctaTapped && held == 0) {
             // 点了 CTA，可既没弹跳转确认框，前台也没换——落地页开在广告自己的 WebView 里。
             // 2026-11 的学而思素材就是这样：广告计的是「在落地页停留 15 秒」，
             // 不看前台是谁。以前这条路会立刻去关广告，结果弹「现在退出就没有奖励哦」，
@@ -564,6 +599,27 @@ internal object PhoneWatchRewardVideos : PhoneTool {
 
     /** 一次广告的结果：[outcome] 见 [watch] 的返回说明，[taps] 是这一趟按了几次。 */
     private data class AdRun(val outcome: String, val taps: Int)
+
+    /**
+     * 在任务所在的那块虚拟屏上盖一个带倒计时的「正在打开…」窗口，到点自己消失。
+     *
+     * 激励广告认的是「点了 CTA，起点被切到后台，人在别处待够 15 秒」。系统那份
+     * 「是否允许打开微信」的确认框正好满足，可 ColorOS 把微信放进了免拦截名单
+     * （`mcs_not_intercept_pkg`，移除后重启服务也不弹），点 CTA 直接跳走。
+     * 那就自己画一层，条件跟系统框一样：起点失焦、屏上有个框、时间在走。
+     *
+     * 走 `am start --display`：`phone_system_command` 那条路认得出是启动 App，
+     * 第一次提醒、第二次直接拦下，跑一轮里只能成功一回。
+     *
+     * @return 实际盖上去的秒数；没盖成返回 0
+     */
+    private suspend fun holdOverlay(ctx: ToolContext, seconds: Int): Int {
+        val command = "am start --display \$MIKA_DISPLAY_ID " +
+            "-n com.wangzan101.mika/.cap.phone.hold.HoldOverlayActivity --ei seconds $seconds"
+        val result = runCatching { ctx.screen.systemCommand(command) }.getOrNull() ?: return 0
+        if (result.exitCode != 0) return 0
+        return seconds
+    }
 
     /**
      * 点屏幕上的一个千分比位置（`x`/`y` 都是 0-999），广告里那些读不到字的地方只能这么点。
