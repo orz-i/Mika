@@ -1,5 +1,7 @@
 package com.wangzan101.mika.core.cap.phone
 
+import com.agent.use.flow.FlowGuard
+import com.wangzan101.mika.core.cap.root.rootPort
 import com.wangzan101.mika.core.model.Part
 import com.wangzan101.mika.core.prompt.Prompts
 import com.wangzan101.mika.core.reward.RewardTaskMove
@@ -17,7 +19,9 @@ import com.wangzan101.mika.core.tool.str
 import com.wangzan101.mika.core.uistate.screen
 import com.wangzan101.mika.core.uistate.session
 import kotlin.random.Random
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -48,6 +52,15 @@ private const val BROWSE_POLLS = 13
 
 /** 点一下 CTA 之后等这么久，看有没有离开当前 App。 */
 private const val CTA_SETTLE_MS = 2_500L
+
+/**
+ * 激励广告的 CTA 跳去的地方。起点这批是微信小程序：包名走 component，scheme 走 `weixin://`。
+ *
+ * 拦在系统层（aau-hook），目标进程一次都不会起来，广告那边拿到 START_SUCCESS，当成跳转成功了。
+ * 只在跑这个工具的那几分钟生效——常驻的话，用户自己点起点里的广告也会被拦。
+ */
+private val AD_JUMP_PACKAGES = listOf("com.tencent.mm")
+private val AD_JUMP_SCHEMES = listOf("weixin")
 
 /** 点完 CTA 等这么久再盖遮罩：跳转的 intent 得先发出去、落地页开始启动，这时候盖才盖得住。 */
 private const val HOLD_SETTLE_MS = 1_200L
@@ -222,6 +235,11 @@ internal object PhoneWatchRewardVideos : PhoneTool {
     override suspend fun execute(a: Args, ctx: ToolContext): ToolExecution = ctx.session.textOnly {
         // 工具跑一趟要好几分钟，中途任何一步抛出去都会让调用方只拿到「没成功」，
         // watched / claimed / stopped 全丢。这里兜住，至少把已经走完的轮次报回去。
+        //
+        // 跳转拦截只在这一趟里生效：广告的 CTA 会 startActivity 到微信小程序，ColorOS 把微信
+        // 放进了 mcs_not_intercept_pkg，系统确认框根本不出现。拦在 system_server，目标一次都
+        // 不会起来；跑完（含出错、取消）就撤，系统回到平时的行为。
+        val guarded = installJumpGuard(ctx)
         try {
             run(a, ctx)
         } catch (e: kotlinx.coroutines.CancellationException) {
@@ -235,7 +253,33 @@ internal object PhoneWatchRewardVideos : PhoneTool {
                 put("taps", 0)
                 put("error", e.message ?: e::class.simpleName.orEmpty())
             })
+        } finally {
+            if (guarded) withContext(NonCancellable) { PhoneGuards.clear(ctx.rootPort) }
         }
+    }
+
+    /**
+     * 给这一趟装上跳转拦截。
+     *
+     * `from` 取当前前台：从福利页出发时它就是起点，也正是接下来会跳微信的那个 App。读不到
+     * 前台就不装——没有 `from` 的规则拦的是所有 App 跳微信，包括用户自己点的。
+     */
+    private suspend fun installJumpGuard(ctx: ToolContext): Boolean {
+        val sub = ctx.sub ?: return false
+        val app = runCatching {
+            sub.run(Part.ToolCall("${ctx.callId}.g0", "phone_diagnose", "{}"))
+        }.getOrNull()?.content?.let { (it["currentApp"] as? JsonPrimitive)?.contentOrNull } ?: return false
+        return PhoneGuards.install(
+            ctx.rootPort,
+            listOf(
+                FlowGuard(
+                    id = "reward-video-cta",
+                    from = listOf(app),
+                    to = AD_JUMP_PACKAGES,
+                    schemes = AD_JUMP_SCHEMES,
+                ),
+            ),
+        )
     }
 
     private suspend fun run(a: Args, ctx: ToolContext): ToolExecution {

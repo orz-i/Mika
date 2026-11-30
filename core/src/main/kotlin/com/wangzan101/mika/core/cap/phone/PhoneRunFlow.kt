@@ -1,10 +1,12 @@
 package com.wangzan101.mika.core.cap.phone
 
 import com.agent.use.flow.AppFlow
+import com.agent.use.flow.FlowGuard
 import com.agent.use.flow.FlowHit
 import com.agent.use.flow.FlowHost
 import com.agent.use.flow.FlowRunner
 import com.agent.use.flow.FlowSelector
+import com.wangzan101.mika.core.cap.root.rootPort
 import com.wangzan101.mika.core.model.Part
 import com.wangzan101.mika.core.prompt.Prompts
 import com.wangzan101.mika.core.tool.Args
@@ -17,6 +19,7 @@ import com.wangzan101.mika.core.tool.Verb
 import com.wangzan101.mika.core.tool.objectArg
 import com.wangzan101.mika.core.tool.str
 import com.wangzan101.mika.core.uistate.session
+import java.util.Base64
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -196,6 +199,16 @@ internal object PhoneRunFlow : PhoneTool {
         override suspend fun log(text: String) {
             if (text.isNotBlank()) notes += text
         }
+
+        /**
+         * 脚本声明的跳转拦截：交给 aau-hook 的会话文件，结束删掉。
+         *
+         * 「不需要一直生效」是这一层存在的理由：规则只在脚本跑的这几分钟里存在，跑完文件就没了，
+         * 系统回到平时的行为。没 root、或用户没开「允许 Mika 执行 root 命令」时返回 false，
+         * 脚本照跑——最坏是 CTA 又把微信拉起来，遮罩还在。
+         */
+        override suspend fun guards(rules: List<FlowGuard>): Boolean =
+            if (rules.isEmpty()) PhoneGuards.clear(ctx.rootPort) else PhoneGuards.install(ctx.rootPort, rules)
 
         private suspend fun a11yHits(selector: FlowSelector): List<FlowHit> {
             val texts = selector.texts.ifEmpty { listOf("") }
