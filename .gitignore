@@ -67,5 +67,15 @@ reverse/**/shot*.png
 # gallery3d 是另一个逆向项目的 jadx 源码树(1.1G,与 Mika 无关)
 reverse/gallery3d/
 
+# 风鸟(Fengniao)逆向的中间产物:apk、整个反编译树、dex dump、抓包原始日志、
+# node 依赖与打包产物,加起来 480M。结论留在 REPORT.md 与分析脚本里就够。
+reverse/**/apk/
+reverse/**/x/
+reverse/**/dex[0-9]*.txt
+reverse/**/dex[0-9]*.err
+reverse/**/*.log
+reverse/**/node_modules/
+reverse/**/*.bundle.js
+
 # host build of the evdev injector; the shipped copy lives in aau-common/src/main/assets/evdev
 tools/evdev/evinject
