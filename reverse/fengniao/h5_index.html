@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<link rel="stylesheet" href="/h5/assets/uni.ac431372.css">
+<meta charset="UTF-8" />
+<script>if (new URLSearchParams(window.location.search).has('claimToken') ||new URLSearchParams(window.location.search).has('scanType') ||window.location.pathname.indexOf('/user/query-claim/') !==-1) {document.write('<meta name="referrer" content="no-referrer" />');}
+</script>
+<script>var coverSupport ='CSS' in window &&typeof CSS.supports ==='function' &&(CSS.supports('top: env(a)') ||CSS.supports('top: constant(a)'));document.write('<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0' + (coverSupport ?', viewport-fit=cover' :'') + '" />'
+);function addScriptOnce(src,callback) {if (document.querySelector('script[src="' + src + '"]')) return;var s =document.createElement('script');s.src =src;s.async =true;s.onload =function () {console.log('script 加载成功：',src);if (callback) callback();};s.onerror =function () {console.error('script 加载失败：',src);};document.head.appendChild(s);}
+function openMiniProgram() {uni.webView.postMessage({data:{type:'openMiniProgram'
+}
+});}
+function errorNavigateBack() {uni.webView.navigateBack({delta:1
+});}
+function handleWindowError(message,source,lineno,colno,error) {const reg =new RegExp('(^|&)appDeviceEnv=([^&]*)(&|$)');const result =window.location.search.substr(1).match(reg);if (!result) {return;}
+const appDeviceEnv =decodeURIComponent(result[2]);if (appDeviceEnv !='Plus') {return;}
+if ((message ||'').includes('Script error')) {if (typeof uni ==='undefined') {addScriptOnce('https://m2.riskbird.com/riskbird-mobile-vue3/assets/js/uni.webview.1.5.8.js',function () {console.log('uni.webView is ready');});}
+ document.body.innerHTML ='    <div style="position: fixed;top: 0; left: 0;z-index:1;min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 0 20px; box-sizing: border-box; background: #f7f7f7">' +
+'<div style="position: fixed; top: 0; left: 0;z-index:2; width: 100%; padding: 40px 0 10px 0; background: #ffffff; text-align: center">' +
+'<img' +
+' style="width: auto; height: 14px; position: absolute; bottom: 12px; left: 20px;"' +
+' src="https://m2.riskbird.com/riskbird-mobile-vue3/assets/static/ui/icon-back-cec4cf9360d2.png"' +
+' onclick="errorNavigateBack()" />' +
+'风鸟' +
+'<img' +
+' style="width: auto; height: 16px; position: absolute; bottom: 14px; right: 14px;"' +
+' src="https://m2.riskbird.com/riskbird-mobile-vue3/assets/static/ui/icon-logo-e86f388c9d61.png"' +
+' />' +
+'</div>' +
+'<img style="width: 60px; height: 60px; margin: 120px 0 32px 0" src="https://m2.riskbird.com/riskbird-mobile-vue3/assets/static/error/warning-filled-d4bdbe48d76a.svg" />' +
+'<div style="color: #808080; font-size: 13px; text-align: justify; line-height: 20px">抱歉，当前页面暂不支持您的机型。为保障您的使用体验，建议前往<span style="color: #175CE5;" onclick="openMiniProgram()">【风鸟慧企查】</span>小程序继续使用。<br>如需继续使用 APP，也可尝试升级系统自带浏览器后重新打开。</div>' +
+'<div style="border-radius: 4px; background: #00B42A; padding: 16px 24px; font-size: 14px; color: #ffffff; font-weight: 500; line-height: 1;margin-top: 80px;" onclick="openMiniProgram()">前往微信小程序</div>' +
+'</div>';}
+}
+function handleErrorEvent(event) {var error =event &&event.error;var message =event &&event.message;console.error('捕获到全局错误事件:',JSON.stringify(event));handleWindowError(message,event &&event.filename,event &&event.lineno,event &&event.colno,error);}
+window.addEventListener('error',handleErrorEvent,true);window.onerror =handleWindowError;</script>
+<title>风鸟企业查询</title>
+<style>*{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default;}</style>
+<script type="module" crossorigin src="/h5/assets/index-BN8sfsyD.js"></script>
+<link rel="stylesheet" crossorigin href="/h5/assets/index-BFD6XR4l.css">
+</head>
+<body>
+<div id="app"></div>
+</body>
+</html>

@@ -1,0 +1,677 @@
+7904:9:websocket;0:~8:response;6099:6:reason;2:OK,11:status_code;3:200#13:timestamp_end;17:1795933403.209316^15:timestamp_start;17:1795933403.208499^8:trailers;0:~7:content;5620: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,7:headers;294:17:6:Server,5:nginx,]40:4:Date,29:Sun, 29 Nov 2026 06:23:17 GMT,]44:12:Content-Type,24:text/plain;charset=UTF-8,]25:14:Content-Length,4:5620,]22:10:Connection,5:close,]121:17:httpdns-signature,96:MEQCIGaxYuC3s/ntA7ktZUifAlwRCUJJt4L2jAhae6uDtzWiAiAqMG5zFS7IGWDNOVJJwhZKmjhjLfdeoKdaaIwo/FICjA==,]]12:http_version;8:HTTP/1.1,}7:request;627:4:path;10:/getDNList,9:authority;0:,6:scheme;4:http,6:method;3:GET,4:port;2:80#4:host;21:apisnd.heytapmobi.com;13:timestamp_end;18:1795933403.1281416^15:timestamp_start;17:1795933403.127787^8:trailers;0:~7:content;0:,7:headers;368:24:15:Accept-Security,2:v2,]41:7:TAP-APP,27:com.coloros.assistantscreen,]22:10:Connection,5:Close,]19:12:TAP-GSLB-KEY,0:,]47:12:Package-Name,27:com.coloros.assistantscreen,]10:4:sign,0:,]76:16:TAP-APP-CONF-VER,52:50351:185,global-domain_1281:179,compass_20058:35874,]32:4:Host,21:apisnd.heytapmobi.com,]26:15:Accept-Encoding,4:gzip,]31:10:User-Agent,13:okhttp/4.12.0,]]12:http_version;8:HTTP/1.1,}6:backup;0:~17:timestamp_created;18:1795933403.1278987^7:comment;0:;8:metadata;0:}6:marked;0:;9:is_replay;0:~11:intercepted;5:false!11:server_conn;465:3:via;0:~19:timestamp_tcp_setup;18:1795933403.1423454^7:address;30:21:apisnd.heytapmobi.com;2:80#]19:timestamp_tls_setup;0:~13:timestamp_end;0:~15:timestamp_start;17:1795933403.128593^3:sni;0:~11:tls_version;0:~11:cipher_list;0:]6:cipher;0:~11:alpn_offers;0:]4:alpn;0:~16:certificate_list;0:]3:tls;5:false!5:error;0:~18:transport_protocol;3:tcp;2:id;36:a095eb4b-63ed-43e5-b18c-9535dd6b3928;8:sockname;21:10:172.18.0.1;4:2799#]8:peername;24:15:119.147.175.218;2:80#]}11:client_conn;409:10:proxy_mode;7:regular;8:mitmcert;0:~19:timestamp_tls_setup;0:~13:timestamp_end;0:~15:timestamp_start;18:1795933403.1267133^3:sni;0:~11:tls_version;0:~11:cipher_list;0:]6:cipher;0:~11:alpn_offers;0:]4:alpn;0:~16:certificate_list;0:]3:tls;5:false!5:error;0:~18:transport_protocol;3:tcp;2:id;36:3a7ba3b5-f8f0-48ae-8fa5-2dec31cfc257;8:sockname;23:12:192.168.1.13;4:8080#]8:peername;25:13:192.168.1.103;5:55158#]}5:error;0:~2:id;36:9d397b03-115d-4e5b-b418-b7a0e99fbee1;4:type;4:http;7:version;2:21#}2545:9:websocket;0:~8:response;765:6:reason;2:OK,11:status_code;3:200#13:timestamp_end;18:1795933403.2239282^15:timestamp_start;16:1795933403.22347^8:trailers;0:~7:content;228:EnhXXZfX5TcUhtZ3THd9Zz1OL0GTzxqX2eCMDqsvWbr43a0lr2PWvrlY3Fe+5ZGkHVwp46ejCkVBSpnf4HgGSyLP+AK0XBCabtoIgpYXIFfD7QJwza6KPgy8N/JI7Hmdx8symuhcQ2Nkip8OQchDy64ugY+w9odMbM74sHlmkqO1NvtIBl66P8bm3qYPduhZy79Aid3OBQHBgOsGNEaqC5p7Nr7PZXLAca6S,7:headers;353:17:6:Server,5:nginx,]40:4:Date,29:Sun, 29 Nov 2026 06:23:17 GMT,]44:12:Content-Type,24:text/plain;charset=UTF-8,]24:14:Content-Length,3:228,]22:10:Connection,5:close,]56:12:TAP-GSLB-KEY,36:Q0465Zub5bed55yBOuS4reWbveeUteS/oQ==,]121:17:httpdns-signature,96:MEUCIQCxGKM1HBMBjAF1balpYG++OSuKlqYwm57AhYXA5j09vQIgVrnr5vJzPzFTzujgn1ORowXcX591MHnW8pMJc7wHczU=,]]12:http_version;8:HTTP/1.1,}7:request;604:4:path;31:/getHttpDnsServerList?region=CN,9:authority;0:,6:scheme;4:http,6:method;3:GET,4:port;2:80#4:host;21:apisnd.heytapmobi.com;13:timestamp_end;18:1795933403.1187236^15:timestamp_start;18:1795933403.1182604^8:trailers;0:~7:content;0:,7:headers;323:24:15:Accept-Security,2:v2,]22:10:Connection,5:Close,]19:12:TAP-GSLB-KEY,0:,]47:12:Package-Name,27:com.coloros.assistantscreen,]10:4:sign,0:,]76:16:TAP-APP-CONF-VER,52:50351:185,global-domain_1281:179,compass_20058:35874,]32:4:Host,21:apisnd.heytapmobi.com,]26:15:Accept-Encoding,4:gzip,]31:10:User-Agent,13:okhttp/4.12.0,]]12:http_version;8:HTTP/1.1,}6:backup;0:~17:timestamp_created;18:1795933403.1183653^7:comment;0:;8:metadata;0:}6:marked;0:;9:is_replay;0:~11:intercepted;5:false!11:server_conn;464:3:via;0:~19:timestamp_tcp_setup;17:1795933403.141888^7:address;30:21:apisnd.heytapmobi.com;2:80#]19:timestamp_tls_setup;0:~13:timestamp_end;0:~15:timestamp_start;17:1795933403.119287^3:sni;0:~11:tls_version;0:~11:cipher_list;0:]6:cipher;0:~11:alpn_offers;0:]4:alpn;0:~16:certificate_list;0:]3:tls;5:false!5:error;0:~18:transport_protocol;3:tcp;2:id;36:744d7b52-9e03-4ef1-89ec-42f300a98be7;8:sockname;21:10:172.18.0.1;4:2798#]8:peername;24:15:119.147.175.218;2:80#]}11:client_conn;409:10:proxy_mode;7:regular;8:mitmcert;0:~19:timestamp_tls_setup;0:~13:timestamp_end;0:~15:timestamp_start;18:1795933403.1088052^3:sni;0:~11:tls_version;0:~11:cipher_list;0:]6:cipher;0:~11:alpn_offers;0:]4:alpn;0:~16:certificate_list;0:]3:tls;5:false!5:error;0:~18:transport_protocol;3:tcp;2:id;36:1793f706-cff9-482f-ab36-91db07a5abca;8:sockname;23:12:192.168.1.13;4:8080#]8:peername;25:13:192.168.1.103;5:55146#]}5:error;0:~2:id;36:06e57652-0bf8-419d-9de8-82883dc0e8d6;4:type;4:http;7:version;2:21#}2084:9:websocket;0:~8:response;396:6:reason;10:No Content,11:status_code;3:204#13:timestamp_end;17:1795933403.336061^15:timestamp_start;18:1795933403.3356624^8:trailers;0:~7:content;0:,7:headers;204:21:6:Server,9:openresty,]40:4:Date,29:Sun, 29 Nov 2026 06:23:17 GMT,]22:10:Connection,5:close,]50:10:Request-Id,32:082a6b0bc4d5776085f6bf231ec10ca0,]51:11:X-IP-Source,32:4cb2b356b598ca96d5297afa558bd372,]]12:http_version;8:HTTP/1.1,}7:request;504:4:path;12:/generate204,9:authority;0:,6:scheme;4:http,6:method;3:GET,4:port;2:80#4:host;33:conn-service-cn-04.allawntech.com;13:timestamp_end;18:1795933403.2596662^15:timestamp_start;16:1795933403.25931^8:trailers;0:~7:content;0:,7:headers;232:22:10:Connection,5:close,]123:10:User-Agent,104:Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/60.0.3112.32 Safari/537.36,]44:4:Host,33:conn-service-cn-04.allawntech.com,]26:15:Accept-Encoding,4:gzip,]]12:http_version;8:HTTP/1.1,}6:backup;0:~17:timestamp_created;17:1795933403.259423^7:comment;0:;8:metadata;0:}6:marked;0:;9:is_replay;0:~11:intercepted;5:false!11:server_conn;474:3:via;0:~19:timestamp_tcp_setup;18:1795933403.2782903^7:address;42:33:conn-service-cn-04.allawntech.com;2:80#]19:timestamp_tls_setup;0:~13:timestamp_end;0:~15:timestamp_start;18:1795933403.2601018^3:sni;0:~11:tls_version;0:~11:cipher_list;0:]6:cipher;0:~11:alpn_offers;0:]4:alpn;0:~16:certificate_list;0:]3:tls;5:false!5:error;0:~18:transport_protocol;3:tcp;2:id;36:1c4a5f5e-b2c3-4fa5-942d-cb04f17bc909;8:sockname;21:10:172.18.0.1;4:2802#]8:peername;20:11:119.96.8.64;2:80#]}11:client_conn;408:10:proxy_mode;7:regular;8:mitmcert;0:~19:timestamp_tls_setup;0:~13:timestamp_end;0:~15:timestamp_start;17:1795933403.249937^3:sni;0:~11:tls_version;0:~11:cipher_list;0:]6:cipher;0:~11:alpn_offers;0:]4:alpn;0:~16:certificate_list;0:]3:tls;5:false!5:error;0:~18:transport_protocol;3:tcp;2:id;36:d395df36-8feb-49d7-9545-cd2483a2a8db;8:sockname;23:12:192.168.1.13;4:8080#]8:peername;25:13:192.168.1.103;5:55216#]}5:error;0:~2:id;36:27e5e293-5247-4fa2-8634-18c0f6cab9a8;4:type;4:http;7:version;2:21#}1987:9:websocket;0:~8:response;340:6:reason;10:No Content,11:status_code;3:204#13:timestamp_end;18:1795933403.9401002^15:timestamp_start;17:1795933403.939717^8:trailers;0:~7:content;0:,7:headers;148:22:14:Content-Length,1:0,]48:28:Cross-Origin-Resource-Policy,12:cross-origin,]40:4:Date,29:Sun, 29 Nov 2026 06:23:18 GMT,]22:10:Connection,5:close,]]12:http_version;8:HTTP/1.1,}7:request;475:4:path;13:/generate_204,9:authority;0:,6:scheme;4:http,6:method;3:GET,4:port;2:80#4:host;17:www.googleapis.cn;13:timestamp_end;18:1795933403.1697516^15:timestamp_start;18:1795933403.1693637^8:trailers;0:~7:content;0:,7:headers;216:22:10:Connection,5:close,]123:10:User-Agent,104:Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/60.0.3112.32 Safari/537.36,]28:4:Host,17:www.googleapis.cn,]26:15:Accept-Encoding,4:gzip,]]12:http_version;8:HTTP/1.1,}6:backup;0:~17:timestamp_created;18:1795933403.1694825^7:comment;0:;8:metadata;0:}6:marked;0:;9:is_replay;0:~11:intercepted;5:false!11:server_conn;460:3:via;0:~19:timestamp_tcp_setup;17:1795933403.354606^7:address;26:17:www.googleapis.cn;2:80#]19:timestamp_tls_setup;0:~13:timestamp_end;0:~15:timestamp_start;17:1795933403.170201^3:sni;0:~11:tls_version;0:~11:cipher_list;0:]6:cipher;0:~11:alpn_offers;0:]4:alpn;0:~16:certificate_list;0:]3:tls;5:false!5:error;0:~18:transport_protocol;3:tcp;2:id;36:5037ffd9-f8b5-46ee-9544-2b3093c22911;8:sockname;21:10:172.18.0.1;4:2805#]8:peername;24:15:142.250.141.110;2:80#]}11:client_conn;409:10:proxy_mode;7:regular;8:mitmcert;0:~19:timestamp_tls_setup;0:~13:timestamp_end;0:~15:timestamp_start;18:1795933403.1681204^3:sni;0:~11:tls_version;0:~11:cipher_list;0:]6:cipher;0:~11:alpn_offers;0:]4:alpn;0:~16:certificate_list;0:]3:tls;5:false!5:error;0:~18:transport_protocol;3:tcp;2:id;36:1b9e5037-f55a-4c76-ba5a-87bf22df15f9;8:sockname;23:12:192.168.1.13;4:8080#]8:peername;25:13:192.168.1.103;5:55174#]}5:error;0:~2:id;36:aa82cd6a-bcf0-4ac1-b0fc-85e975114555;4:type;4:http;7:version;2:21#}1978:9:websocket;0:~8:response;341:6:reason;10:No Content,11:status_code;3:204#13:timestamp_end;18:1795933404.0182097^15:timestamp_start;18:1795933404.0177884^8:trailers;0:~7:content;0:,7:headers;148:22:14:Content-Length,1:0,]48:28:Cross-Origin-Resource-Policy,12:cross-origin,]40:4:Date,29:Sun, 29 Nov 2026 06:23:18 GMT,]22:10:Connection,5:close,]]12:http_version;8:HTTP/1.1,}7:request;467:4:path;13:/generate_204,9:authority;0:,6:scheme;4:http,6:method;3:GET,4:port;2:80#4:host;13:www.google.cn;13:timestamp_end;18:1795933403.2712073^15:timestamp_start;18:1795933403.2708716^8:trailers;0:~7:content;0:,7:headers;212:22:10:Connection,5:close,]123:10:User-Agent,104:Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/60.0.3112.32 Safari/537.36,]24:4:Host,13:www.google.cn,]26:15:Accept-Encoding,4:gzip,]]12:http_version;8:HTTP/1.1,}6:backup;0:~17:timestamp_created;18:1795933403.2709804^7:comment;0:;8:metadata;0:}6:marked;0:;9:is_replay;0:~11:intercepted;5:false!11:server_conn;458:3:via;0:~19:timestamp_tcp_setup;18:1795933403.4544377^7:address;22:13:www.google.cn;2:80#]19:timestamp_tls_setup;0:~13:timestamp_end;0:~15:timestamp_start;18:1795933403.2716215^3:sni;0:~11:tls_version;0:~11:cipher_list;0:]6:cipher;0:~11:alpn_offers;0:]4:alpn;0:~16:certificate_list;0:]3:tls;5:false!5:error;0:~18:transport_protocol;3:tcp;2:id;36:90d16c9a-c648-4513-8f34-12b3e8ef809b;8:sockname;21:10:172.18.0.1;4:2812#]8:peername;24:15:142.250.141.110;2:80#]}11:client_conn;409:10:proxy_mode;7:regular;8:mitmcert;0:~19:timestamp_tls_setup;0:~13:timestamp_end;0:~15:timestamp_start;18:1795933403.2652817^3:sni;0:~11:tls_version;0:~11:cipher_list;0:]6:cipher;0:~11:alpn_offers;0:]4:alpn;0:~16:certificate_list;0:]3:tls;5:false!5:error;0:~18:transport_protocol;3:tcp;2:id;36:058edcb6-1cb7-4277-abc2-84ab00a4f20c;8:sockname;23:12:192.168.1.13;4:8080#]8:peername;25:13:192.168.1.103;5:55220#]}5:error;0:~2:id;36:f4bd6760-6a5e-466e-9c5d-5747751b1be8;4:type;4:http;7:version;2:21#}3735:9:websocket;0:~8:response;477:6:reason;2:OK,11:status_code;3:200#13:timestamp_end;18:1795933409.5935636^15:timestamp_start;18:1795933409.5930765^8:trailers;0:~7:content;0:,7:headers;293:21:6:Server,9:openresty,]40:4:Date,29:Sun, 29 Nov 2026 06:23:23 GMT,]44:12:Content-Type,24:application/octet-stream,]31:17:Transfer-Encoding,7:chunked,]28:10:Connection,10:keep-alive,]50:10:Request-Id,32:e7256b0bc4dbabdcacd0e8c3de1afceb,]51:11:X-IP-Source,32:4cb2b356b598ca96d5297afa558bd372,]]12:http_version;8:HTTP/1.1,}7:request;2072:4:path;9:/mtuprobe,9:authority;0:,6:scheme;4:http,6:method;4:POST,4:port;2:80#4:host;33:conn-service-cn-05.allawntech.com;13:timestamp_end;18:1795933409.5582757^15:timestamp_start;18:1795933409.5579243^8:trailers;0:~7:content;1462:-----------hello world-----------
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              
+-----------hello world-----------
+,7:headers;336:28:10:Connection,10:Keep-Alive,]83:12:Content-Type,63:multipart/form-data; boundary=-----------hello world-----------,]19:8:Charsert,5:UTF-8,]83:10:User-Agent,65:Dalvik/2.1.0 (Linux; U; Android 17; PLK110 Build/CP2A.260605.016),]44:4:Host,33:conn-service-cn-05.allawntech.com,]26:15:Accept-Encoding,4:gzip,]25:14:Content-Length,4:1462,]]12:http_version;8:HTTP/1.1,}6:backup;0:~17:timestamp_created;18:1795933409.5580366^7:comment;0:;8:metadata;0:}6:marked;0:;9:is_replay;0:~11:intercepted;5:false!11:server_conn;476:3:via;0:~19:timestamp_tcp_setup;18:1795933409.5738544^7:address;42:33:conn-service-cn-05.allawntech.com;2:80#]19:timestamp_tls_setup;0:~13:timestamp_end;0:~15:timestamp_start;18:1795933409.5586853^3:sni;0:~11:tls_version;0:~11:cipher_list;0:]6:cipher;0:~11:alpn_offers;0:]4:alpn;0:~16:certificate_list;0:]3:tls;5:false!5:error;0:~18:transport_protocol;3:tcp;2:id;36:43713a69-0058-460a-ba98-f051ddf1e1d3;8:sockname;21:10:172.18.0.1;4:2825#]8:peername;22:13:171.220.231.9;2:80#]}11:client_conn;406:10:proxy_mode;7:regular;8:mitmcert;0:~19:timestamp_tls_setup;0:~13:timestamp_end;0:~15:timestamp_start;16:1795933409.55687^3:sni;0:~11:tls_version;0:~11:cipher_list;0:]6:cipher;0:~11:alpn_offers;0:]4:alpn;0:~16:certificate_list;0:]3:tls;5:false!5:error;0:~18:transport_protocol;3:tcp;2:id;36:3685bc4f-5eb3-4689-82db-0b6b813bba95;8:sockname;23:12:192.168.1.13;4:8080#]8:peername;24:12:192.168.1.87;5:34184#]}5:error;0:~2:id;36:29c66401-ec75-48d9-b0d2-804d72bc90dc;4:type;4:http;7:version;2:21#}2087:9:websocket;0:~8:response;397:6:reason;10:No Content,11:status_code;3:204#13:timestamp_end;18:1795933409.7268903^15:timestamp_start;18:1795933409.7265182^8:trailers;0:~7:content;0:,7:headers;204:21:6:Server,9:openresty,]40:4:Date,29:Sun, 29 Nov 2026 06:23:23 GMT,]22:10:Connection,5:close,]50:10:Request-Id,32:081e6b0bc4db7760b19cfbcdfbc8cce7,]51:11:X-IP-Source,32:4cb2b356b598ca96d5297afa558bd372,]]12:http_version;8:HTTP/1.1,}7:request;506:4:path;12:/generate204,9:authority;0:,6:scheme;4:http,6:method;3:GET,4:port;2:80#4:host;33:conn-service-cn-04.allawntech.com;13:timestamp_end;18:1795933409.6640937^15:timestamp_start;18:1795933409.6625042^8:trailers;0:~7:content;0:,7:headers;232:22:10:Connection,5:close,]123:10:User-Agent,104:Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/60.0.3112.32 Safari/537.36,]44:4:Host,33:conn-service-cn-04.allawntech.com,]26:15:Accept-Encoding,4:gzip,]]12:http_version;8:HTTP/1.1,}6:backup;0:~17:timestamp_created;17:1795933409.662614^7:comment;0:;8:metadata;0:}6:marked;0:;9:is_replay;0:~11:intercepted;5:false!11:server_conn;474:3:via;0:~19:timestamp_tcp_setup;18:1795933409.6754527^7:address;42:33:conn-service-cn-04.allawntech.com;2:80#]19:timestamp_tls_setup;0:~13:timestamp_end;0:~15:timestamp_start;18:1795933409.6652176^3:sni;0:~11:tls_version;0:~11:cipher_list;0:]6:cipher;0:~11:alpn_offers;0:]4:alpn;0:~16:certificate_list;0:]3:tls;5:false!5:error;0:~18:transport_protocol;3:tcp;2:id;36:022d516f-0776-4b06-94e5-5f8dbe524dfc;8:sockname;21:10:172.18.0.1;4:2828#]8:peername;20:11:119.96.8.64;2:80#]}11:client_conn;408:10:proxy_mode;7:regular;8:mitmcert;0:~19:timestamp_tls_setup;0:~13:timestamp_end;0:~15:timestamp_start;18:1795933409.6603775^3:sni;0:~11:tls_version;0:~11:cipher_list;0:]6:cipher;0:~11:alpn_offers;0:]4:alpn;0:~16:certificate_list;0:]3:tls;5:false!5:error;0:~18:transport_protocol;3:tcp;2:id;36:986529b7-f669-4b8d-b053-15b573fd6787;8:sockname;23:12:192.168.1.13;4:8080#]8:peername;24:12:192.168.1.87;5:34242#]}5:error;0:~2:id;36:919d1ccf-3227-4680-8029-6ac54a654f98;4:type;4:http;7:version;2:21#}1974:9:websocket;0:~8:response;340:6:reason;10:No Content,11:status_code;3:204#13:timestamp_end;17:1795933410.227089^15:timestamp_start;18:1795933410.2267153^8:trailers;0:~7:content;0:,7:headers;148:22:14:Content-Length,1:0,]48:28:Cross-Origin-Resource-Policy,12:cross-origin,]40:4:Date,29:Sun, 29 Nov 2026 06:23:24 GMT,]22:10:Connection,5:close,]]12:http_version;8:HTTP/1.1,}7:request;466:4:path;13:/generate_204,9:authority;0:,6:scheme;4:http,6:method;3:GET,4:port;2:80#4:host;13:www.google.cn;13:timestamp_end;18:1795933409.6601205^15:timestamp_start;17:1795933409.659564^8:trailers;0:~7:content;0:,7:headers;212:22:10:Connection,5:close,]123:10:User-Agent,104:Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/60.0.3112.32 Safari/537.36,]24:4:Host,13:www.google.cn,]26:15:Accept-Encoding,4:gzip,]]12:http_version;8:HTTP/1.1,}6:backup;0:~17:timestamp_created;18:1795933409.6596503^7:comment;0:;8:metadata;0:}6:marked;0:;9:is_replay;0:~11:intercepted;5:false!11:server_conn;457:3:via;0:~19:timestamp_tcp_setup;17:1795933409.673135^7:address;22:13:www.google.cn;2:80#]19:timestamp_tls_setup;0:~13:timestamp_end;0:~15:timestamp_start;18:1795933409.6611676^3:sni;0:~11:tls_version;0:~11:cipher_list;0:]6:cipher;0:~11:alpn_offers;0:]4:alpn;0:~16:certificate_list;0:]3:tls;5:false!5:error;0:~18:transport_protocol;3:tcp;2:id;36:f69029c0-80f4-4197-bfa9-1d23dd8d0b1c;8:sockname;21:10:172.18.0.1;4:2827#]8:peername;24:15:142.250.141.110;2:80#]}11:client_conn;408:10:proxy_mode;7:regular;8:mitmcert;0:~19:timestamp_tls_setup;0:~13:timestamp_end;0:~15:timestamp_start;18:1795933409.6579332^3:sni;0:~11:tls_version;0:~11:cipher_list;0:]6:cipher;0:~11:alpn_offers;0:]4:alpn;0:~16:certificate_list;0:]3:tls;5:false!5:error;0:~18:transport_protocol;3:tcp;2:id;36:ac173c41-1e8e-449b-869e-bd323c1dd63a;8:sockname;23:12:192.168.1.13;4:8080#]8:peername;24:12:192.168.1.87;5:34202#]}5:error;0:~2:id;36:8222aaa4-038b-44e3-bb6c-7d1848373ace;4:type;4:http;7:version;2:21#}1987:9:websocket;0:~8:response;341:6:reason;10:No Content,11:status_code;3:204#13:timestamp_end;18:1795933410.2308187^15:timestamp_start;18:1795933410.2302053^8:trailers;0:~7:content;0:,7:headers;148:22:14:Content-Length,1:0,]48:28:Cross-Origin-Resource-Policy,12:cross-origin,]40:4:Date,29:Sun, 29 Nov 2026 06:23:24 GMT,]22:10:Connection,5:close,]]12:http_version;8:HTTP/1.1,}7:request;475:4:path;13:/generate_204,9:authority;0:,6:scheme;4:http,6:method;3:GET,4:port;2:80#4:host;17:www.googleapis.cn;13:timestamp_end;18:1795933409.6700382^15:timestamp_start;18:1795933409.6675942^8:trailers;0:~7:content;0:,7:headers;216:22:10:Connection,5:close,]123:10:User-Agent,104:Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/60.0.3112.32 Safari/537.36,]28:4:Host,17:www.googleapis.cn,]26:15:Accept-Encoding,4:gzip,]]12:http_version;8:HTTP/1.1,}6:backup;0:~17:timestamp_created;18:1795933409.6677408^7:comment;0:;8:metadata;0:}6:marked;0:;9:is_replay;0:~11:intercepted;5:false!11:server_conn;460:3:via;0:~19:timestamp_tcp_setup;17:1795933409.679152^7:address;26:17:www.googleapis.cn;2:80#]19:timestamp_tls_setup;0:~13:timestamp_end;0:~15:timestamp_start;17:1795933409.670992^3:sni;0:~11:tls_version;0:~11:cipher_list;0:]6:cipher;0:~11:alpn_offers;0:]4:alpn;0:~16:certificate_list;0:]3:tls;5:false!5:error;0:~18:transport_protocol;3:tcp;2:id;36:980537e8-cd63-4b49-aeb6-b4254b764e85;8:sockname;21:10:172.18.0.1;4:2829#]8:peername;24:15:142.250.141.110;2:80#]}11:client_conn;408:10:proxy_mode;7:regular;8:mitmcert;0:~19:timestamp_tls_setup;0:~13:timestamp_end;0:~15:timestamp_start;18:1795933409.6628299^3:sni;0:~11:tls_version;0:~11:cipher_list;0:]6:cipher;0:~11:alpn_offers;0:]4:alpn;0:~16:certificate_list;0:]3:tls;5:false!5:error;0:~18:transport_protocol;3:tcp;2:id;36:6b911a35-bebd-434c-a6a2-8a1ec483807a;8:sockname;23:12:192.168.1.13;4:8080#]8:peername;24:12:192.168.1.87;5:34252#]}5:error;0:~2:id;36:704d4c48-c8eb-4470-b445-8ed0b651b624;4:type;4:http;7:version;2:21#}1640:9:websocket;0:~8:response;0:~7:request;504:4:path;12:/generate204,9:authority;0:,6:scheme;4:http,6:method;3:GET,4:port;2:80#4:host;33:conn-service-cn-07.allawntech.com;13:timestamp_end;16:1795933410.67974^15:timestamp_start;18:1795933410.6790612^8:trailers;0:~7:content;0:,7:headers;232:22:10:Connection,5:close,]123:10:User-Agent,104:Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/60.0.3112.32 Safari/537.36,]44:4:Host,33:conn-service-cn-07.allawntech.com,]26:15:Accept-Encoding,4:gzip,]]12:http_version;8:HTTP/1.1,}6:backup;0:~17:timestamp_created;18:1795933410.6791716^7:comment;0:;8:metadata;0:}6:marked;0:;9:is_replay;0:~11:intercepted;5:false!11:server_conn;350:3:via;0:~19:timestamp_tcp_setup;0:~7:address;0:~19:timestamp_tls_setup;0:~13:timestamp_end;0:~15:timestamp_start;0:~3:sni;0:~11:tls_version;0:~11:cipher_list;0:]6:cipher;0:~11:alpn_offers;0:]4:alpn;0:~16:certificate_list;0:]3:tls;5:false!5:error;0:~18:transport_protocol;3:tcp;2:id;36:6e2ea0a1-1a00-43de-b133-dd488e8e1998;8:sockname;0:~8:peername;0:~}11:client_conn;408:10:proxy_mode;7:regular;8:mitmcert;0:~19:timestamp_tls_setup;0:~13:timestamp_end;0:~15:timestamp_start;18:1795933410.6769426^3:sni;0:~11:tls_version;0:~11:cipher_list;0:]6:cipher;0:~11:alpn_offers;0:]4:alpn;0:~16:certificate_list;0:]3:tls;5:false!5:error;0:~18:transport_protocol;3:tcp;2:id;36:412cbc68-1016-459d-b767-d9099ed2e976;8:sockname;23:12:192.168.1.13;4:8080#]8:peername;24:12:192.168.1.87;5:34374#]}5:error;76:9:timestamp;18:1795933410.7015035^3:msg;32:[Errno 11001] getaddrinfo failed;}2:id;36:a292f0e9-b4bc-42bd-89c7-df29cd19acac;4:type;4:http;7:version;2:21#}1642:9:websocket;0:~8:response;0:~7:request;506:4:path;12:/generate204,9:authority;0:,6:scheme;4:http,6:method;3:GET,4:port;2:80#4:host;33:conn-service-cn-08.allawntech.com;13:timestamp_end;18:1795933410.6857529^15:timestamp_start;18:1795933410.6843793^8:trailers;0:~7:content;0:,7:headers;232:22:10:Connection,5:close,]123:10:User-Agent,104:Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/60.0.3112.32 Safari/537.36,]44:4:Host,33:conn-service-cn-08.allawntech.com,]26:15:Accept-Encoding,4:gzip,]]12:http_version;8:HTTP/1.1,}6:backup;0:~17:timestamp_created;18:1795933410.6845365^7:comment;0:;8:metadata;0:}6:marked;0:;9:is_replay;0:~11:intercepted;5:false!11:server_conn;350:3:via;0:~19:timestamp_tcp_setup;0:~7:address;0:~19:timestamp_tls_setup;0:~13:timestamp_end;0:~15:timestamp_start;0:~3:sni;0:~11:tls_version;0:~11:cipher_list;0:]6:cipher;0:~11:alpn_offers;0:]4:alpn;0:~16:certificate_list;0:]3:tls;5:false!5:error;0:~18:transport_protocol;3:tcp;2:id;36:a90765e7-1096-40b2-84a5-aaa9f0840b5a;8:sockname;0:~8:peername;0:~}11:client_conn;408:10:proxy_mode;7:regular;8:mitmcert;0:~19:timestamp_tls_setup;0:~13:timestamp_end;0:~15:timestamp_start;18:1795933410.6814651^3:sni;0:~11:tls_version;0:~11:cipher_list;0:]6:cipher;0:~11:alpn_offers;0:]4:alpn;0:~16:certificate_list;0:]3:tls;5:false!5:error;0:~18:transport_protocol;3:tcp;2:id;36:12aba44c-5a0f-4e0b-9665-034f457a5230;8:sockname;23:12:192.168.1.13;4:8080#]8:peername;24:12:192.168.1.87;5:34398#]}5:error;76:9:timestamp;18:1795933410.7104259^3:msg;32:[Errno 11001] getaddrinfo failed;}2:id;36:e03e3f19-55d4-4432-b277-ea499a350664;4:type;4:http;7:version;2:21#}6106:9:websocket;0:~8:response;4494:6:reason;2:OK,11:status_code;3:200#13:timestamp_end;18:1795933410.7698724^15:timestamp_start;17:1795933410.769387^8:trailers;0:~7:content;4026:<?xml version="1.0"?>
+<root xmlns="urn:schemas-upnp-org:device-1-0">
+  <specVersion>
+    <major>1</major>
+    <minor>0</minor>
+  </specVersion>
+  <URLBase>http://192.168.1.10:52869</URLBase>
+  <device>
+    <deviceType>urn:schemas-upnp-org:device:InternetGatewayDevice:1</deviceType>
+    <friendlyName>UPNP IGD</friendlyName>
+    <manufacturer>ZTE</manufacturer>
+    <manufacturerURL>http://www.zte.com.cn</manufacturerURL>
+    <modelDescription>ZTE Broadband Home Gateway</modelDescription>
+    <modelName>ZXHN E3710</modelName>
+    <modelNumber>V1.0</modelNumber>
+    <modelURL>http://www.zte.com.cn</modelURL>
+    <UDN>uuid:20809696-105a-3721-e8b8-6877da3675e4</UDN>
+    <UPC></UPC>
+    <serialNumber>HN5ENAXR1B06801</serialNumber>
+    <iconList>
+      <icon>
+        <mimetype>image/gif</mimetype>
+        <width>118</width>
+        <height>119</height>
+        <depth>8</depth>
+        <url>/ligd.gif</url>
+      </icon>
+    </iconList>
+    <serviceList>
+      <service>
+        <serviceType>urn:schemas-microsoft-com:service:OSInfo:1</serviceType>
+        <serviceId>urn:microsoft-com:serviceId:OSInfo1</serviceId>
+        <controlURL>/upnp/control/OSInfo1</controlURL>
+        <eventSubURL>/upnp/event/OSInfo1</eventSubURL>
+        <SCPDURL>/gateinfoSCPD.xml</SCPDURL>
+      </service>
+    </serviceList>
+    <deviceList>
+      <device>
+        <deviceType>urn:schemas-upnp-org:device:WANDevice:1</deviceType>
+        <friendlyName>UPNP IGD</friendlyName>
+        <manufacturer>ZTE</manufacturer>
+        <manufacturerURL>http://www.zte.com.cn</manufacturerURL>
+        <modelDescription>WAN Device on Linux IGD</modelDescription>
+        <modelName>ZXHN E3710</modelName>
+        <modelNumber>V1.0</modelNumber>
+        <modelURL>http://www.zte.com.cn</modelURL>
+        <UDN>uuid:20809696-205a-3721-e8b8-6877da3675e4</UDN>
+        <UPC></UPC>
+        <serialNumber>HN5ENAXR1B06801</serialNumber>
+        <serviceList>
+          <service>
+            <serviceType>urn:schemas-upnp-org:service:WANCommonInterfaceConfig:1</serviceType>
+            <serviceId>urn:upnp-org:serviceId:WANCommonIFC1</serviceId>
+            <controlURL>/upnp/control/WANCommonIFC1</controlURL>
+            <eventSubURL>/upnp/control/WANCommonIFC1</eventSubURL>
+            <SCPDURL>/gateicfgSCPD.xml</SCPDURL>
+          </service>
+        </serviceList>
+        <deviceList>
+          <device>
+            <deviceType>urn:schemas-upnp-org:device:WANConnectionDevice:1</deviceType>
+            <friendlyName>UPNP IGD</friendlyName>
+            <manufacturer>ZTE</manufacturer>
+            <manufacturerURL>http://www.zte.com.cn</manufacturerURL>
+            <modelDescription>WanConnectionDevice ZTE HGW</modelDescription>
+            <modelName>ZXHN E3710</modelName>
+            <modelNumber>V1.0</modelNumber>
+            <modelURL>http://www.zte.com.cn</modelURL>
+            <UDN>uuid:20809696-305a-3721-e8b8-6877da3675e4</UDN>
+            <UPC></UPC>
+            <serialNumber>HN5ENAXR1B06801</serialNumber>
+            <serviceList>
+              <service>
+                <serviceType>urn:schemas-upnp-org:service:WANIPConnection:1</serviceType>
+                <serviceId>urn:upnp-org:serviceId:WANIPConn1</serviceId>
+                <controlURL>/upnp/control/WANIPConn1</controlURL>
+                <eventSubURL>/upnp/control/WANIPConn1</eventSubURL>
+                <SCPDURL>/gateconnSCPD.xml</SCPDURL>
+              </service>
+              <service>
+                <serviceType>urn:schemas-upnp-org:service:WANIPv6FirewallControl:1</serviceType>
+                <serviceId>urn:upnp-org:serviceId:WANIPv6FwCtrl1</serviceId>
+                <controlURL>/upnp/control/WANIPv6FwCtrl1</controlURL>
+                <eventSubURL>/upnp/control/WANIPv6FwCtrl1</eventSubURL>
+                <SCPDURL>/gatev6fwctrlSCPD.xml</SCPDURL>
+              </service>
+            </serviceList>
+          </device>
+        </deviceList>
+      </device>
+    </deviceList>
+    <presentationURL>http://192.168.1.10</presentationURL>
+  </device>
+</root>
+,7:headers;282:25:14:CONTENT-LENGTH,4:4026,]27:12:CONTENT-TYPE,8:text/xml,]40:4:DATE,29:Sun, 29 Nov 2026 06:23:11 GMT,]50:13:LAST-MODIFIED,29:Fri, 06 Nov 2026 19:13:57 GMT,]63:6:SERVER,50:Linux, UPnP/1.0, Portable SDK for UPnP devices/2.0,]27:12:X-User-Agent,8:redsonic,]22:10:CONNECTION,5:close,]]12:http_version;8:HTTP/1.1,}7:request;438:4:path;13:/gatedesc.xml,9:authority;0:,6:scheme;4:http,6:method;3:GET,4:port;5:52869#4:host;12:192.168.1.10;13:timestamp_end;18:1795933410.6811557^15:timestamp_start;17:1795933410.680227^8:trailers;0:~7:content;0:,7:headers;182:83:10:User-Agent,65:Dalvik/2.1.0 (Linux; U; Android 17; PLK110 Build/CP2A.260605.016),]29:4:Host,18:192.168.1.10:52869,]28:10:Connection,10:Keep-Alive,]26:15:Accept-Encoding,4:gzip,]]12:http_version;8:HTTP/1.1,}6:backup;0:~17:timestamp_created;18:1795933410.6803503^7:comment;0:;8:metadata;0:}6:marked;0:;9:is_replay;0:~11:intercepted;5:false!11:server_conn;462:3:via;0:~19:timestamp_tcp_setup;18:1795933410.6865335^7:address;24:12:192.168.1.10;5:52869#]19:timestamp_tls_setup;0:~13:timestamp_end;0:~15:timestamp_start;18:1795933410.6823094^3:sni;0:~11:tls_version;0:~11:cipher_list;0:]6:cipher;0:~11:alpn_offers;0:]4:alpn;0:~16:certificate_list;0:]3:tls;5:false!5:error;0:~18:transport_protocol;3:tcp;2:id;36:9a58c2cb-cd1e-4045-a879-e2b32fc4e810;8:sockname;23:12:192.168.1.13;4:8775#]8:peername;24:12:192.168.1.10;5:52869#]}11:client_conn;408:10:proxy_mode;7:regular;8:mitmcert;0:~19:timestamp_tls_setup;0:~13:timestamp_end;0:~15:timestamp_start;18:1795933410.6779113^3:sni;0:~11:tls_version;0:~11:cipher_list;0:]6:cipher;0:~11:alpn_offers;0:]4:alpn;0:~16:certificate_list;0:]3:tls;5:false!5:error;0:~18:transport_protocol;3:tcp;2:id;36:4b0d3a34-c577-455c-b253-4e51f074b241;8:sockname;23:12:192.168.1.13;4:8080#]8:peername;24:12:192.168.1.87;5:34382#]}5:error;0:~2:id;36:ebfbeffc-322c-4522-ac01-71f2d75e8c54;4:type;4:http;7:version;2:21#}2502:9:websocket;0:~8:response;922:6:reason;2:OK,11:status_code;3:200#13:timestamp_end;18:1795933410.8486636^15:timestamp_start;18:1795933410.8481681^8:trailers;0:~7:content;444:<!DOCTYPE html>
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=Edge">
+<meta http-equiv="refresh" content="0; URL=/cgi-bin/luci" />
+<meta HTTP-EQUIV="pragma" CONTENT="no-cache">
+<meta HTTP-EQUIV="Cache-Control" CONTENT="no-store, must-revalidate">
+<meta HTTP-EQUIV="expires" CONTENT="0"> 
+<title>‰∏≠ÂõΩÁîµ‰ø°Êô∫ËÉΩÁΩëÂÖ≥</title>
+
+</head>
+<body>
+</body>
+</html>
+,7:headers;292:28:10:Connection,10:Keep-Alive,]28:10:Keep-Alive,10:timeout=20,]29:4:ETag,18:"270-1bc-636c5ed1",]50:13:Last-Modified,29:Thu, 10 Nov 2022 02:15:45 GMT,]40:4:Date,29:Sun, 29 Nov 2026 06:23:21 GMT,]33:15:X-Frame-Options,10:SAMEORIGIN,]28:12:Content-Type,9:text/html,]24:14:Content-Length,3:444,]]12:http_version;8:HTTP/1.1,}7:request;415:4:path;1:/,9:authority;0:,6:scheme;4:http,6:method;3:GET,4:port;2:80#4:host;11:192.168.1.1;13:timestamp_end;18:1795933410.7989578^15:timestamp_start;18:1795933410.7984931^8:trailers;0:~7:content;0:,7:headers;175:83:10:User-Agent,65:Dalvik/2.1.0 (Linux; U; Android 17; PLK110 Build/CP2A.260605.016),]22:4:Host,11:192.168.1.1,]28:10:Connection,10:Keep-Alive,]26:15:Accept-Encoding,4:gzip,]]12:http_version;8:HTTP/1.1,}6:backup;0:~17:timestamp_created;18:1795933410.7986467^7:comment;0:;8:metadata;0:}6:marked;0:;9:is_replay;0:~11:intercepted;5:false!11:server_conn;454:3:via;0:~19:timestamp_tcp_setup;18:1795933410.8040047^7:address;20:11:192.168.1.1;2:80#]19:timestamp_tls_setup;0:~13:timestamp_end;0:~15:timestamp_start;18:1795933410.7995098^3:sni;0:~11:tls_version;0:~11:cipher_list;0:]6:cipher;0:~11:alpn_offers;0:]4:alpn;0:~16:certificate_list;0:]3:tls;5:false!5:error;0:~18:transport_protocol;3:tcp;2:id;36:0272b86c-9995-4f4d-9655-e050c25c527f;8:sockname;23:12:192.168.1.13;4:8776#]8:peername;20:11:192.168.1.1;2:80#]}11:client_conn;408:10:proxy_mode;7:regular;8:mitmcert;0:~19:timestamp_tls_setup;0:~13:timestamp_end;0:~15:timestamp_start;18:1795933410.7968476^3:sni;0:~11:tls_version;0:~11:cipher_list;0:]6:cipher;0:~11:alpn_offers;0:]4:alpn;0:~16:certificate_list;0:]3:tls;5:false!5:error;0:~18:transport_protocol;3:tcp;2:id;36:84fa73f3-a6da-4622-a18a-f148c5ec90d7;8:sockname;23:12:192.168.1.13;4:8080#]8:peername;24:12:192.168.1.87;5:34406#]}5:error;0:~2:id;36:a6b8241e-6c57-4692-aeb7-eeca09bf4223;4:type;4:http;7:version;2:21#}3736:9:websocket;0:~8:response;476:6:reason;2:OK,11:status_code;3:200#13:timestamp_end;17:1795933740.364153^15:timestamp_start;18:1795933740.3637216^8:trailers;0:~7:content;0:,7:headers;293:21:6:Server,9:openresty,]40:4:Date,29:Sun, 29 Nov 2026 06:28:54 GMT,]44:12:Content-Type,24:application/octet-stream,]31:17:Transfer-Encoding,7:chunked,]28:10:Connection,10:keep-alive,]50:10:Request-Id,32:4a056b0bc6266a3c4c3400681326c696,]51:11:X-IP-Source,32:4cb2b356b598ca96d5297afa558bd372,]]12:http_version;8:HTTP/1.1,}7:request;2071:4:path;9:/mtuprobe,9:authority;0:,6:scheme;4:http,6:method;4:POST,4:port;2:80#4:host;33:conn-service-cn-04.allawntech.com;13:timestamp_end;18:1795933740.3012102^15:timestamp_start;17:1795933740.300732^8:trailers;0:~7:content;1462:-----------hello world-----------
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              
+-----------hello world-----------
+,7:headers;336:28:10:Connection,10:Keep-Alive,]83:12:Content-Type,63:multipart/form-data; boundary=-----------hello world-----------,]19:8:Charsert,5:UTF-8,]83:10:User-Agent,65:Dalvik/2.1.0 (Linux; U; Android 17; PLK110 Build/CP2A.260605.016),]44:4:Host,33:conn-service-cn-04.allawntech.com,]26:15:Accept-Encoding,4:gzip,]25:14:Content-Length,4:1462,]]12:http_version;8:HTTP/1.1,}6:backup;0:~17:timestamp_created;18:1795933740.3008754^7:comment;0:;8:metadata;0:}6:marked;0:;9:is_replay;0:~11:intercepted;5:false!11:server_conn;476:3:via;0:~19:timestamp_tcp_setup;18:1795933740.3165827^7:address;42:33:conn-service-cn-04.allawntech.com;2:80#]19:timestamp_tls_setup;0:~13:timestamp_end;0:~15:timestamp_start;18:1795933740.3017793^3:sni;0:~11:tls_version;0:~11:cipher_list;0:]6:cipher;0:~11:alpn_offers;0:]4:alpn;0:~16:certificate_list;0:]3:tls;5:false!5:error;0:~18:transport_protocol;3:tcp;2:id;36:3b731f6e-096a-4c23-8a45-4057f71ffda5;8:sockname;22:10:172.18.0.1;5:11704#]8:peername;21:12:106.60.74.30;2:80#]}11:client_conn;409:10:proxy_mode;7:regular;8:mitmcert;0:~19:timestamp_tls_setup;0:~13:timestamp_end;0:~15:timestamp_start;18:1795933740.2994416^3:sni;0:~11:tls_version;0:~11:cipher_list;0:]6:cipher;0:~11:alpn_offers;0:]4:alpn;0:~16:certificate_list;0:]3:tls;5:false!5:error;0:~18:transport_protocol;3:tcp;2:id;36:432d341c-4d2e-4331-aa88-508c849e6c2c;8:sockname;23:12:192.168.1.13;4:8080#]8:peername;25:13:192.168.1.103;5:49184#]}5:error;0:~2:id;36:74b3362b-56ec-417a-bed8-9550c5d382b0;4:type;4:http;7:version;2:21#}6109:9:websocket;0:~8:response;4495:6:reason;2:OK,11:status_code;3:200#13:timestamp_end;18:1795933741.6627164^15:timestamp_start;18:1795933741.6621923^8:trailers;0:~7:content;4026:<?xml version="1.0"?>
+<root xmlns="urn:schemas-upnp-org:device-1-0">
+  <specVersion>
+    <major>1</major>
+    <minor>0</minor>
+  </specVersion>
+  <URLBase>http://192.168.1.10:52869</URLBase>
+  <device>
+    <deviceType>urn:schemas-upnp-org:device:InternetGatewayDevice:1</deviceType>
+    <friendlyName>UPNP IGD</friendlyName>
+    <manufacturer>ZTE</manufacturer>
+    <manufacturerURL>http://www.zte.com.cn</manufacturerURL>
+    <modelDescription>ZTE Broadband Home Gateway</modelDescription>
+    <modelName>ZXHN E3710</modelName>
+    <modelNumber>V1.0</modelNumber>
+    <modelURL>http://www.zte.com.cn</modelURL>
+    <UDN>uuid:20809696-105a-3721-e8b8-6877da3675e4</UDN>
+    <UPC></UPC>
+    <serialNumber>HN5ENAXR1B06801</serialNumber>
+    <iconList>
+      <icon>
+        <mimetype>image/gif</mimetype>
+        <width>118</width>
+        <height>119</height>
+        <depth>8</depth>
+        <url>/ligd.gif</url>
+      </icon>
+    </iconList>
+    <serviceList>
+      <service>
+        <serviceType>urn:schemas-microsoft-com:service:OSInfo:1</serviceType>
+        <serviceId>urn:microsoft-com:serviceId:OSInfo1</serviceId>
+        <controlURL>/upnp/control/OSInfo1</controlURL>
+        <eventSubURL>/upnp/event/OSInfo1</eventSubURL>
+        <SCPDURL>/gateinfoSCPD.xml</SCPDURL>
+      </service>
+    </serviceList>
+    <deviceList>
+      <device>
+        <deviceType>urn:schemas-upnp-org:device:WANDevice:1</deviceType>
+        <friendlyName>UPNP IGD</friendlyName>
+        <manufacturer>ZTE</manufacturer>
+        <manufacturerURL>http://www.zte.com.cn</manufacturerURL>
+        <modelDescription>WAN Device on Linux IGD</modelDescription>
+        <modelName>ZXHN E3710</modelName>
+        <modelNumber>V1.0</modelNumber>
+        <modelURL>http://www.zte.com.cn</modelURL>
+        <UDN>uuid:20809696-205a-3721-e8b8-6877da3675e4</UDN>
+        <UPC></UPC>
+        <serialNumber>HN5ENAXR1B06801</serialNumber>
+        <serviceList>
+          <service>
+            <serviceType>urn:schemas-upnp-org:service:WANCommonInterfaceConfig:1</serviceType>
+            <serviceId>urn:upnp-org:serviceId:WANCommonIFC1</serviceId>
+            <controlURL>/upnp/control/WANCommonIFC1</controlURL>
+            <eventSubURL>/upnp/control/WANCommonIFC1</eventSubURL>
+            <SCPDURL>/gateicfgSCPD.xml</SCPDURL>
+          </service>
+        </serviceList>
+        <deviceList>
+          <device>
+            <deviceType>urn:schemas-upnp-org:device:WANConnectionDevice:1</deviceType>
+            <friendlyName>UPNP IGD</friendlyName>
+            <manufacturer>ZTE</manufacturer>
+            <manufacturerURL>http://www.zte.com.cn</manufacturerURL>
+            <modelDescription>WanConnectionDevice ZTE HGW</modelDescription>
+            <modelName>ZXHN E3710</modelName>
+            <modelNumber>V1.0</modelNumber>
+            <modelURL>http://www.zte.com.cn</modelURL>
+            <UDN>uuid:20809696-305a-3721-e8b8-6877da3675e4</UDN>
+            <UPC></UPC>
+            <serialNumber>HN5ENAXR1B06801</serialNumber>
+            <serviceList>
+              <service>
+                <serviceType>urn:schemas-upnp-org:service:WANIPConnection:1</serviceType>
+                <serviceId>urn:upnp-org:serviceId:WANIPConn1</serviceId>
+                <controlURL>/upnp/control/WANIPConn1</controlURL>
+                <eventSubURL>/upnp/control/WANIPConn1</eventSubURL>
+                <SCPDURL>/gateconnSCPD.xml</SCPDURL>
+              </service>
+              <service>
+                <serviceType>urn:schemas-upnp-org:service:WANIPv6FirewallControl:1</serviceType>
+                <serviceId>urn:upnp-org:serviceId:WANIPv6FwCtrl1</serviceId>
+                <controlURL>/upnp/control/WANIPv6FwCtrl1</controlURL>
+                <eventSubURL>/upnp/control/WANIPv6FwCtrl1</eventSubURL>
+                <SCPDURL>/gatev6fwctrlSCPD.xml</SCPDURL>
+              </service>
+            </serviceList>
+          </device>
+        </deviceList>
+      </device>
+    </deviceList>
+    <presentationURL>http://192.168.1.10</presentationURL>
+  </device>
+</root>
+,7:headers;282:25:14:CONTENT-LENGTH,4:4026,]27:12:CONTENT-TYPE,8:text/xml,]40:4:DATE,29:Sun, 29 Nov 2026 06:28:42 GMT,]50:13:LAST-MODIFIED,29:Fri, 06 Nov 2026 19:13:57 GMT,]63:6:SERVER,50:Linux, UPnP/1.0, Portable SDK for UPnP devices/2.0,]27:12:X-User-Agent,8:redsonic,]22:10:CONNECTION,5:close,]]12:http_version;8:HTTP/1.1,}7:request;439:4:path;13:/gatedesc.xml,9:authority;0:,6:scheme;4:http,6:method;3:GET,4:port;5:52869#4:host;12:192.168.1.10;13:timestamp_end;18:1795933741.5812163^15:timestamp_start;18:1795933741.5808864^8:trailers;0:~7:content;0:,7:headers;182:83:10:User-Agent,65:Dalvik/2.1.0 (Linux; U; Android 17; PLK110 Build/CP2A.260605.016),]29:4:Host,18:192.168.1.10:52869,]28:10:Connection,10:Keep-Alive,]26:15:Accept-Encoding,4:gzip,]]12:http_version;8:HTTP/1.1,}6:backup;0:~17:timestamp_created;18:1795933741.5809925^7:comment;0:;8:metadata;0:}6:marked;0:;9:is_replay;0:~11:intercepted;5:false!11:server_conn;462:3:via;0:~19:timestamp_tcp_setup;17:1795933741.582919^7:address;24:12:192.168.1.10;5:52869#]19:timestamp_tls_setup;0:~13:timestamp_end;0:~15:timestamp_start;18:1795933741.5816202^3:sni;0:~11:tls_version;0:~11:cipher_list;0:]6:cipher;0:~11:alpn_offers;0:]4:alpn;0:~16:certificate_list;0:]3:tls;5:false!5:error;0:~18:transport_protocol;3:tcp;2:id;36:6bb65be2-20dd-4be0-8156-e968d0ebc422;8:sockname;24:12:192.168.1.13;5:11706#]8:peername;24:12:192.168.1.10;5:52869#]}11:client_conn;409:10:proxy_mode;7:regular;8:mitmcert;0:~19:timestamp_tls_setup;0:~13:timestamp_end;0:~15:timestamp_start;18:1795933741.5798907^3:sni;0:~11:tls_version;0:~11:cipher_list;0:]6:cipher;0:~11:alpn_offers;0:]4:alpn;0:~16:certificate_list;0:]3:tls;5:false!5:error;0:~18:transport_protocol;3:tcp;2:id;36:ead96a8d-bba5-4962-a133-4fa2ba612d19;8:sockname;23:12:192.168.1.13;4:8080#]8:peername;25:13:192.168.1.103;5:49202#]}5:error;0:~2:id;36:ec493241-61c6-47f8-98bd-0cc9c0c00178;4:type;4:http;7:version;2:21#}2504:9:websocket;0:~8:response;922:6:reason;2:OK,11:status_code;3:200#13:timestamp_end;18:1795933741.7348013^15:timestamp_start;18:1795933741.7344038^8:trailers;0:~7:content;444:<!DOCTYPE html>
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=Edge">
+<meta http-equiv="refresh" content="0; URL=/cgi-bin/luci" />
+<meta HTTP-EQUIV="pragma" CONTENT="no-cache">
+<meta HTTP-EQUIV="Cache-Control" CONTENT="no-store, must-revalidate">
+<meta HTTP-EQUIV="expires" CONTENT="0"> 
+<title>‰∏≠ÂõΩÁîµ‰ø°Êô∫ËÉΩÁΩëÂÖ≥</title>
+
+</head>
+<body>
+</body>
+</html>
+,7:headers;292:28:10:Connection,10:Keep-Alive,]28:10:Keep-Alive,10:timeout=20,]29:4:ETag,18:"270-1bc-636c5ed1",]50:13:Last-Modified,29:Thu, 10 Nov 2022 02:15:45 GMT,]40:4:Date,29:Sun, 29 Nov 2026 06:28:52 GMT,]33:15:X-Frame-Options,10:SAMEORIGIN,]28:12:Content-Type,9:text/html,]24:14:Content-Length,3:444,]]12:http_version;8:HTTP/1.1,}7:request;415:4:path;1:/,9:authority;0:,6:scheme;4:http,6:method;3:GET,4:port;2:80#4:host;11:192.168.1.1;13:timestamp_end;18:1795933741.6890101^15:timestamp_start;18:1795933741.6886106^8:trailers;0:~7:content;0:,7:headers;175:83:10:User-Agent,65:Dalvik/2.1.0 (Linux; U; Android 17; PLK110 Build/CP2A.260605.016),]22:4:Host,11:192.168.1.1,]28:10:Connection,10:Keep-Alive,]26:15:Accept-Encoding,4:gzip,]]12:http_version;8:HTTP/1.1,}6:backup;0:~17:timestamp_created;18:1795933741.6887324^7:comment;0:;8:metadata;0:}6:marked;0:;9:is_replay;0:~11:intercepted;5:false!11:server_conn;455:3:via;0:~19:timestamp_tcp_setup;18:1795933741.6910396^7:address;20:11:192.168.1.1;2:80#]19:timestamp_tls_setup;0:~13:timestamp_end;0:~15:timestamp_start;18:1795933741.6894574^3:sni;0:~11:tls_version;0:~11:cipher_list;0:]6:cipher;0:~11:alpn_offers;0:]4:alpn;0:~16:certificate_list;0:]3:tls;5:false!5:error;0:~18:transport_protocol;3:tcp;2:id;36:0c85600d-4f10-41f8-b6d5-463e57a64ed0;8:sockname;24:12:192.168.1.13;5:11707#]8:peername;20:11:192.168.1.1;2:80#]}11:client_conn;409:10:proxy_mode;7:regular;8:mitmcert;0:~19:timestamp_tls_setup;0:~13:timestamp_end;0:~15:timestamp_start;18:1795933741.6871276^3:sni;0:~11:tls_version;0:~11:cipher_list;0:]6:cipher;0:~11:alpn_offers;0:]4:alpn;0:~16:certificate_list;0:]3:tls;5:false!5:error;0:~18:transport_protocol;3:tcp;2:id;36:00d7b068-4630-41bd-9dda-5633dc9eb79d;8:sockname;23:12:192.168.1.13;4:8080#]8:peername;25:13:192.168.1.103;5:49208#]}5:error;0:~2:id;36:c64ffa41-b2c1-4857-a63d-cda6f6880daf;4:type;4:http;7:version;2:21#}2090:9:websocket;0:~8:response;396:6:reason;10:No Content,11:status_code;3:204#13:timestamp_end;18:1795933743.0443387^15:timestamp_start;17:1795933743.043739^8:trailers;0:~7:content;0:,7:headers;204:21:6:Server,9:openresty,]40:4:Date,29:Sun, 29 Nov 2026 06:28:56 GMT,]22:10:Connection,5:close,]50:10:Request-Id,32:4a086b0bc6286a3c7fd42b459baf590d,]51:11:X-IP-Source,32:4cb2b356b598ca96d5297afa558bd372,]]12:http_version;8:HTTP/1.1,}7:request;506:4:path;12:/generate204,9:authority;0:,6:scheme;4:http,6:method;3:GET,4:port;2:80#4:host;33:conn-service-cn-04.allawntech.com;13:timestamp_end;18:1795933742.9786263^15:timestamp_start;18:1795933742.9776368^8:trailers;0:~7:content;0:,7:headers;232:22:10:Connection,5:close,]123:10:User-Agent,104:Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/60.0.3112.32 Safari/537.36,]44:4:Host,33:conn-service-cn-04.allawntech.com,]26:15:Accept-Encoding,4:gzip,]]12:http_version;8:HTTP/1.1,}6:backup;0:~17:timestamp_created;18:1795933742.9777465^7:comment;0:;8:metadata;0:}6:marked;0:;9:is_replay;0:~11:intercepted;5:false!11:server_conn;476:3:via;0:~19:timestamp_tcp_setup;18:1795933742.9871666^7:address;42:33:conn-service-cn-04.allawntech.com;2:80#]19:timestamp_tls_setup;0:~13:timestamp_end;0:~15:timestamp_start;18:1795933742.9798243^3:sni;0:~11:tls_version;0:~11:cipher_list;0:]6:cipher;0:~11:alpn_offers;0:]4:alpn;0:~16:certificate_list;0:]3:tls;5:false!5:error;0:~18:transport_protocol;3:tcp;2:id;36:00f0b8ff-567a-4944-8feb-4170764c4972;8:sockname;22:10:172.18.0.1;5:11708#]8:peername;21:12:106.60.74.30;2:80#]}11:client_conn;409:10:proxy_mode;7:regular;8:mitmcert;0:~19:timestamp_tls_setup;0:~13:timestamp_end;0:~15:timestamp_start;18:1795933742.9751868^3:sni;0:~11:tls_version;0:~11:cipher_list;0:]6:cipher;0:~11:alpn_offers;0:]4:alpn;0:~16:certificate_list;0:]3:tls;5:false!5:error;0:~18:transport_protocol;3:tcp;2:id;36:7dc7d211-060d-497f-91e1-abf6c3092cc0;8:sockname;23:12:192.168.1.13;4:8080#]8:peername;25:13:192.168.1.103;5:49270#]}5:error;0:~2:id;36:2aae4e35-bc48-4e97-b75f-73a9fb0df0ea;4:type;4:http;7:version;2:21#}1642:9:websocket;0:~8:response;0:~7:request;505:4:path;12:/generate204,9:authority;0:,6:scheme;4:http,6:method;3:GET,4:port;2:80#4:host;33:conn-service-cn-08.allawntech.com;13:timestamp_end;18:1795933743.3563113^15:timestamp_start;17:1795933743.354983^8:trailers;0:~7:content;0:,7:headers;232:22:10:Connection,5:close,]123:10:User-Agent,104:Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/60.0.3112.32 Safari/537.36,]44:4:Host,33:conn-service-cn-08.allawntech.com,]26:15:Accept-Encoding,4:gzip,]]12:http_version;8:HTTP/1.1,}6:backup;0:~17:timestamp_created;18:1795933743.3551016^7:comment;0:;8:metadata;0:}6:marked;0:;9:is_replay;0:~11:intercepted;5:false!11:server_conn;350:3:via;0:~19:timestamp_tcp_setup;0:~7:address;0:~19:timestamp_tls_setup;0:~13:timestamp_end;0:~15:timestamp_start;0:~3:sni;0:~11:tls_version;0:~11:cipher_list;0:]6:cipher;0:~11:alpn_offers;0:]4:alpn;0:~16:certificate_list;0:]3:tls;5:false!5:error;0:~18:transport_protocol;3:tcp;2:id;36:fd098945-a18e-4360-b65e-bb3a731cd680;8:sockname;0:~8:peername;0:~}11:client_conn;409:10:proxy_mode;7:regular;8:mitmcert;0:~19:timestamp_tls_setup;0:~13:timestamp_end;0:~15:timestamp_start;18:1795933743.3529615^3:sni;0:~11:tls_version;0:~11:cipher_list;0:]6:cipher;0:~11:alpn_offers;0:]4:alpn;0:~16:certificate_list;0:]3:tls;5:false!5:error;0:~18:transport_protocol;3:tcp;2:id;36:bf0e7e98-a5b9-4dad-ae7c-4a7582326d0e;8:sockname;23:12:192.168.1.13;4:8080#]8:peername;25:13:192.168.1.103;5:49300#]}5:error;76:9:timestamp;18:1795933743.3671768^3:msg;32:[Errno 11001] getaddrinfo failed;}2:id;36:51896e40-4ff7-43e2-bfc1-2a968decab20;4:type;4:http;7:version;2:21#}1643:9:websocket;0:~8:response;0:~7:request;506:4:path;12:/generate204,9:authority;0:,6:scheme;4:http,6:method;3:GET,4:port;2:80#4:host;33:conn-service-cn-07.allawntech.com;13:timestamp_end;18:1795933743.3586273^15:timestamp_start;18:1795933743.3582518^8:trailers;0:~7:content;0:,7:headers;232:22:10:Connection,5:close,]123:10:User-Agent,104:Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/60.0.3112.32 Safari/537.36,]44:4:Host,33:conn-service-cn-07.allawntech.com,]26:15:Accept-Encoding,4:gzip,]]12:http_version;8:HTTP/1.1,}6:backup;0:~17:timestamp_created;18:1795933743.3583655^7:comment;0:;8:metadata;0:}6:marked;0:;9:is_replay;0:~11:intercepted;5:false!11:server_conn;350:3:via;0:~19:timestamp_tcp_setup;0:~7:address;0:~19:timestamp_tls_setup;0:~13:timestamp_end;0:~15:timestamp_start;0:~3:sni;0:~11:tls_version;0:~11:cipher_list;0:]6:cipher;0:~11:alpn_offers;0:]4:alpn;0:~16:certificate_list;0:]3:tls;5:false!5:error;0:~18:transport_protocol;3:tcp;2:id;36:d9493d47-a2d4-4070-bde8-20c7f1766637;8:sockname;0:~8:peername;0:~}11:client_conn;409:10:proxy_mode;7:regular;8:mitmcert;0:~19:timestamp_tls_setup;0:~13:timestamp_end;0:~15:timestamp_start;18:1795933743.3571336^3:sni;0:~11:tls_version;0:~11:cipher_list;0:]6:cipher;0:~11:alpn_offers;0:]4:alpn;0:~16:certificate_list;0:]3:tls;5:false!5:error;0:~18:transport_protocol;3:tcp;2:id;36:532f2ff2-7fe0-4f2f-9c44-ef45a27bd92d;8:sockname;23:12:192.168.1.13;4:8080#]8:peername;25:13:192.168.1.103;5:49312#]}5:error;76:9:timestamp;18:1795933743.3693564^3:msg;32:[Errno 11001] getaddrinfo failed;}2:id;36:f1059fba-a10e-49b5-a99e-0b870616c725;4:type;4:http;7:version;2:21#}1977:9:websocket;0:~8:response;340:6:reason;10:No Content,11:status_code;3:204#13:timestamp_end;18:1795933743.7129986^15:timestamp_start;17:1795933743.712261^8:trailers;0:~7:content;0:,7:headers;148:22:14:Content-Length,1:0,]48:28:Cross-Origin-Resource-Policy,12:cross-origin,]40:4:Date,29:Sun, 29 Nov 2026 06:28:57 GMT,]22:10:Connection,5:close,]]12:http_version;8:HTTP/1.1,}7:request;467:4:path;13:/generate_204,9:authority;0:,6:scheme;4:http,6:method;3:GET,4:port;2:80#4:host;13:www.google.cn;13:timestamp_end;18:1795933742.9666994^15:timestamp_start;18:1795933742.9656534^8:trailers;0:~7:content;0:,7:headers;212:22:10:Connection,5:close,]123:10:User-Agent,104:Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/60.0.3112.32 Safari/537.36,]24:4:Host,13:www.google.cn,]26:15:Accept-Encoding,4:gzip,]]12:http_version;8:HTTP/1.1,}6:backup;0:~17:timestamp_created;17:1795933742.965741^7:comment;0:;8:metadata;0:}6:marked;0:;9:is_replay;0:~11:intercepted;5:false!11:server_conn;459:3:via;0:~19:timestamp_tcp_setup;18:1795933743.1494825^7:address;22:13:www.google.cn;2:80#]19:timestamp_tls_setup;0:~13:timestamp_end;0:~15:timestamp_start;18:1795933742.9672177^3:sni;0:~11:tls_version;0:~11:cipher_list;0:]6:cipher;0:~11:alpn_offers;0:]4:alpn;0:~16:certificate_list;0:]3:tls;5:false!5:error;0:~18:transport_protocol;3:tcp;2:id;36:9c512c1a-72e7-4f6b-9019-93b7674050fd;8:sockname;22:10:172.18.0.1;5:11710#]8:peername;24:15:142.250.141.110;2:80#]}11:client_conn;409:10:proxy_mode;7:regular;8:mitmcert;0:~19:timestamp_tls_setup;0:~13:timestamp_end;0:~15:timestamp_start;18:1795933742.9637778^3:sni;0:~11:tls_version;0:~11:cipher_list;0:]6:cipher;0:~11:alpn_offers;0:]4:alpn;0:~16:certificate_list;0:]3:tls;5:false!5:error;0:~18:transport_protocol;3:tcp;2:id;36:121c45d7-b1ff-488e-a5e2-453e8a32c626;8:sockname;23:12:192.168.1.13;4:8080#]8:peername;25:13:192.168.1.103;5:49224#]}5:error;0:~2:id;36:d2491c40-8cad-4291-bf02-2accd92be4b7;4:type;4:http;7:version;2:21#}1986:9:websocket;0:~8:response;341:6:reason;10:No Content,11:status_code;3:204#13:timestamp_end;18:1795933743.7136552^15:timestamp_start;18:1795933743.7126877^8:trailers;0:~7:content;0:,7:headers;148:22:14:Content-Length,1:0,]48:28:Cross-Origin-Resource-Policy,12:cross-origin,]40:4:Date,29:Sun, 29 Nov 2026 06:28:57 GMT,]22:10:Connection,5:close,]]12:http_version;8:HTTP/1.1,}7:request;475:4:path;13:/generate_204,9:authority;0:,6:scheme;4:http,6:method;3:GET,4:port;2:80#4:host;17:www.googleapis.cn;13:timestamp_end;18:1795933742.9653199^15:timestamp_start;18:1795933742.9647408^8:trailers;0:~7:content;0:,7:headers;216:22:10:Connection,5:close,]123:10:User-Agent,104:Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/60.0.3112.32 Safari/537.36,]28:4:Host,17:www.googleapis.cn,]26:15:Accept-Encoding,4:gzip,]]12:http_version;8:HTTP/1.1,}6:backup;0:~17:timestamp_created;17:1795933742.964846^7:comment;0:;8:metadata;0:}6:marked;0:;9:is_replay;0:~11:intercepted;5:false!11:server_conn;460:3:via;0:~19:timestamp_tcp_setup;16:1795933743.15007^7:address;26:17:www.googleapis.cn;2:80#]19:timestamp_tls_setup;0:~13:timestamp_end;0:~15:timestamp_start;17:1795933742.966615^3:sni;0:~11:tls_version;0:~11:cipher_list;0:]6:cipher;0:~11:alpn_offers;0:]4:alpn;0:~16:certificate_list;0:]3:tls;5:false!5:error;0:~18:transport_protocol;3:tcp;2:id;36:4b313ac6-3c2e-4174-b808-02a962a11f06;8:sockname;22:10:172.18.0.1;5:11711#]8:peername;24:15:142.250.141.110;2:80#]}11:client_conn;408:10:proxy_mode;7:regular;8:mitmcert;0:~19:timestamp_tls_setup;0:~13:timestamp_end;0:~15:timestamp_start;17:1795933742.962918^3:sni;0:~11:tls_version;0:~11:cipher_list;0:]6:cipher;0:~11:alpn_offers;0:]4:alpn;0:~16:certificate_list;0:]3:tls;5:false!5:error;0:~18:transport_protocol;3:tcp;2:id;36:d3238d1e-8fa5-4ab2-b1b5-6d60239d4df1;8:sockname;23:12:192.168.1.13;4:8080#]8:peername;25:13:192.168.1.103;5:49242#]}5:error;0:~2:id;36:4f8969fc-90d0-4cd9-aee8-e08de7f87686;4:type;4:http;7:version;2:21#}9893:9:websocket;0:~8:response;722:6:reason;2:OK,11:status_code;3:200#13:timestamp_end;18:1795933758.1961656^15:timestamp_start;17:1795933758.195723^8:trailers;0:~7:content;148:<?xml version="1.0" encoding="GB2312" standalone="no"?><DateAndTime><TimeZone>8</TimeZone><Date>2026-11-29</Date><Time>14:29:12</Time></DateAndTime>,7:headers;389:17:6:Server,5:nginx,]40:4:Date,29:Sun, 29 Nov 2026 06:29:12 GMT,]44:12:Content-Type,24:text/xml; charset=gb2312,]24:14:Content-Length,3:148,]28:10:Connection,10:keep-alive,]55:11:X-Server-ID,36:10-161-97-235.newds-conn-server.gzqy,]30:14:X-Backend-Host,9:0175:8080,]118:14:X-Gateway-Host,96:277fc1b6dd422de220d37b8afecbf77b5276e05d6bc11445221f21b1b8d355f248403003d6c01ddbbc3eb3c28a453f5b,]]12:http_version;8:HTTP/1.1,}7:request;531:4:path;46:/autotime/dateandtime.xml?number=1795933751046,9:authority;0:,6:scheme;5:https,6:method;3:GET,4:port;3:443#4:host;30:newds-api-cn-01.allawntech.com;13:timestamp_end;18:1795933758.0301404^15:timestamp_start;18:1795933758.0298023^8:trailers;0:~7:content;0:,7:headers;224:26:14:Accept-Charset,5:UTF-8,]83:10:User-Agent,65:Dalvik/2.1.0 (Linux; U; Android 17; PLK110 Build/CP2A.260605.016),]41:4:Host,30:newds-api-cn-01.allawntech.com,]28:10:Connection,10:Keep-Alive,]26:15:Accept-Encoding,4:gzip,]]12:http_version;8:HTTP/1.1,}6:backup;0:~17:timestamp_created;18:1795933758.0299063^7:comment;0:;8:metadata;0:}6:marked;0:;9:is_replay;0:~11:intercepted;5:false!11:server_conn;7829:3:via;0:~19:timestamp_tcp_setup;18:1795933758.0530756^7:address;40:30:newds-api-cn-01.allawntech.com;3:443#]19:timestamp_tls_setup;17:1795933758.158884^13:timestamp_end;0:~15:timestamp_start;18:1795933758.0306344^3:sni;30:newds-api-cn-01.allawntech.com;11:tls_version;7:TLSv1.3;11:cipher_list;0:]6:cipher;22:TLS_AES_256_GCM_SHA384;11:alpn_offers;11:8:http/1.1,]4:alpn;8:http/1.1,16:certificate_list;7250:3552:-----BEGIN CERTIFICATE-----
+MIIKEzCCB/ugAwIBAgIQCL5/RdprghHszk5g+o5MATANBgkqhkiG9w0BAQsFADBb
+MQswCQYDVQQGEwJVUzEXMBUGA1UEChMORGlnaUNlcnQsIEluYy4xMzAxBgNVBAMT
+Kkdlb1RydXN0IEcyIFRMUyBDTiBSU0E0MDk2IFNIQTI1NiAyMDIyIENBMTAeFw0y
+NjA2MzAwMDAwMDBaFw0yNzAxMTQyMzU5NTlaMIGBMQswCQYDVQQGEwJDTjEbMBkG
+A1UECBMSR3Vhbmdkb25nIFByb3ZpbmNlMREwDwYDVQQHEwhTaGVuemhlbjEqMCgG
+A1UECgwh5rex5Zyz5biC5qyi5aSq56eR5oqA5pyJ6ZmQ5YWs5Y+4MRYwFAYDVQQD
+Ew1uZWFybWUuY29tLmNuMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA
+yp4psNIfOBl9dftKZw8ApzNwGC/QjuZ/o1XiT+vgLokZDRy4iVHBw3VvY4+QVNSC
+1nhHe06s/GdPi1D0hiNP+xrA1PLwV5BODcojkcttX/CXE6y2eZfgmHcW/ADWnKKy
+LPPktxs/XqrhqdOV2nI0JIEK+F9Q3GMBWVQOoRVPEdQ3qSvQ1g0QkqInvqiF042b
+6EaPxvJb7EFcrYU+nWzTQaK6gu3MYxZdH9B1LlRrmUZMv7DwijHn6D7djNISlOVq
+jNdJVPXWfp9+nmdICUJ0usja7K3bz1Uyt57AhwYPKMmFS9z0EAATZ7owPEx/258f
+NOdVyQs6zMMcq/4O9IepnwIDAQABo4IFqjCCBaYwHwYDVR0jBBgwFoAUQU6OaZ30
+biXseBQcftfNHZnP+WswHQYDVR0OBBYEFFtJTkrVd+iB80OEqAGVpprfpFzbMIIC
+jQYDVR0RBIIChDCCAoCCDW5lYXJtZS5jb20uY26CEiouZmluc2hlbGwtY2liLmNv
+bYIRKi5oNS1maW5zaGVsbC5jb22CDCouZmluempyLmNvbYINKi5mZW56aWpyLmNv
+bYIJKi5rZWtlLmNughgqLndlYXRoZXIub3Bwb21vYmlsZS5jb22CEyoudWMub3Bw
+b21vYmlsZS5jb22CECoub3Bwb21vYmlsZS5jb22CCioub3Bwby5jb22CCSoub3Bw
+by5jboIRKi55b3VsaXNoaXBpbi5jb22CDyoubmVhcm1lLmNvbS5jboIMKi5teW9w
+cG8uY29tghUqLmZpbnoub3Bwb21vYmlsZS5jb22CEiouY29tbS5jb2xvcm9zLmNv
+bYINKi5jb2xvcm9zLmNvbYIYKi5icm93c2VyLm9wcG9tb2JpbGUuY29tghUqLmFw
+cHMub3Bwb21vYmlsZS5jb22CDSoub3Bwb3Nob3AuY26CDCoucmVhbG1lLmNvbYIS
+Ki5yZWFsbWVtb2JpbGUuY29tghMqLm9uZXBsdXNtb2JpbGUuY29tggoqLmgyb3Mu
+Y29tghEqLmhleXRhcGltYWdlLmNvbYIPKi5oZXl0YXBpbWcuY29tgg4qLmhleXRh
+cGRsLmNvbYIUKi5oZXl0YXBkb3dubG9hZC5jb22CDCouaGV5dGFwLmNvbYINKi5m
+aW56ZmluLmNvbYIOKi5hbGxhd25mcy5jb22CECouYWxsYXdudGVjaC5jb22CDSou
+YWxsYXduby5jb22CDyouYWxsYXdub2ZzLmNvbYILb3Bwb3Nob3AuY26CECouZmlu
+c2hlbGwuY28uaW6CEXd3dy5uZWFybWUuY29tLmNuMD4GA1UdIAQ3MDUwMwYGZ4EM
+AQICMCkwJwYIKwYBBQUHAgEWG2h0dHA6Ly93d3cuZGlnaWNlcnQuY29tL0NQUzAO
+BgNVHQ8BAf8EBAMCBaAwHQYDVR0lBBYwFAYIKwYBBQUHAwEGCCsGAQUFBwMCME8G
+A1UdHwRIMEYwRKBCoECGPmh0dHA6Ly9jcmwuZGlnaWNlcnQuY24vR2VvVHJ1c3RH
+MlRMU0NOUlNBNDA5NlNIQTI1NjIwMjJDQTEuY3JsMIGDBggrBgEFBQcBAQR3MHUw
+IwYIKwYBBQUHMAGGF2h0dHA6Ly9vY3NwLmRpZ2ljZXJ0LmNuME4GCCsGAQUFBzAC
+hkJodHRwOi8vY2FjZXJ0cy5kaWdpY2VydC5jbi9HZW9UcnVzdEcyVExTQ05SU0E0
+MDk2U0hBMjU2MjAyMkNBMS5jcnQwDAYDVR0TAQH/BAIwADCCAX0GCisGAQQB1nkC
+BAIEggFtBIIBaQFnAHUATGPcmOWcHauI9h6KPd6uj6tEozd7X5uUw/uhnPzBviYA
+AAGfFok5VQAABAMARjBEAiAy78nxL6Jj/kpnfIUqg4KvWZRk8E41TMd0j2pd1Nfq
+KAIgZlqcyaSbMICyz17PFtw1SZoHHRzbTq1YYKSjJu1e2ZYAdwDW1Y2p0BdT82pK
+oMdXSQKv68fcLNOM2fdkyAyJGR6fAgAAAZ8WiTlFAAAEAwBIMEYCIQCXn/Xaw50g
+Sn1BwbDXAH0gPd5izM515vIM+UEvFJuMjAIhAJUqzC0bzA46E1aPmm0nYP7RbsZC
+uyrIJFdDNheqpSaWAHUARMK9DOkUDmSlyUoBkwpaobs1lw4A7hEWiWgqHETXtWYA
+AAGfFok5gAAABAMARjBEAiBVNzJU9ae2yI9rRzH5P2luJIkrBnBL02bpvKG2bz9f
+wAIgQ722p7JafB2IiS2GEFBi0QOjFzLG+QmUE4BF5lP00igwDQYJKoZIhvcNAQEL
+BQADggIBADhBvUGpSF+vDKsI6fYt1ByCUd9uG/ncihDBCpaATcY2mgHJpjefq1nK
+ay6kmcXJw002Z9Dub/c/eW16isz4oKWcazzwg3c09wYBzb2zi5Y6s2v8NP2HGfvZ
+cpDzmizjVtPJb+yFJhF7XaBOOJZF1uZcEtEAS3unPiwNbEJPdRcs0WQyhdSYrtOj
++6bnF4GMumxrSNxjUtJhrm6YGKQD7eS3iZM3LbmWi8T6bjRpELnLyFTW27x8uEuZ
+KSKa/6H6l1Ztvs6hgkLZJ+9+zROwQJEyUqPxhygv8IijE5TgL6uskTjh2IO0H4kV
+vN5QiNFcG6AoVXv/4hW/Goo+pgrebIEiiLi6eFwUef8rfGb+dcUoXfT28l9i+VBV
+MopLnj7qQ4fUAMulkm69yxAeg/WBUBK4KVavgXveapnEIWbZ4WP0hpN7oqhEQ5Fo
+kt6TTZhAuehXzr/pZlZgHoGeemdPuHIGQ5kHpA2uX8GRihPR7E23SM17knLqoLAX
+P6PhIUATMY8VB/xmZSMgbUm4VwTdgYBEcfXI/xi0as3rACgrNfPmD426Zmu4DhnT
+KWzv3zCVjC0WRzA4KDAGw79NrIM5whbyJPwJYMgDdn1wo602nnS9IEXLLllRJWH8
+aqWB+ZayJffhqrT822qMP1ncYetw98ApKUeFZPvEHEk4iX0maAql
+-----END CERTIFICATE-----
+,2061:-----BEGIN CERTIFICATE-----
+MIIFxjCCBK6gAwIBAgIQDwa7CTBhSCZ/yhtxwduAfTANBgkqhkiG9w0BAQsFADBh
+MQswCQYDVQQGEwJVUzEVMBMGA1UEChMMRGlnaUNlcnQgSW5jMRkwFwYDVQQLExB3
+d3cuZGlnaWNlcnQuY29tMSAwHgYDVQQDExdEaWdpQ2VydCBHbG9iYWwgUm9vdCBH
+MjAeFw0yMjEyMTUwMDAwMDBaFw0zMjEyMTQyMzU5NTlaMFsxCzAJBgNVBAYTAlVT
+MRcwFQYDVQQKEw5EaWdpQ2VydCwgSW5jLjEzMDEGA1UEAxMqR2VvVHJ1c3QgRzIg
+VExTIENOIFJTQTQwOTYgU0hBMjU2IDIwMjIgQ0ExMIICIjANBgkqhkiG9w0BAQEF
+AAOCAg8AMIICCgKCAgEAn1dxOo4OzYa4O1EJd0nhFI5QB/kXAJTHRI6C1J2Gz86B
+Ge9+DD8R4vexG7/QnUvV+5887o+G4enlkDwJV1Pehq4i0n+X6VKIPg5cThCx6/o0
+3bUkLWld7slhi3Hli/MaosZZuytdU1uCzQlGpaLB2TiTZbDImiVaykdfwl8V6AXP
+0Ab4wIcvPggl4qlwyPsBY6NODbP884BmL1ntdXfzecGst30FnAtm4w+PTo0I1T3F
+ITYXaNuIJnKonD1xXaN4Ar/rvcpKpntxVyZQ2T1Lb7vlfYISqNF+1ugpTzKnI1z7
+xV7tSqXd2vs6Csy6yFN+QLWwMnGWuQkvrO1m+F7V85S9ECpbqn9qNtKl8gIQ7JeZ
+BmBdLroW+4j1PDzBWmSWKB+gvRubVSTuoDR3VCtlI4G/Uh+ObF4UStbhKjr1SNCW
+JcrB1oF+wWBl8Bvozm4xflyyGDY47KCP/Fn9X5GHDNLQA9R0zqDKRumipp1UXswF
+uzH0I+gOuqSdZSsYID9XSVq6adcJ3rIMAcTuODcrPrJssOFKGFUbmY/VxbxMgYHI
+/07Zfdxoa+q0osWpofbMhLPZz9UuJFBCLsjgSckkSU02/4itmLm9e3lt6E/4q9Mc
+MCaS8+qrLWKG9wQtviC8zGynEXpxjEQE8WyrfeYKyXwZFCPB4rpTw1joJmGFeLUC
+AwEAAaOCAX4wggF6MBIGA1UdEwEB/wQIMAYBAf8CAQAwHQYDVR0OBBYEFEFOjmmd
+9G4l7HgUHH7XzR2Zz/lrMB8GA1UdIwQYMBaAFE4iVCAYlebjbuYP+vq5Eu0GF485
+MA4GA1UdDwEB/wQEAwIBhjAdBgNVHSUEFjAUBggrBgEFBQcDAQYIKwYBBQUHAwIw
+dAYIKwYBBQUHAQEEaDBmMCMGCCsGAQUFBzABhhdodHRwOi8vb2NzcC5kaWdpY2Vy
+dC5jbjA/BggrBgEFBQcwAoYzaHR0cDovL2NhY2VydHMuZGlnaWNlcnQuY24vRGln
+aUNlcnRHbG9iYWxSb290RzIuY3J0MEAGA1UdHwQ5MDcwNaAzoDGGL2h0dHA6Ly9j
+cmwuZGlnaWNlcnQuY24vRGlnaUNlcnRHbG9iYWxSb290RzIuY3JsMD0GA1UdIAQ2
+MDQwCwYJYIZIAYb9bAIBMAcGBWeBDAEBMAgGBmeBDAECATAIBgZngQwBAgIwCAYG
+Z4EMAQIDMA0GCSqGSIb3DQEBCwUAA4IBAQAkpDVI+nCKnAEEpDfldytHXUYOr2ys
+aGeboE3d1KAN4Gt+eioRvgNdmDKbVFCYY0C6ErIXIvSGXafsprU2dclka/kmH+9U
+4q3v5Acx6KwcnEuYLN0QOtrlQ9s3Z4IbIzdYUv8IauXC27a3x99x2WMVxNu1KGJy
+0r1Z+Xya1adf9/e1LFj1CGdq9HfQ/HFWP2khzxQZ4u62sOHuZdPgtNidFOhQLC+2
+5cNsPgqsaCrGLbSjzni7VN7NhAbTsLhA1oz41vHHB+q4ZzNlC01elmPBOtupe2HM
+/lqMA/J/nTxc718THdxpszFllAET1/lFEolnqihpUFPaPjRwU7yZIseS
+-----END CERTIFICATE-----
+,1619:-----BEGIN CERTIFICATE-----
+MIIEfjCCA2agAwIBAgIQD+Ayq4RNAzEGxQyOE8iwaDANBgkqhkiG9w0BAQsFADBh
+MQswCQYDVQQGEwJVUzEVMBMGA1UEChMMRGlnaUNlcnQgSW5jMRkwFwYDVQQLExB3
+d3cuZGlnaWNlcnQuY29tMSAwHgYDVQQDExdEaWdpQ2VydCBHbG9iYWwgUm9vdCBD
+QTAeFw0yNDAxMTgwMDAwMDBaFw0zMTExMDkyMzU5NTlaMGExCzAJBgNVBAYTAlVT
+MRUwEwYDVQQKEwxEaWdpQ2VydCBJbmMxGTAXBgNVBAsTEHd3dy5kaWdpY2VydC5j
+b20xIDAeBgNVBAMTF0RpZ2lDZXJ0IEdsb2JhbCBSb290IEcyMIIBIjANBgkqhkiG
+9w0BAQEFAAOCAQ8AMIIBCgKCAQEAuzfNNNx7a8myaJCtSnX/RrohCgiN9RlUyfuI
+2/Ou8jqJkTx65qsGGmvPrC3oXgkkRLpimn7Wo6h+4FR1IAWsULecYxpsMNzaHxmx
+1x7e/dfgy5SDN67sH0NO3Xss0r0upS/kqbitOtSZpLYl6ZtrAGCSYP9PIUkY92eQ
+q2EGnI/yuum06ZIya7XzV+hdG82MHauVBJVJ8zUtluNJbd134/tJS7SsVQepj5Wz
+tCO7TG1F8PapspUwtP1MVYwnSlcUfIKdzXOS0xZKBgyMUNGPHgm+F6HmIcr9g+UQ
+vIOlCsRnKPZzFBQ9RnbDhxSJITRNrw9FDKZJobq7nMWxM4MphQIDAQABo4IBMDCC
+ASwwDwYDVR0TAQH/BAUwAwEB/zAdBgNVHQ4EFgQUTiJUIBiV5uNu5g/6+rkS7QYX
+jzkwHwYDVR0jBBgwFoAUA95QNVbRTLtm8KPiGxvDl7I90VUwDgYDVR0PAQH/BAQD
+AgGGMHQGCCsGAQUFBwEBBGgwZjAjBggrBgEFBQcwAYYXaHR0cDovL29jc3AuZGln
+aWNlcnQuY24wPwYIKwYBBQUHMAKGM2h0dHA6Ly9jYWNlcnRzLmRpZ2ljZXJ0LmNu
+L0RpZ2lDZXJ0R2xvYmFsUm9vdENBLmNydDBABgNVHR8EOTA3MDWgM6Axhi9odHRw
+Oi8vY3JsLmRpZ2ljZXJ0LmNuL0RpZ2lDZXJ0R2xvYmFsUm9vdENBLmNybDARBgNV
+HSAECjAIMAYGBFUdIAAwDQYJKoZIhvcNAQELBQADggEBAHRBl3jN7+XHBUK0dZnu
+hMdoNwD1nCROU3BTIh1TNzRI0bQ0m5+C/dCRzzlqoSAFHUlOi+OiDltWkXTzmQn6
+Z8bH5PFBy5sYpc/8cNPoSzhyqcpvvEZvv/Ivc0Up+dzma7vBDJC9WrMRUUlSFSQp
+kdXSmphDNkXJsgARmxzc18IN6LYMRiOWlY7RE2F900pPW60BvJHHNCX0bbSRj/Ql
+bmVq8wuftBD++D+RS8K++ujpMjFBROyWfBX+woQDGsMazkmgulQdnZrdj476elOL
+axRvrSgEorju1kJM7M65z2RUZrfzQYW/1rs8mRUXin6iEtad/Rv1ZI1WGYmWPyBm
+pbo=
+-----END CERTIFICATE-----
+,]3:tls;4:true!5:error;0:~18:transport_protocol;3:tcp;2:id;36:8579f915-4e23-41ec-8303-dd4e4422d435;8:sockname;22:10:172.18.0.1;5:13514#]8:peername;25:15:119.147.175.112;3:443#]}11:client_conn;507:10:proxy_mode;7:regular;8:mitmcert;0:~19:timestamp_tls_setup;18:1795933758.0204275^13:timestamp_end;0:~15:timestamp_start;18:1795933758.0008442^3:sni;30:newds-api-cn-01.allawntech.com;11:tls_version;7:TLSv1.3;11:cipher_list;0:]6:cipher;22:TLS_AES_256_GCM_SHA384;11:alpn_offers;11:8:http/1.1,]4:alpn;8:http/1.1,16:certificate_list;0:]3:tls;4:true!5:error;0:~18:transport_protocol;3:tcp;2:id;36:f735b1f7-b5d6-4850-90c6-b476cc4ca0b5;8:sockname;23:12:192.168.1.13;4:8080#]8:peername;24:12:192.168.1.87;5:60880#]}5:error;0:~2:id;36:987d8786-d69e-4a93-8688-9a642e8b605a;4:type;4:http;7:version;2:21#}3736:9:websocket;0:~8:response;477:6:reason;2:OK,11:status_code;3:200#13:timestamp_end;18:1795933758.5781574^15:timestamp_start;18:1795933758.5776224^8:trailers;0:~7:content;0:,7:headers;293:21:6:Server,9:openresty,]40:4:Date,29:Sun, 29 Nov 2026 06:29:12 GMT,]44:12:Content-Type,24:application/octet-stream,]31:17:Transfer-Encoding,7:chunked,]28:10:Connection,10:keep-alive,]50:10:Request-Id,32:4a026b0bc6386a3ceb64cdfb55ecd325,]51:11:X-IP-Source,32:4cb2b356b598ca96d5297afa558bd372,]]12:http_version;8:HTTP/1.1,}7:request;2072:4:path;9:/mtuprobe,9:authority;0:,6:scheme;4:http,6:method;4:POST,4:port;2:80#4:host;33:conn-service-cn-04.allawntech.com;13:timestamp_end;18:1795933758.5122676^15:timestamp_start;18:1795933758.5118892^8:trailers;0:~7:content;1462:-----------hello world-----------
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              
+-----------hello world-----------
+,7:headers;336:28:10:Connection,10:Keep-Alive,]83:12:Content-Type,63:multipart/form-data; boundary=-----------hello world-----------,]19:8:Charsert,5:UTF-8,]83:10:User-Agent,65:Dalvik/2.1.0 (Linux; U; Android 17; PLK110 Build/CP2A.260605.016),]44:4:Host,33:conn-service-cn-04.allawntech.com,]26:15:Accept-Encoding,4:gzip,]25:14:Content-Length,4:1462,]]12:http_version;8:HTTP/1.1,}6:backup;0:~17:timestamp_created;18:1795933758.5120063^7:comment;0:;8:metadata;0:}6:marked;0:;9:is_replay;0:~11:intercepted;5:false!11:server_conn;475:3:via;0:~19:timestamp_tcp_setup;18:1795933758.5169067^7:address;42:33:conn-service-cn-04.allawntech.com;2:80#]19:timestamp_tls_setup;0:~13:timestamp_end;0:~15:timestamp_start;17:1795933758.512724^3:sni;0:~11:tls_version;0:~11:cipher_list;0:]6:cipher;0:~11:alpn_offers;0:]4:alpn;0:~16:certificate_list;0:]3:tls;5:false!5:error;0:~18:transport_protocol;3:tcp;2:id;36:0a6862b7-4cdd-4fbc-918a-6dd98caf0058;8:sockname;22:10:172.18.0.1;5:13520#]8:peername;21:12:106.60.74.30;2:80#]}11:client_conn;408:10:proxy_mode;7:regular;8:mitmcert;0:~19:timestamp_tls_setup;0:~13:timestamp_end;0:~15:timestamp_start;18:1795933758.5103106^3:sni;0:~11:tls_version;0:~11:cipher_list;0:]6:cipher;0:~11:alpn_offers;0:]4:alpn;0:~16:certificate_list;0:]3:tls;5:false!5:error;0:~18:transport_protocol;3:tcp;2:id;36:07317e43-71da-423f-9a4d-759c5e2c69c5;8:sockname;23:12:192.168.1.13;4:8080#]8:peername;24:12:192.168.1.87;5:32864#]}5:error;0:~2:id;36:899521ec-0ae7-4070-b238-aa135db292d7;4:type;4:http;7:version;2:21#}1640:9:websocket;0:~8:response;0:~7:request;505:4:path;12:/generate204,9:authority;0:,6:scheme;4:http,6:method;3:GET,4:port;2:80#4:host;33:conn-service-cn-07.allawntech.com;13:timestamp_end;17:1795933759.013195^15:timestamp_start;18:1795933759.0122051^8:trailers;0:~7:content;0:,7:headers;232:22:10:Connection,5:close,]123:10:User-Agent,104:Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/60.0.3112.32 Safari/537.36,]44:4:Host,33:conn-service-cn-07.allawntech.com,]26:15:Accept-Encoding,4:gzip,]]12:http_version;8:HTTP/1.1,}6:backup;0:~17:timestamp_created;17:1795933759.012329^7:comment;0:;8:metadata;0:}6:marked;0:;9:is_replay;0:~11:intercepted;5:false!11:server_conn;350:3:via;0:~19:timestamp_tcp_setup;0:~7:address;0:~19:timestamp_tls_setup;0:~13:timestamp_end;0:~15:timestamp_start;0:~3:sni;0:~11:tls_version;0:~11:cipher_list;0:]6:cipher;0:~11:alpn_offers;0:]4:alpn;0:~16:certificate_list;0:]3:tls;5:false!5:error;0:~18:transport_protocol;3:tcp;2:id;36:1541b9e9-6808-4700-bcfc-bf4f23788f1b;8:sockname;0:~8:peername;0:~}11:client_conn;408:10:proxy_mode;7:regular;8:mitmcert;0:~19:timestamp_tls_setup;0:~13:timestamp_end;0:~15:timestamp_start;18:1795933759.0081902^3:sni;0:~11:tls_version;0:~11:cipher_list;0:]6:cipher;0:~11:alpn_offers;0:]4:alpn;0:~16:certificate_list;0:]3:tls;5:false!5:error;0:~18:transport_protocol;3:tcp;2:id;36:75ead99d-2b1e-45a7-a569-c7a263d4ffe5;8:sockname;23:12:192.168.1.13;4:8080#]8:peername;24:12:192.168.1.87;5:42710#]}5:error;76:9:timestamp;18:1795933759.0192175^3:msg;32:[Errno 11001] getaddrinfo failed;}2:id;36:a19ba14f-90bb-4fa7-a49c-ed271842a1be;4:type;4:http;7:version;2:21#}1639:9:websocket;0:~8:response;0:~7:request;506:4:path;12:/generate204,9:authority;0:,6:scheme;4:http,6:method;3:GET,4:port;2:80#4:host;33:conn-service-cn-08.allawntech.com;13:timestamp_end;18:1795933759.0151699^15:timestamp_start;18:1795933759.0147684^8:trailers;0:~7:content;0:,7:headers;232:22:10:Connection,5:close,]123:10:User-Agent,104:Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/60.0.3112.32 Safari/537.36,]44:4:Host,33:conn-service-cn-08.allawntech.com,]26:15:Accept-Encoding,4:gzip,]]12:http_version;8:HTTP/1.1,}6:backup;0:~17:timestamp_created;17:1795933759.014861^7:comment;0:;8:metadata;0:}6:marked;0:;9:is_replay;0:~11:intercepted;5:false!11:server_conn;350:3:via;0:~19:timestamp_tcp_setup;0:~7:address;0:~19:timestamp_tls_setup;0:~13:timestamp_end;0:~15:timestamp_start;0:~3:sni;0:~11:tls_version;0:~11:cipher_list;0:]6:cipher;0:~11:alpn_offers;0:]4:alpn;0:~16:certificate_list;0:]3:tls;5:false!5:error;0:~18:transport_protocol;3:tcp;2:id;36:9bf1d0e0-ee1f-4e44-bb26-197119560a45;8:sockname;0:~8:peername;0:~}11:client_conn;407:10:proxy_mode;7:regular;8:mitmcert;0:~19:timestamp_tls_setup;0:~13:timestamp_end;0:~15:timestamp_start;17:1795933759.012577^3:sni;0:~11:tls_version;0:~11:cipher_list;0:]6:cipher;0:~11:alpn_offers;0:]4:alpn;0:~16:certificate_list;0:]3:tls;5:false!5:error;0:~18:transport_protocol;3:tcp;2:id;36:75400ce7-55f2-45f5-bfa1-16303365a0e7;8:sockname;23:12:192.168.1.13;4:8080#]8:peername;24:12:192.168.1.87;5:42704#]}5:error;75:9:timestamp;17:1795933759.021491^3:msg;32:[Errno 11001] getaddrinfo failed;}2:id;36:a775eb1a-e3e2-4237-824f-48ab5ca6f4e0;4:type;4:http;7:version;2:21#}1785:9:websocket;0:~8:response;0:~7:request;505:4:path;12:/generate204,9:authority;0:,6:scheme;5:https,6:method;3:GET,4:port;3:443#4:host;33:conn-service-cn-07.allawntech.com;13:timestamp_end;18:1795933759.0514362^15:timestamp_start;15:1795933759.0511^8:trailers;0:~7:content;0:,7:headers;232:22:10:Connection,5:close,]123:10:User-Agent,104:Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/60.0.3112.32 Safari/537.36,]44:4:Host,33:conn-service-cn-07.allawntech.com,]26:15:Accept-Encoding,4:gzip,]]12:http_version;8:HTTP/1.1,}6:backup;0:~17:timestamp_created;17:1795933759.051206^7:comment;0:;8:metadata;0:}6:marked;0:;9:is_replay;0:~11:intercepted;5:false!11:server_conn;393:3:via;0:~19:timestamp_tcp_setup;0:~7:address;43:33:conn-service-cn-07.allawntech.com;3:443#]19:timestamp_tls_setup;0:~13:timestamp_end;0:~15:timestamp_start;0:~3:sni;0:~11:tls_version;0:~11:cipher_list;0:]6:cipher;0:~11:alpn_offers;0:]4:alpn;0:~16:certificate_list;0:]3:tls;4:true!5:error;0:~18:transport_protocol;3:tcp;2:id;36:0da5c909-af64-408c-98fb-b0e54df8024c;8:sockname;0:~8:peername;0:~}11:client_conn;510:10:proxy_mode;7:regular;8:mitmcert;0:~19:timestamp_tls_setup;18:1795933759.0330575^13:timestamp_end;0:~15:timestamp_start;18:1795933759.0092282^3:sni;33:conn-service-cn-07.allawntech.com;11:tls_version;7:TLSv1.3;11:cipher_list;0:]6:cipher;22:TLS_AES_256_GCM_SHA384;11:alpn_offers;11:8:http/1.1,]4:alpn;8:http/1.1,16:certificate_list;0:]3:tls;4:true!5:error;0:~18:transport_protocol;3:tcp;2:id;36:ba1ea3e1-afdb-463f-9d84-f666d0db9a40;8:sockname;23:12:192.168.1.13;4:8080#]8:peername;24:12:192.168.1.87;5:42698#]}5:error;76:9:timestamp;18:1795933759.0533187^3:msg;32:[Errno 11001] getaddrinfo failed;}2:id;36:d0419ca1-2764-44e6-91e6-405cd91837fb;4:type;4:http;7:version;2:21#}2090:9:websocket;0:~8:response;397:6:reason;10:No Content,11:status_code;3:204#13:timestamp_end;18:1795933759.5719905^15:timestamp_start;18:1795933759.5715425^8:trailers;0:~7:content;0:,7:headers;204:21:6:Server,9:openresty,]40:4:Date,29:Sun, 29 Nov 2026 06:29:13 GMT,]22:10:Connection,5:close,]50:10:Request-Id,32:4a086b0bc6396a3c6aaaf4c507769018,]51:11:X-IP-Source,32:4cb2b356b598ca96d5297afa558bd372,]]12:http_version;8:HTTP/1.1,}7:request;506:4:path;12:/generate204,9:authority;0:,6:scheme;4:http,6:method;3:GET,4:port;2:80#4:host;33:conn-service-cn-04.allawntech.com;13:timestamp_end;18:1795933759.5162945^15:timestamp_start;18:1795933759.5158663^8:trailers;0:~7:content;0:,7:headers;232:22:10:Connection,5:close,]123:10:User-Agent,104:Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/60.0.3112.32 Safari/537.36,]44:4:Host,33:conn-service-cn-04.allawntech.com,]26:15:Accept-Encoding,4:gzip,]]12:http_version;8:HTTP/1.1,}6:backup;0:~17:timestamp_created;18:1795933759.5160005^7:comment;0:;8:metadata;0:}6:marked;0:;9:is_replay;0:~11:intercepted;5:false!11:server_conn;476:3:via;0:~19:timestamp_tcp_setup;18:1795933759.5219061^7:address;42:33:conn-service-cn-04.allawntech.com;2:80#]19:timestamp_tls_setup;0:~13:timestamp_end;0:~15:timestamp_start;18:1795933759.5168395^3:sni;0:~11:tls_version;0:~11:cipher_list;0:]6:cipher;0:~11:alpn_offers;0:]4:alpn;0:~16:certificate_list;0:]3:tls;5:false!5:error;0:~18:transport_protocol;3:tcp;2:id;36:c6ef59d3-623d-4c1b-b56a-b8304661fbd8;8:sockname;22:10:172.18.0.1;5:13532#]8:peername;21:12:106.60.74.30;2:80#]}11:client_conn;408:10:proxy_mode;7:regular;8:mitmcert;0:~19:timestamp_tls_setup;0:~13:timestamp_end;0:~15:timestamp_start;18:1795933759.5145454^3:sni;0:~11:tls_version;0:~11:cipher_list;0:]6:cipher;0:~11:alpn_offers;0:]4:alpn;0:~16:certificate_list;0:]3:tls;5:false!5:error;0:~18:transport_protocol;3:tcp;2:id;36:cdb417e2-fed9-448c-a9e4-85b82fb334d1;8:sockname;23:12:192.168.1.13;4:8080#]8:peername;24:12:192.168.1.87;5:42856#]}5:error;0:~2:id;36:f05d7af2-b7a1-4635-96d6-3889bc58f575;4:type;4:http;7:version;2:21#}6107:9:websocket;0:~8:response;4494:6:reason;2:OK,11:status_code;3:200#13:timestamp_end;17:1795933759.782149^15:timestamp_start;18:1795933759.7816458^8:trailers;0:~7:content;4026:<?xml version="1.0"?>
+<root xmlns="urn:schemas-upnp-org:device-1-0">
+  <specVersion>
+    <major>1</major>
+    <minor>0</minor>
+  </specVersion>
+  <URLBase>http://192.168.1.10:52869</URLBase>
+  <device>
+    <deviceType>urn:schemas-upnp-org:device:InternetGatewayDevice:1</deviceType>
+    <friendlyName>UPNP IGD</friendlyName>
+    <manufacturer>ZTE</manufacturer>
+    <manufacturerURL>http://www.zte.com.cn</manufacturerURL>
+    <modelDescription>ZTE Broadband Home Gateway</modelDescription>
+    <modelName>ZXHN E3710</modelName>
+    <modelNumber>V1.0</modelNumber>
+    <modelURL>http://www.zte.com.cn</modelURL>
+    <UDN>uuid:20809696-105a-3721-e8b8-6877da3675e4</UDN>
+    <UPC></UPC>
+    <serialNumber>HN5ENAXR1B06801</serialNumber>
+    <iconList>
+      <icon>
+        <mimetype>image/gif</mimetype>
+        <width>118</width>
+        <height>119</height>
+        <depth>8</depth>
+        <url>/ligd.gif</url>
+      </icon>
+    </iconList>
+    <serviceList>
+      <service>
+        <serviceType>urn:schemas-microsoft-com:service:OSInfo:1</serviceType>
+        <serviceId>urn:microsoft-com:serviceId:OSInfo1</serviceId>
+        <controlURL>/upnp/control/OSInfo1</controlURL>
+        <eventSubURL>/upnp/event/OSInfo1</eventSubURL>
+        <SCPDURL>/gateinfoSCPD.xml</SCPDURL>
+      </service>
+    </serviceList>
+    <deviceList>
+      <device>
+        <deviceType>urn:schemas-upnp-org:device:WANDevice:1</deviceType>
+        <friendlyName>UPNP IGD</friendlyName>
+        <manufacturer>ZTE</manufacturer>
+        <manufacturerURL>http://www.zte.com.cn</manufacturerURL>
+        <modelDescription>WAN Device on Linux IGD</modelDescription>
+        <modelName>ZXHN E3710</modelName>
+        <modelNumber>V1.0</modelNumber>
+        <modelURL>http://www.zte.com.cn</modelURL>
+        <UDN>uuid:20809696-205a-3721-e8b8-6877da3675e4</UDN>
+        <UPC></UPC>
+        <serialNumber>HN5ENAXR1B06801</serialNumber>
+        <serviceList>
+          <service>
+            <serviceType>urn:schemas-upnp-org:service:WANCommonInterfaceConfig:1</serviceType>
+            <serviceId>urn:upnp-org:serviceId:WANCommonIFC1</serviceId>
+            <controlURL>/upnp/control/WANCommonIFC1</controlURL>
+            <eventSubURL>/upnp/control/WANCommonIFC1</eventSubURL>
+            <SCPDURL>/gateicfgSCPD.xml</SCPDURL>
+          </service>
+        </serviceList>
+        <deviceList>
+          <device>
+            <deviceType>urn:schemas-upnp-org:device:WANConnectionDevice:1</deviceType>
+            <friendlyName>UPNP IGD</friendlyName>
+            <manufacturer>ZTE</manufacturer>
+            <manufacturerURL>http://www.zte.com.cn</manufacturerURL>
+            <modelDescription>WanConnectionDevice ZTE HGW</modelDescription>
+            <modelName>ZXHN E3710</modelName>
+            <modelNumber>V1.0</modelNumber>
+            <modelURL>http://www.zte.com.cn</modelURL>
+            <UDN>uuid:20809696-305a-3721-e8b8-6877da3675e4</UDN>
+            <UPC></UPC>
+            <serialNumber>HN5ENAXR1B06801</serialNumber>
+            <serviceList>
+              <service>
+                <serviceType>urn:schemas-upnp-org:service:WANIPConnection:1</serviceType>
+                <serviceId>urn:upnp-org:serviceId:WANIPConn1</serviceId>
+                <controlURL>/upnp/control/WANIPConn1</controlURL>
+                <eventSubURL>/upnp/control/WANIPConn1</eventSubURL>
+                <SCPDURL>/gateconnSCPD.xml</SCPDURL>
+              </service>
+              <service>
+                <serviceType>urn:schemas-upnp-org:service:WANIPv6FirewallControl:1</serviceType>
+                <serviceId>urn:upnp-org:serviceId:WANIPv6FwCtrl1</serviceId>
+                <controlURL>/upnp/control/WANIPv6FwCtrl1</controlURL>
+                <eventSubURL>/upnp/control/WANIPv6FwCtrl1</eventSubURL>
+                <SCPDURL>/gatev6fwctrlSCPD.xml</SCPDURL>
+              </service>
+            </serviceList>
+          </device>
+        </deviceList>
+      </device>
+    </deviceList>
+    <presentationURL>http://192.168.1.10</presentationURL>
+  </device>
+</root>
+,7:headers;282:25:14:CONTENT-LENGTH,4:4026,]27:12:CONTENT-TYPE,8:text/xml,]40:4:DATE,29:Sun, 29 Nov 2026 06:29:00 GMT,]50:13:LAST-MODIFIED,29:Fri, 06 Nov 2026 19:13:57 GMT,]63:6:SERVER,50:Linux, UPnP/1.0, Portable SDK for UPnP devices/2.0,]27:12:X-User-Agent,8:redsonic,]22:10:CONNECTION,5:close,]]12:http_version;8:HTTP/1.1,}7:request;439:4:path;13:/gatedesc.xml,9:authority;0:,6:scheme;4:http,6:method;3:GET,4:port;5:52869#4:host;12:192.168.1.10;13:timestamp_end;18:1795933759.6959796^15:timestamp_start;18:1795933759.6955926^8:trailers;0:~7:content;0:,7:headers;182:83:10:User-Agent,65:Dalvik/2.1.0 (Linux; U; Android 17; PLK110 Build/CP2A.260605.016),]29:4:Host,18:192.168.1.10:52869,]28:10:Connection,10:Keep-Alive,]26:15:Accept-Encoding,4:gzip,]]12:http_version;8:HTTP/1.1,}6:backup;0:~17:timestamp_created;17:1795933759.695707^7:comment;0:;8:metadata;0:}6:marked;0:;9:is_replay;0:~11:intercepted;5:false!11:server_conn;463:3:via;0:~19:timestamp_tcp_setup;18:1795933759.6979558^7:address;24:12:192.168.1.10;5:52869#]19:timestamp_tls_setup;0:~13:timestamp_end;0:~15:timestamp_start;18:1795933759.6964362^3:sni;0:~11:tls_version;0:~11:cipher_list;0:]6:cipher;0:~11:alpn_offers;0:]4:alpn;0:~16:certificate_list;0:]3:tls;5:false!5:error;0:~18:transport_protocol;3:tcp;2:id;36:fb37575f-0d73-4e2d-8d79-63634002b207;8:sockname;24:12:192.168.1.13;5:13534#]8:peername;24:12:192.168.1.10;5:52869#]}11:client_conn;408:10:proxy_mode;7:regular;8:mitmcert;0:~19:timestamp_tls_setup;0:~13:timestamp_end;0:~15:timestamp_start;18:1795933759.6943777^3:sni;0:~11:tls_version;0:~11:cipher_list;0:]6:cipher;0:~11:alpn_offers;0:]4:alpn;0:~16:certificate_list;0:]3:tls;5:false!5:error;0:~18:transport_protocol;3:tcp;2:id;36:efbdbbaf-d6dc-4971-93a1-ba7f5dc5af7f;8:sockname;23:12:192.168.1.13;4:8080#]8:peername;24:12:192.168.1.87;5:42902#]}5:error;0:~2:id;36:80cbd83f-acb0-4d3e-9476-8dc9975a2e7a;4:type;4:http;7:version;2:21#}1987:9:websocket;0:~8:response;340:6:reason;10:No Content,11:status_code;3:204#13:timestamp_end;18:1795933759.8616543^15:timestamp_start;17:1795933759.861159^8:trailers;0:~7:content;0:,7:headers;148:22:14:Content-Length,1:0,]48:28:Cross-Origin-Resource-Policy,12:cross-origin,]40:4:Date,29:Sun, 29 Nov 2026 06:29:13 GMT,]22:10:Connection,5:close,]]12:http_version;8:HTTP/1.1,}7:request;474:4:path;13:/generate_204,9:authority;0:,6:scheme;4:http,6:method;3:GET,4:port;2:80#4:host;17:www.googleapis.cn;13:timestamp_end;17:1795933759.325967^15:timestamp_start;18:1795933759.3251379^8:trailers;0:~7:content;0:,7:headers;216:22:10:Connection,5:close,]123:10:User-Agent,104:Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/60.0.3112.32 Safari/537.36,]28:4:Host,17:www.googleapis.cn,]26:15:Accept-Encoding,4:gzip,]]12:http_version;8:HTTP/1.1,}6:backup;0:~17:timestamp_created;18:1795933759.3252332^7:comment;0:;8:metadata;0:}6:marked;0:;9:is_replay;0:~11:intercepted;5:false!11:server_conn;462:3:via;0:~19:timestamp_tcp_setup;18:1795933759.3316805^7:address;26:17:www.googleapis.cn;2:80#]19:timestamp_tls_setup;0:~13:timestamp_end;0:~15:timestamp_start;17:1795933759.327088^3:sni;0:~11:tls_version;0:~11:cipher_list;0:]6:cipher;0:~11:alpn_offers;0:]4:alpn;0:~16:certificate_list;0:]3:tls;5:false!5:error;0:~18:transport_protocol;3:tcp;2:id;36:8cb417b9-63e3-4807-814e-d547790462b1;8:sockname;22:10:172.18.0.1;5:13525#]8:peername;24:15:142.250.141.110;2:80#]}11:client_conn;408:10:proxy_mode;7:regular;8:mitmcert;0:~19:timestamp_tls_setup;0:~13:timestamp_end;0:~15:timestamp_start;18:1795933759.3226018^3:sni;0:~11:tls_version;0:~11:cipher_list;0:]6:cipher;0:~11:alpn_offers;0:]4:alpn;0:~16:certificate_list;0:]3:tls;5:false!5:error;0:~18:transport_protocol;3:tcp;2:id;36:829fd1e8-0543-4529-97ef-cff3cd4b9450;8:sockname;23:12:192.168.1.13;4:8080#]8:peername;24:12:192.168.1.87;5:42808#]}5:error;0:~2:id;36:8808a8ed-a488-481b-b41b-72517df70b1c;4:type;4:http;7:version;2:21#}1975:9:websocket;0:~8:response;340:6:reason;10:No Content,11:status_code;3:204#13:timestamp_end;17:1795933759.869203^15:timestamp_start;18:1795933759.8687656^8:trailers;0:~7:content;0:,7:headers;148:22:14:Content-Length,1:0,]48:28:Cross-Origin-Resource-Policy,12:cross-origin,]40:4:Date,29:Sun, 29 Nov 2026 06:29:13 GMT,]22:10:Connection,5:close,]]12:http_version;8:HTTP/1.1,}7:request;466:4:path;13:/generate_204,9:authority;0:,6:scheme;4:http,6:method;3:GET,4:port;2:80#4:host;13:www.google.cn;13:timestamp_end;18:1795933759.3247633^15:timestamp_start;17:1795933759.324142^8:trailers;0:~7:content;0:,7:headers;212:22:10:Connection,5:close,]123:10:User-Agent,104:Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/60.0.3112.32 Safari/537.36,]24:4:Host,13:www.google.cn,]26:15:Accept-Encoding,4:gzip,]]12:http_version;8:HTTP/1.1,}6:backup;0:~17:timestamp_created;18:1795933759.3242636^7:comment;0:;8:metadata;0:}6:marked;0:;9:is_replay;0:~11:intercepted;5:false!11:server_conn;458:3:via;0:~19:timestamp_tcp_setup;18:1795933759.3307579^7:address;22:13:www.google.cn;2:80#]19:timestamp_tls_setup;0:~13:timestamp_end;0:~15:timestamp_start;17:1795933759.325874^3:sni;0:~11:tls_version;0:~11:cipher_list;0:]6:cipher;0:~11:alpn_offers;0:]4:alpn;0:~16:certificate_list;0:]3:tls;5:false!5:error;0:~18:transport_protocol;3:tcp;2:id;36:b48ad9ec-e3bb-4207-a676-a220e48b574e;8:sockname;22:10:172.18.0.1;5:13524#]8:peername;24:15:142.250.141.110;2:80#]}11:client_conn;408:10:proxy_mode;7:regular;8:mitmcert;0:~19:timestamp_tls_setup;0:~13:timestamp_end;0:~15:timestamp_start;18:1795933759.3214514^3:sni;0:~11:tls_version;0:~11:cipher_list;0:]6:cipher;0:~11:alpn_offers;0:]4:alpn;0:~16:certificate_list;0:]3:tls;5:false!5:error;0:~18:transport_protocol;3:tcp;2:id;36:1d0aa405-0f9e-429c-a34e-ab6b18986bc6;8:sockname;23:12:192.168.1.13;4:8080#]8:peername;24:12:192.168.1.87;5:42812#]}5:error;0:~2:id;36:e348f6f9-35f9-4ee5-9a66-27e54c58ee62;4:type;4:http;7:version;2:21#}2498:9:websocket;0:~8:response;922:6:reason;2:OK,11:status_code;3:200#13:timestamp_end;18:1795933759.8814678^15:timestamp_start;18:1795933759.8810227^8:trailers;0:~7:content;444:<!DOCTYPE html>
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=Edge">
+<meta http-equiv="refresh" content="0; URL=/cgi-bin/luci" />
+<meta HTTP-EQUIV="pragma" CONTENT="no-cache">
+<meta HTTP-EQUIV="Cache-Control" CONTENT="no-store, must-revalidate">
+<meta HTTP-EQUIV="expires" CONTENT="0"> 
+<title>‰∏≠ÂõΩÁîµ‰ø°Êô∫ËÉΩÁΩëÂÖ≥</title>
+
+</head>
+<body>
+</body>
+</html>
+,7:headers;292:28:10:Connection,10:Keep-Alive,]28:10:Keep-Alive,10:timeout=20,]29:4:ETag,18:"270-1bc-636c5ed1",]50:13:Last-Modified,29:Thu, 10 Nov 2022 02:15:45 GMT,]40:4:Date,29:Sun, 29 Nov 2026 06:29:10 GMT,]33:15:X-Frame-Options,10:SAMEORIGIN,]28:12:Content-Type,9:text/html,]24:14:Content-Length,3:444,]]12:http_version;8:HTTP/1.1,}7:request;414:4:path;1:/,9:authority;0:,6:scheme;4:http,6:method;3:GET,4:port;2:80#4:host;11:192.168.1.1;13:timestamp_end;17:1795933759.835508^15:timestamp_start;18:1795933759.8336785^8:trailers;0:~7:content;0:,7:headers;175:83:10:User-Agent,65:Dalvik/2.1.0 (Linux; U; Android 17; PLK110 Build/CP2A.260605.016),]22:4:Host,11:192.168.1.1,]28:10:Connection,10:Keep-Alive,]26:15:Accept-Encoding,4:gzip,]]12:http_version;8:HTTP/1.1,}6:backup;0:~17:timestamp_created;17:1795933759.833788^7:comment;0:;8:metadata;0:}6:marked;0:;9:is_replay;0:~11:intercepted;5:false!11:server_conn;454:3:via;0:~19:timestamp_tcp_setup;18:1795933759.8382893^7:address;20:11:192.168.1.1;2:80#]19:timestamp_tls_setup;0:~13:timestamp_end;0:~15:timestamp_start;17:1795933759.836424^3:sni;0:~11:tls_version;0:~11:cipher_list;0:]6:cipher;0:~11:alpn_offers;0:]4:alpn;0:~16:certificate_list;0:]3:tls;5:false!5:error;0:~18:transport_protocol;3:tcp;2:id;36:5a9c6e3d-539e-4af8-870d-f8c9691708e7;8:sockname;24:12:192.168.1.13;5:13535#]8:peername;20:11:192.168.1.1;2:80#]}11:client_conn;406:10:proxy_mode;7:regular;8:mitmcert;0:~19:timestamp_tls_setup;0:~13:timestamp_end;0:~15:timestamp_start;16:1795933759.83044^3:sni;0:~11:tls_version;0:~11:cipher_list;0:]6:cipher;0:~11:alpn_offers;0:]4:alpn;0:~16:certificate_list;0:]3:tls;5:false!5:error;0:~18:transport_protocol;3:tcp;2:id;36:824190d6-a413-4b29-bc23-c7fc53f7add2;8:sockname;23:12:192.168.1.13;4:8080#]8:peername;24:12:192.168.1.87;5:42952#]}5:error;0:~2:id;36:efae7ec6-7a62-4d3e-a474-b604abafa507;4:type;4:http;7:version;2:21#}2086:9:websocket;0:~8:response;396:6:reason;10:No Content,11:status_code;3:204#13:timestamp_end;18:1795933939.8112717^15:timestamp_start;17:1795933939.810845^8:trailers;0:~7:content;0:,7:headers;204:21:6:Server,9:openresty,]40:4:Date,29:Sun, 29 Nov 2026 06:32:13 GMT,]22:10:Connection,5:close,]50:10:Request-Id,32:082e6b0bc6ed77602f39aa03221acffe,]51:11:X-IP-Source,32:4cb2b356b598ca96d5297afa558bd372,]]12:http_version;8:HTTP/1.1,}7:request;505:4:path;12:/generate204,9:authority;0:,6:scheme;4:http,6:method;3:GET,4:port;2:80#4:host;33:conn-service-cn-04.allawntech.com;13:timestamp_end;18:1795933939.7401116^15:timestamp_start;17:1795933939.739771^8:trailers;0:~7:content;0:,7:headers;232:22:10:Connection,5:close,]123:10:User-Agent,104:Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/60.0.3112.32 Safari/537.36,]44:4:Host,33:conn-service-cn-04.allawntech.com,]26:15:Accept-Encoding,4:gzip,]]12:http_version;8:HTTP/1.1,}6:backup;0:~17:timestamp_created;18:1795933939.7398832^7:comment;0:;8:metadata;0:}6:marked;0:;9:is_replay;0:~11:intercepted;5:false!11:server_conn;474:3:via;0:~19:timestamp_tcp_setup;18:1795933939.7556043^7:address;42:33:conn-service-cn-04.allawntech.com;2:80#]19:timestamp_tls_setup;0:~13:timestamp_end;0:~15:timestamp_start;18:1795933939.7405362^3:sni;0:~11:tls_version;0:~11:cipher_list;0:]6:cipher;0:~11:alpn_offers;0:]4:alpn;0:~16:certificate_list;0:]3:tls;5:false!5:error;0:~18:transport_protocol;3:tcp;2:id;36:38eeef1e-7764-490f-89ef-99e6f09a79e7;8:sockname;21:10:172.18.0.1;4:2563#]8:peername;20:11:119.96.8.64;2:80#]}11:client_conn;408:10:proxy_mode;7:regular;8:mitmcert;0:~19:timestamp_tls_setup;0:~13:timestamp_end;0:~15:timestamp_start;18:1795933939.7385604^3:sni;0:~11:tls_version;0:~11:cipher_list;0:]6:cipher;0:~11:alpn_offers;0:]4:alpn;0:~16:certificate_list;0:]3:tls;5:false!5:error;0:~18:transport_protocol;3:tcp;2:id;36:6197785a-ea6a-452c-9178-7a501d2bf584;8:sockname;23:12:192.168.1.13;4:8080#]8:peername;24:12:192.168.1.87;5:41000#]}5:error;0:~2:id;36:e86ac6b8-2913-4278-b401-948f6e9527de;4:type;4:http;7:version;2:21#}2088:9:websocket;0:~8:response;397:6:reason;10:No Content,11:status_code;3:204#13:timestamp_end;18:1795933959.9449897^15:timestamp_start;18:1795933959.9445326^8:trailers;0:~7:content;0:,7:headers;204:21:6:Server,9:openresty,]40:4:Date,29:Sun, 29 Nov 2026 06:32:33 GMT,]22:10:Connection,5:close,]50:10:Request-Id,32:082a6b0bc70177609abe05d86ec1a774,]51:11:X-IP-Source,32:4cb2b356b598ca96d5297afa558bd372,]]12:http_version;8:HTTP/1.1,}7:request;506:4:path;12:/generate204,9:authority;0:,6:scheme;4:http,6:method;3:GET,4:port;2:80#4:host;33:conn-service-cn-04.allawntech.com;13:timestamp_end;18:1795933959.8746207^15:timestamp_start;18:1795933959.8742673^8:trailers;0:~7:content;0:,7:headers;232:22:10:Connection,5:close,]123:10:User-Agent,104:Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/60.0.3112.32 Safari/537.36,]44:4:Host,33:conn-service-cn-04.allawntech.com,]26:15:Accept-Encoding,4:gzip,]]12:http_version;8:HTTP/1.1,}6:backup;0:~17:timestamp_created;18:1795933959.8743804^7:comment;0:;8:metadata;0:}6:marked;0:;9:is_replay;0:~11:intercepted;5:false!11:server_conn;474:3:via;0:~19:timestamp_tcp_setup;18:1795933959.8891137^7:address;42:33:conn-service-cn-04.allawntech.com;2:80#]19:timestamp_tls_setup;0:~13:timestamp_end;0:~15:timestamp_start;18:1795933959.8751013^3:sni;0:~11:tls_version;0:~11:cipher_list;0:]6:cipher;0:~11:alpn_offers;0:]4:alpn;0:~16:certificate_list;0:]3:tls;5:false!5:error;0:~18:transport_protocol;3:tcp;2:id;36:1fb12452-b450-4e04-9346-7b7317b1f2c0;8:sockname;21:10:172.18.0.1;4:9515#]8:peername;20:11:119.96.8.64;2:80#]}11:client_conn;408:10:proxy_mode;7:regular;8:mitmcert;0:~19:timestamp_tls_setup;0:~13:timestamp_end;0:~15:timestamp_start;18:1795933959.8731625^3:sni;0:~11:tls_version;0:~11:cipher_list;0:]6:cipher;0:~11:alpn_offers;0:]4:alpn;0:~16:certificate_list;0:]3:tls;5:false!5:error;0:~18:transport_protocol;3:tcp;2:id;36:3cae5ed9-cab2-4590-b59e-390b6b927cf7;8:sockname;23:12:192.168.1.13;4:8080#]8:peername;24:12:192.168.1.87;5:60056#]}5:error;0:~2:id;36:e561baeb-8326-411c-a9d1-ffa27f3d7ad7;4:type;4:http;7:version;2:21#}2088:9:websocket;0:~8:response;397:6:reason;10:No Content,11:status_code;3:204#13:timestamp_end;18:1795934060.2072906^15:timestamp_start;18:1795934060.2068527^8:trailers;0:~7:content;0:,7:headers;204:21:6:Server,9:openresty,]40:4:Date,29:Sun, 29 Nov 2026 06:34:14 GMT,]22:10:Connection,5:close,]50:10:Request-Id,32:08196b0bc766776088412d2233757c64,]51:11:X-IP-Source,32:4cb2b356b598ca96d5297afa558bd372,]]12:http_version;8:HTTP/1.1,}7:request;505:4:path;12:/generate204,9:authority;0:,6:scheme;4:http,6:method;3:GET,4:port;2:80#4:host;33:conn-service-cn-04.allawntech.com;13:timestamp_end;18:1795934060.1342866^15:timestamp_start;17:1795934060.133943^8:trailers;0:~7:content;0:,7:headers;232:22:10:Connection,5:close,]123:10:User-Agent,104:Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/60.0.3112.32 Safari/537.36,]44:4:Host,33:conn-service-cn-04.allawntech.com,]26:15:Accept-Encoding,4:gzip,]]12:http_version;8:HTTP/1.1,}6:backup;0:~17:timestamp_created;18:1795934060.1340518^7:comment;0:;8:metadata;0:}6:marked;0:;9:is_replay;0:~11:intercepted;5:false!11:server_conn;475:3:via;0:~19:timestamp_tcp_setup;18:1795934060.1536438^7:address;42:33:conn-service-cn-04.allawntech.com;2:80#]19:timestamp_tls_setup;0:~13:timestamp_end;0:~15:timestamp_start;18:1795934060.1347096^3:sni;0:~11:tls_version;0:~11:cipher_list;0:]6:cipher;0:~11:alpn_offers;0:]4:alpn;0:~16:certificate_list;0:]3:tls;5:false!5:error;0:~18:transport_protocol;3:tcp;2:id;36:f80dc982-ca1b-4dde-9683-c08e7918264f;8:sockname;22:10:172.18.0.1;5:14536#]8:peername;20:11:119.96.8.64;2:80#]}11:client_conn;408:10:proxy_mode;7:regular;8:mitmcert;0:~19:timestamp_tls_setup;0:~13:timestamp_end;0:~15:timestamp_start;18:1795934060.1327639^3:sni;0:~11:tls_version;0:~11:cipher_list;0:]6:cipher;0:~11:alpn_offers;0:]4:alpn;0:~16:certificate_list;0:]3:tls;5:false!5:error;0:~18:transport_protocol;3:tcp;2:id;36:5b9c957c-e94a-4d5c-95fb-74fc937846e4;8:sockname;23:12:192.168.1.13;4:8080#]8:peername;24:12:192.168.1.87;5:38500#]}5:error;0:~2:id;36:005500f3-7b62-4de7-8ee1-2f31d33257db;4:type;4:http;7:version;2:21#}1987:9:websocket;0:~8:response;0:~7:request;851:4:path;8:/tr?mllc,9:authority;0:,6:scheme;4:http,6:method;4:POST,4:port;2:80#4:host;20:analytics.map.qq.com;13:timestamp_end;18:1795934882.9758108^15:timestamp_start;17:1795934882.975365^8:trailers;0:~7:content;306:0∫µ’◊≠æPdê‰§+@å/m≈M[µŸ@n„¸‚‘0g4∂Á5§–Jê∞%º:ƒ„ˇ·ÚCZRÇm
+1O–≠ﬂ‰gà	¥øΩ…∑ú◊÷ (:/è±£©Å…®©‹ÂZ ÎûÅß¬ zä+$=(îûGRª‰˝ª⁄Z”€¨<ªƒZﬁÅb2ø «ÃO∫Œªø˜}ÕlJÏbHˇG˛æû@5¶ÂfN_U˛£=Ó4V_ÍÓÄ¥˛o!Èª˚rµ‚y˛We+Ç±CÊ∫ôc∞°»ùﬂ|>∏1¢TJØ¿ñ!Û*TaØ)º–ñ™û≥j-åà≈E¡ü˙$≈∂N4!x¥-W}I‹ßÉ¥[C´}êÆÁ©˝=n¿è–Ω∆Fˇœº1ùÒ_ìGÁ %˜"z-)ÒÀ√ÜöØ‘x,7:headers;287:76:10:User-Agent,58:Dalvik/1.6.0 (Linux; U; Android 4.4; Nexus 5 Build/KRT16M),]44:12:Content-Type,24:application/octet-stream,]36:12:tmap-traceid,16:5192300ab8d99265,]22:10:Connection,5:close,]24:14:Content-Length,3:306,]31:4:Host,20:analytics.map.qq.com,]26:15:Accept-Encoding,4:gzip,]]12:http_version;8:HTTP/1.1,}6:backup;0:~17:timestamp_created;18:1795934882.9755046^7:comment;0:;8:metadata;0:}6:marked;0:;9:is_replay;0:~11:intercepted;5:false!11:server_conn;350:3:via;0:~19:timestamp_tcp_setup;0:~7:address;0:~19:timestamp_tls_setup;0:~13:timestamp_end;0:~15:timestamp_start;0:~3:sni;0:~11:tls_version;0:~11:cipher_list;0:]6:cipher;0:~11:alpn_offers;0:]4:alpn;0:~16:certificate_list;0:]3:tls;5:false!5:error;0:~18:transport_protocol;3:tcp;2:id;36:974c2e61-6368-4184-9a78-2bf7f480f554;8:sockname;0:~8:peername;0:~}11:client_conn;408:10:proxy_mode;7:regular;8:mitmcert;0:~19:timestamp_tls_setup;0:~13:timestamp_end;0:~15:timestamp_start;18:1795934882.9740927^3:sni;0:~11:tls_version;0:~11:cipher_list;0:]6:cipher;0:~11:alpn_offers;0:]4:alpn;0:~16:certificate_list;0:]3:tls;5:false!5:error;0:~18:transport_protocol;3:tcp;2:id;36:8e4aa0e9-8ad6-4f5f-b48c-627b2007150a;8:sockname;23:12:192.168.1.13;4:8080#]8:peername;24:12:192.168.1.87;5:40772#]}5:error;76:9:timestamp;18:1795934882.9818673^3:msg;32:[Errno 11004] getaddrinfo failed;}2:id;36:5f4c7a3f-03b5-4a1a-a488-a45e79d1e4f0;4:type;4:http;7:version;2:21#}6106:9:websocket;0:~8:response;4493:6:reason;2:OK,11:status_code;3:200#13:timestamp_end;16:1795934887.09886^15:timestamp_start;18:1795934887.0973113^8:trailers;0:~7:content;4026:<?xml version="1.0"?>
+<root xmlns="urn:schemas-upnp-org:device-1-0">
+  <specVersion>
+    <major>1</major>
+    <minor>0</minor>
+  </specVersion>
+  <URLBase>http://192.168.1.10:52869</URLBase>
+  <device>
+    <deviceType>urn:schemas-upnp-org:device:InternetGatewayDevice:1</deviceType>
+    <friendlyName>UPNP IGD</friendlyName>
+    <manufacturer>ZTE</manufacturer>
+    <manufacturerURL>http://www.zte.com.cn</manufacturerURL>
+    <modelDescription>ZTE Broadband Home Gateway</modelDescription>
+    <modelName>ZXHN E3710</modelName>
+    <modelNumber>V1.0</modelNumber>
+    <modelURL>http://www.zte.com.cn</modelURL>
+    <UDN>uuid:20809696-105a-3721-e8b8-6877da3675e4</UDN>
+    <UPC></UPC>
+    <serialNumber>HN5ENAXR1B06801</serialNumber>
+    <iconList>
+      <icon>
+        <mimetype>image/gif</mimetype>
+        <width>118</width>
+        <height>119</height>
+        <depth>8</depth>
+        <url>/ligd.gif</url>
+      </icon>
+    </iconList>
+    <serviceList>
+      <service>
+        <serviceType>urn:schemas-microsoft-com:service:OSInfo:1</serviceType>
+        <serviceId>urn:microsoft-com:serviceId:OSInfo1</serviceId>
+        <controlURL>/upnp/control/OSInfo1</controlURL>
+        <eventSubURL>/upnp/event/OSInfo1</eventSubURL>
+        <SCPDURL>/gateinfoSCPD.xml</SCPDURL>
+      </service>
+    </serviceList>
+    <deviceList>
+      <device>
+        <deviceType>urn:schemas-upnp-org:device:WANDevice:1</deviceType>
+        <friendlyName>UPNP IGD</friendlyName>
+        <manufacturer>ZTE</manufacturer>
+        <manufacturerURL>http://www.zte.com.cn</manufacturerURL>
+        <modelDescription>WAN Device on Linux IGD</modelDescription>
+        <modelName>ZXHN E3710</modelName>
+        <modelNumber>V1.0</modelNumber>
+        <modelURL>http://www.zte.com.cn</modelURL>
+        <UDN>uuid:20809696-205a-3721-e8b8-6877da3675e4</UDN>
+        <UPC></UPC>
+        <serialNumber>HN5ENAXR1B06801</serialNumber>
+        <serviceList>
+          <service>
+            <serviceType>urn:schemas-upnp-org:service:WANCommonInterfaceConfig:1</serviceType>
+            <serviceId>urn:upnp-org:serviceId:WANCommonIFC1</serviceId>
+            <controlURL>/upnp/control/WANCommonIFC1</controlURL>
+            <eventSubURL>/upnp/control/WANCommonIFC1</eventSubURL>
+            <SCPDURL>/gateicfgSCPD.xml</SCPDURL>
+          </service>
+        </serviceList>
+        <deviceList>
+          <device>
+            <deviceType>urn:schemas-upnp-org:device:WANConnectionDevice:1</deviceType>
+            <friendlyName>UPNP IGD</friendlyName>
+            <manufacturer>ZTE</manufacturer>
+            <manufacturerURL>http://www.zte.com.cn</manufacturerURL>
+            <modelDescription>WanConnectionDevice ZTE HGW</modelDescription>
+            <modelName>ZXHN E3710</modelName>
+            <modelNumber>V1.0</modelNumber>
+            <modelURL>http://www.zte.com.cn</modelURL>
+            <UDN>uuid:20809696-305a-3721-e8b8-6877da3675e4</UDN>
+            <UPC></UPC>
+            <serialNumber>HN5ENAXR1B06801</serialNumber>
+            <serviceList>
+              <service>
+                <serviceType>urn:schemas-upnp-org:service:WANIPConnection:1</serviceType>
+                <serviceId>urn:upnp-org:serviceId:WANIPConn1</serviceId>
+                <controlURL>/upnp/control/WANIPConn1</controlURL>
+                <eventSubURL>/upnp/control/WANIPConn1</eventSubURL>
+                <SCPDURL>/gateconnSCPD.xml</SCPDURL>
+              </service>
+              <service>
+                <serviceType>urn:schemas-upnp-org:service:WANIPv6FirewallControl:1</serviceType>
+                <serviceId>urn:upnp-org:serviceId:WANIPv6FwCtrl1</serviceId>
+                <controlURL>/upnp/control/WANIPv6FwCtrl1</controlURL>
+                <eventSubURL>/upnp/control/WANIPv6FwCtrl1</eventSubURL>
+                <SCPDURL>/gatev6fwctrlSCPD.xml</SCPDURL>
+              </service>
+            </serviceList>
+          </device>
+        </deviceList>
+      </device>
+    </deviceList>
+    <presentationURL>http://192.168.1.10</presentationURL>
+  </device>
+</root>
+,7:headers;282:25:14:CONTENT-LENGTH,4:4026,]27:12:CONTENT-TYPE,8:text/xml,]40:4:DATE,29:Sun, 29 Nov 2026 06:47:48 GMT,]50:13:LAST-MODIFIED,29:Fri, 06 Nov 2026 19:13:57 GMT,]63:6:SERVER,50:Linux, UPnP/1.0, Portable SDK for UPnP devices/2.0,]27:12:X-User-Agent,8:redsonic,]22:10:CONNECTION,5:close,]]12:http_version;8:HTTP/1.1,}7:request;439:4:path;13:/gatedesc.xml,9:authority;0:,6:scheme;4:http,6:method;3:GET,4:port;5:52869#4:host;12:192.168.1.10;13:timestamp_end;18:1795934887.0086765^15:timestamp_start;18:1795934887.0083177^8:trailers;0:~7:content;0:,7:headers;182:83:10:User-Agent,65:Dalvik/2.1.0 (Linux; U; Android 17; PLK110 Build/CP2A.260605.016),]29:4:Host,18:192.168.1.10:52869,]28:10:Connection,10:Keep-Alive,]26:15:Accept-Encoding,4:gzip,]]12:http_version;8:HTTP/1.1,}6:backup;0:~17:timestamp_created;18:1795934887.0084305^7:comment;0:;8:metadata;0:}6:marked;0:;9:is_replay;0:~11:intercepted;5:false!11:server_conn;462:3:via;0:~19:timestamp_tcp_setup;17:1795934887.010733^7:address;24:12:192.168.1.10;5:52869#]19:timestamp_tls_setup;0:~13:timestamp_end;0:~15:timestamp_start;18:1795934887.0091298^3:sni;0:~11:tls_version;0:~11:cipher_list;0:]6:cipher;0:~11:alpn_offers;0:]4:alpn;0:~16:certificate_list;0:]3:tls;5:false!5:error;0:~18:transport_protocol;3:tcp;2:id;36:e8a527aa-fe22-43d8-8665-de2cfd9b4512;8:sockname;24:12:192.168.1.13;5:11191#]8:peername;24:12:192.168.1.10;5:52869#]}11:client_conn;408:10:proxy_mode;7:regular;8:mitmcert;0:~19:timestamp_tls_setup;0:~13:timestamp_end;0:~15:timestamp_start;18:1795934887.0069723^3:sni;0:~11:tls_version;0:~11:cipher_list;0:]6:cipher;0:~11:alpn_offers;0:]4:alpn;0:~16:certificate_list;0:]3:tls;5:false!5:error;0:~18:transport_protocol;3:tcp;2:id;36:7dc9492e-5f7c-4157-b231-8a6479b2771f;8:sockname;23:12:192.168.1.13;4:8080#]8:peername;24:12:192.168.1.87;5:40978#]}5:error;0:~2:id;36:84682cf4-117f-492d-9908-10c1b162a936;4:type;4:http;7:version;2:21#}2502:9:websocket;0:~8:response;922:6:reason;2:OK,11:status_code;3:200#13:timestamp_end;18:1795934887.1669276^15:timestamp_start;18:1795934887.1665075^8:trailers;0:~7:content;444:<!DOCTYPE html>
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=Edge">
+<meta http-equiv="refresh" content="0; URL=/cgi-bin/luci" />
+<meta HTTP-EQUIV="pragma" CONTENT="no-cache">
+<meta HTTP-EQUIV="Cache-Control" CONTENT="no-store, must-revalidate">
+<meta HTTP-EQUIV="expires" CONTENT="0"> 
+<title>‰∏≠ÂõΩÁîµ‰ø°Êô∫ËÉΩÁΩëÂÖ≥</title>
+
+</head>
+<body>
+</body>
+</html>
+,7:headers;292:28:10:Connection,10:Keep-Alive,]28:10:Keep-Alive,10:timeout=20,]29:4:ETag,18:"270-1bc-636c5ed1",]50:13:Last-Modified,29:Thu, 10 Nov 2022 02:15:45 GMT,]40:4:Date,29:Sun, 29 Nov 2026 06:47:57 GMT,]33:15:X-Frame-Options,10:SAMEORIGIN,]28:12:Content-Type,9:text/html,]24:14:Content-Length,3:444,]]12:http_version;8:HTTP/1.1,}7:request;415:4:path;1:/,9:authority;0:,6:scheme;4:http,6:method;3:GET,4:port;2:80#4:host;11:192.168.1.1;13:timestamp_end;18:1795934887.1130822^15:timestamp_start;18:1795934887.1127405^8:trailers;0:~7:content;0:,7:headers;175:83:10:User-Agent,65:Dalvik/2.1.0 (Linux; U; Android 17; PLK110 Build/CP2A.260605.016),]22:4:Host,11:192.168.1.1,]28:10:Connection,10:Keep-Alive,]26:15:Accept-Encoding,4:gzip,]]12:http_version;8:HTTP/1.1,}6:backup;0:~17:timestamp_created;18:1795934887.1128507^7:comment;0:;8:metadata;0:}6:marked;0:;9:is_replay;0:~11:intercepted;5:false!11:server_conn;454:3:via;0:~19:timestamp_tcp_setup;18:1795934887.1150863^7:address;20:11:192.168.1.1;2:80#]19:timestamp_tls_setup;0:~13:timestamp_end;0:~15:timestamp_start;17:1795934887.113496^3:sni;0:~11:tls_version;0:~11:cipher_list;0:]6:cipher;0:~11:alpn_offers;0:]4:alpn;0:~16:certificate_list;0:]3:tls;5:false!5:error;0:~18:transport_protocol;3:tcp;2:id;36:a146231d-563e-47bf-b2a7-deec72477f8e;8:sockname;24:12:192.168.1.13;5:11192#]8:peername;20:11:192.168.1.1;2:80#]}11:client_conn;408:10:proxy_mode;7:regular;8:mitmcert;0:~19:timestamp_tls_setup;0:~13:timestamp_end;0:~15:timestamp_start;18:1795934887.1114078^3:sni;0:~11:tls_version;0:~11:cipher_list;0:]6:cipher;0:~11:alpn_offers;0:]4:alpn;0:~16:certificate_list;0:]3:tls;5:false!5:error;0:~18:transport_protocol;3:tcp;2:id;36:99c48116-9b6d-4159-a5d3-00d886ed0653;8:sockname;23:12:192.168.1.13;4:8080#]8:peername;24:12:192.168.1.87;5:40992#]}5:error;0:~2:id;36:dad7f8b7-b082-4f33-aba0-1c7b4c16d493;4:type;4:http;7:version;2:21#}6104:9:websocket;0:~8:response;4494:6:reason;2:OK,11:status_code;3:200#13:timestamp_end;17:1795934901.587896^15:timestamp_start;18:1795934901.5873208^8:trailers;0:~7:content;4026:<?xml version="1.0"?>
+<root xmlns="urn:schemas-upnp-org:device-1-0">
+  <specVersion>
+    <major>1</major>
+    <minor>0</minor>
+  </specVersion>
+  <URLBase>http://192.168.1.10:52869</URLBase>
+  <device>
+    <deviceType>urn:schemas-upnp-org:device:InternetGatewayDevice:1</deviceType>
+    <friendlyName>UPNP IGD</friendlyName>
+    <manufacturer>ZTE</manufacturer>
+    <manufacturerURL>http://www.zte.com.cn</manufacturerURL>
+    <modelDescription>ZTE Broadband Home Gateway</modelDescription>
+    <modelName>ZXHN E3710</modelName>
+    <modelNumber>V1.0</modelNumber>
+    <modelURL>http://www.zte.com.cn</modelURL>
+    <UDN>uuid:20809696-105a-3721-e8b8-6877da3675e4</UDN>
+    <UPC></UPC>
+    <serialNumber>HN5ENAXR1B06801</serialNumber>
+    <iconList>
+      <icon>
+        <mimetype>image/gif</mimetype>
+        <width>118</width>
+        <height>119</height>
+        <depth>8</depth>
+        <url>/ligd.gif</url>
+      </icon>
+    </iconList>
+    <serviceList>
+      <service>
+        <serviceType>urn:schemas-microsoft-com:service:OSInfo:1</serviceType>
+        <serviceId>urn:microsoft-com:serviceId:OSInfo1</serviceId>
+        <controlURL>/upnp/control/OSInfo1</controlURL>
+        <eventSubURL>/upnp/event/OSInfo1</eventSubURL>
+        <SCPDURL>/gateinfoSCPD.xml</SCPDURL>
+      </service>
+    </serviceList>
+    <deviceList>
+      <device>
+        <deviceType>urn:schemas-upnp-org:device:WANDevice:1</deviceType>
+        <friendlyName>UPNP IGD</friendlyName>
+        <manufacturer>ZTE</manufacturer>
+        <manufacturerURL>http://www.zte.com.cn</manufacturerURL>
+        <modelDescription>WAN Device on Linux IGD</modelDescription>
+        <modelName>ZXHN E3710</modelName>
+        <modelNumber>V1.0</modelNumber>
+        <modelURL>http://www.zte.com.cn</modelURL>
+        <UDN>uuid:20809696-205a-3721-e8b8-6877da3675e4</UDN>
+        <UPC></UPC>
+        <serialNumber>HN5ENAXR1B06801</serialNumber>
+        <serviceList>
+          <service>
+            <serviceType>urn:schemas-upnp-org:service:WANCommonInterfaceConfig:1</serviceType>
+            <serviceId>urn:upnp-org:serviceId:WANCommonIFC1</serviceId>
+            <controlURL>/upnp/control/WANCommonIFC1</controlURL>
+            <eventSubURL>/upnp/control/WANCommonIFC1</eventSubURL>
+            <SCPDURL>/gateicfgSCPD.xml</SCPDURL>
+          </service>
+        </serviceList>
+        <deviceList>
+          <device>
+            <deviceType>urn:schemas-upnp-org:device:WANConnectionDevice:1</deviceType>
+            <friendlyName>UPNP IGD</friendlyName>
+            <manufacturer>ZTE</manufacturer>
+            <manufacturerURL>http://www.zte.com.cn</manufacturerURL>
+            <modelDescription>WanConnectionDevice ZTE HGW</modelDescription>
+            <modelName>ZXHN E3710</modelName>
+            <modelNumber>V1.0</modelNumber>
+            <modelURL>http://www.zte.com.cn</modelURL>
+            <UDN>uuid:20809696-305a-3721-e8b8-6877da3675e4</UDN>
+            <UPC></UPC>
+            <serialNumber>HN5ENAXR1B06801</serialNumber>
+            <serviceList>
+              <service>
+                <serviceType>urn:schemas-upnp-org:service:WANIPConnection:1</serviceType>
+                <serviceId>urn:upnp-org:serviceId:WANIPConn1</serviceId>
+                <controlURL>/upnp/control/WANIPConn1</controlURL>
+                <eventSubURL>/upnp/control/WANIPConn1</eventSubURL>
+                <SCPDURL>/gateconnSCPD.xml</SCPDURL>
+              </service>
+              <service>
+                <serviceType>urn:schemas-upnp-org:service:WANIPv6FirewallControl:1</serviceType>
+                <serviceId>urn:upnp-org:serviceId:WANIPv6FwCtrl1</serviceId>
+                <controlURL>/upnp/control/WANIPv6FwCtrl1</controlURL>
+                <eventSubURL>/upnp/control/WANIPv6FwCtrl1</eventSubURL>
+                <SCPDURL>/gatev6fwctrlSCPD.xml</SCPDURL>
+              </service>
+            </serviceList>
+          </device>
+        </deviceList>
+      </device>
+    </deviceList>
+    <presentationURL>http://192.168.1.10</presentationURL>
+  </device>
+</root>
+,7:headers;282:25:14:CONTENT-LENGTH,4:4026,]27:12:CONTENT-TYPE,8:text/xml,]40:4:DATE,29:Sun, 29 Nov 2026 06:48:02 GMT,]50:13:LAST-MODIFIED,29:Fri, 06 Nov 2026 19:13:57 GMT,]63:6:SERVER,50:Linux, UPnP/1.0, Portable SDK for UPnP devices/2.0,]27:12:X-User-Agent,8:redsonic,]22:10:CONNECTION,5:close,]]12:http_version;8:HTTP/1.1,}7:request;438:4:path;13:/gatedesc.xml,9:authority;0:,6:scheme;4:http,6:method;3:GET,4:port;5:52869#4:host;12:192.168.1.10;13:timestamp_end;18:1795934901.4942186^15:timestamp_start;17:1795934901.493866^8:trailers;0:~7:content;0:,7:headers;182:83:10:User-Agent,65:Dalvik/2.1.0 (Linux; U; Android 17; PLK110 Build/CP2A.260605.016),]29:4:Host,18:192.168.1.10:52869,]28:10:Connection,10:Keep-Alive,]26:15:Accept-Encoding,4:gzip,]]12:http_version;8:HTTP/1.1,}6:backup;0:~17:timestamp_created;17:1795934901.493978^7:comment;0:;8:metadata;0:}6:marked;0:;9:is_replay;0:~11:intercepted;5:false!11:server_conn;461:3:via;0:~19:timestamp_tcp_setup;17:1795934901.496125^7:address;24:12:192.168.1.10;5:52869#]19:timestamp_tls_setup;0:~13:timestamp_end;0:~15:timestamp_start;18:1795934901.4946883^3:sni;0:~11:tls_version;0:~11:cipher_list;0:]6:cipher;0:~11:alpn_offers;0:]4:alpn;0:~16:certificate_list;0:]3:tls;5:false!5:error;0:~18:transport_protocol;3:tcp;2:id;36:b080f798-c68b-4547-8574-09b415fa9fa7;8:sockname;23:12:192.168.1.13;4:1057#]8:peername;24:12:192.168.1.10;5:52869#]}11:client_conn;408:10:proxy_mode;7:regular;8:mitmcert;0:~19:timestamp_tls_setup;0:~13:timestamp_end;0:~15:timestamp_start;18:1795934901.4926329^3:sni;0:~11:tls_version;0:~11:cipher_list;0:]6:cipher;0:~11:alpn_offers;0:]4:alpn;0:~16:certificate_list;0:]3:tls;5:false!5:error;0:~18:transport_protocol;3:tcp;2:id;36:11ef5ad7-069b-4376-8b87-e00daf9afb20;8:sockname;23:12:192.168.1.13;4:8080#]8:peername;24:12:192.168.1.87;5:44132#]}5:error;0:~2:id;36:c113fd33-9c65-4945-a59e-f9e74f5d5d3d;4:type;4:http;7:version;2:21#}2498:9:websocket;0:~8:response;921:6:reason;2:OK,11:status_code;3:200#13:timestamp_end;18:1795934901.6517594^15:timestamp_start;17:1795934901.651349^8:trailers;0:~7:content;444:<!DOCTYPE html>
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=Edge">
+<meta http-equiv="refresh" content="0; URL=/cgi-bin/luci" />
+<meta HTTP-EQUIV="pragma" CONTENT="no-cache">
+<meta HTTP-EQUIV="Cache-Control" CONTENT="no-store, must-revalidate">
+<meta HTTP-EQUIV="expires" CONTENT="0"> 
+<title>‰∏≠ÂõΩÁîµ‰ø°Êô∫ËÉΩÁΩëÂÖ≥</title>
+
+</head>
+<body>
+</body>
+</html>
+,7:headers;292:28:10:Connection,10:Keep-Alive,]28:10:Keep-Alive,10:timeout=20,]29:4:ETag,18:"270-1bc-636c5ed1",]50:13:Last-Modified,29:Thu, 10 Nov 2022 02:15:45 GMT,]40:4:Date,29:Sun, 29 Nov 2026 06:48:12 GMT,]33:15:X-Frame-Options,10:SAMEORIGIN,]28:12:Content-Type,9:text/html,]24:14:Content-Length,3:444,]]12:http_version;8:HTTP/1.1,}7:request;412:4:path;1:/,9:authority;0:,6:scheme;4:http,6:method;3:GET,4:port;2:80#4:host;11:192.168.1.1;13:timestamp_end;18:1795934901.5995946^15:timestamp_start;15:1795934901.5992^8:trailers;0:~7:content;0:,7:headers;175:83:10:User-Agent,65:Dalvik/2.1.0 (Linux; U; Android 17; PLK110 Build/CP2A.260605.016),]22:4:Host,11:192.168.1.1,]28:10:Connection,10:Keep-Alive,]26:15:Accept-Encoding,4:gzip,]]12:http_version;8:HTTP/1.1,}6:backup;0:~17:timestamp_created;18:1795934901.5993319^7:comment;0:;8:metadata;0:}6:marked;0:;9:is_replay;0:~11:intercepted;5:false!11:server_conn;454:3:via;0:~19:timestamp_tcp_setup;18:1795934887.1150863^7:address;20:11:192.168.1.1;2:80#]19:timestamp_tls_setup;0:~13:timestamp_end;0:~15:timestamp_start;17:1795934887.113496^3:sni;0:~11:tls_version;0:~11:cipher_list;0:]6:cipher;0:~11:alpn_offers;0:]4:alpn;0:~16:certificate_list;0:]3:tls;5:false!5:error;0:~18:transport_protocol;3:tcp;2:id;36:a146231d-563e-47bf-b2a7-deec72477f8e;8:sockname;24:12:192.168.1.13;5:11192#]8:peername;20:11:192.168.1.1;2:80#]}11:client_conn;408:10:proxy_mode;7:regular;8:mitmcert;0:~19:timestamp_tls_setup;0:~13:timestamp_end;0:~15:timestamp_start;18:1795934887.1114078^3:sni;0:~11:tls_version;0:~11:cipher_list;0:]6:cipher;0:~11:alpn_offers;0:]4:alpn;0:~16:certificate_list;0:]3:tls;5:false!5:error;0:~18:transport_protocol;3:tcp;2:id;36:99c48116-9b6d-4159-a5d3-00d886ed0653;8:sockname;23:12:192.168.1.13;4:8080#]8:peername;24:12:192.168.1.87;5:40992#]}5:error;0:~2:id;36:f13ecf64-1b89-41ae-b48f-0780cfffe2eb;4:type;4:http;7:version;2:21#}
