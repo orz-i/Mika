@@ -22,6 +22,7 @@
     <string name="tool_phone_run">Несколько действий на телефоне</string>
     <string name="tool_process_files">Работа с файлами</string>
     <string name="tool_run_script">Запустить встроенный скрипт</string>
+    <string name="tool_run_flow">Запустить сценарий приложения</string>
     <string name="tool_read_file">Прочитать файл</string>
     <string name="tool_write_file">Записать файл</string>
     <string name="tool_search_files">Поиск по файлам</string>

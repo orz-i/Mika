@@ -22,6 +22,7 @@
     <string name="tool_phone_run">چند اقدام در گوشی</string>
     <string name="tool_process_files">کار با فایل‌ها</string>
     <string name="tool_run_script">اجرای اسکریپت داخلی</string>
+    <string name="tool_run_flow">اجرای جریان برنامه</string>
     <string name="tool_read_file">خواندن فایل</string>
     <string name="tool_write_file">نوشتن فایل</string>
     <string name="tool_search_files">جست‌وجوی فایل‌ها</string>
