@@ -6,7 +6,6 @@ import com.agent.use.flow.FlowHit
 import com.agent.use.flow.FlowHost
 import com.agent.use.flow.FlowRunner
 import com.agent.use.flow.FlowSelector
-import com.wangzan101.mika.core.cap.root.rootPort
 import com.wangzan101.mika.core.model.Part
 import com.wangzan101.mika.core.prompt.Prompts
 import com.wangzan101.mika.core.tool.Args

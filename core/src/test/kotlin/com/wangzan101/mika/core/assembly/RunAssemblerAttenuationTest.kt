@@ -6,8 +6,8 @@ import com.wangzan101.mika.core.cap.mcp.McpEndpoint
 import com.wangzan101.mika.core.cap.mcp.McpResult
 import com.wangzan101.mika.core.cap.mcp.McpToolDescriptor
 import com.wangzan101.mika.core.cap.mcp.McpTrust
-import com.wangzan101.mika.core.cap.root.RootPort
-import com.wangzan101.mika.core.cap.root.RootRun
+import com.wangzan101.mika.core.root.RootPort
+import com.wangzan101.mika.core.root.RootRun
 import com.wangzan101.mika.core.cap.sandbox.CommandResult
 import com.wangzan101.mika.core.cap.sandbox.FakeSandbox
 import com.wangzan101.mika.core.cap.web.FakeWebPort

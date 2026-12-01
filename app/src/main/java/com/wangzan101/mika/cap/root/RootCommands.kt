@@ -3,8 +3,8 @@ package com.wangzan101.mika.cap.root
 import android.os.SystemClock
 import android.util.Base64
 import com.wangzan101.mika.core.cap.root.RootCommandClass
-import com.wangzan101.mika.core.cap.root.RootPort
-import com.wangzan101.mika.core.cap.root.RootRun
+import com.wangzan101.mika.core.root.RootPort
+import com.wangzan101.mika.core.root.RootRun
 import com.agent.use.shell.RootCommandSession
 import com.agent.use.shell.SuAnswer
 import com.agent.use.shell.SuProbe

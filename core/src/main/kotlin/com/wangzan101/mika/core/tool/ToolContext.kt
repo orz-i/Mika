@@ -101,6 +101,14 @@ internal class ToolContext(
 
     /** 最近一次被拒的付款申报;接管付款时补上模型没写的商品和金额。 */
     @Volatile var refusedPay: ConfirmationRequest? = null
+
+    /**
+     * root 命令端口;没 root 或用户没打开时为 null。
+     *
+     * 槽放在这里而不是让手机能力去问 root 能力要,是因为依赖方向只有能力 → core:
+     * 手机侧的跳转守卫要靠一条 `su` 命令把规则写进 system_server,但它不该认识 root 能力。
+     */
+    @Volatile var rootPort: com.wangzan101.mika.core.root.RootPort? = null
     /** 本次任务有没有成功打开过 App;没有时核查器知道没有屏幕可对照。 */
     @Volatile var appOpened = false
     /** 本次调用的编号;页面脚本里的动作按它编号。 */

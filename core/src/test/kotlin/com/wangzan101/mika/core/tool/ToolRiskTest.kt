@@ -49,8 +49,8 @@ class ToolRiskTest {
             setOf("tool_search", "tool_activate")
         assertEquals(refused, allTools().filter { !it.readOnly }.map { it.name }.toSet())
         // root 命令只在给了端口时登记:给一个,所有工具都在
-        val d = toolDispatcher(FakeScreen(), root = object : com.wangzan101.mika.core.cap.root.RootPort {
-            override suspend fun run(command: String, timeoutMs: Long) = com.wangzan101.mika.core.cap.root.RootRun.Unavailable
+        val d = toolDispatcher(FakeScreen(), root = object : com.wangzan101.mika.core.root.RootPort {
+            override suspend fun run(command: String, timeoutMs: Long) = com.wangzan101.mika.core.root.RootRun.Unavailable
         })
         for (name in names) {
             val r = d.executeRead(Part.ToolCall("c", name, "{}")).content

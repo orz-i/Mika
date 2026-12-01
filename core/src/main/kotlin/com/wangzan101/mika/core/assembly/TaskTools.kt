@@ -7,7 +7,7 @@ import com.wangzan101.mika.core.cap.phone.PHONE
 import com.wangzan101.mika.core.cap.phone.PhoneCapability
 import com.wangzan101.mika.core.cap.root.RootCapability
 import com.wangzan101.mika.core.cap.root.RootGroup
-import com.wangzan101.mika.core.cap.root.RootPort
+import com.wangzan101.mika.core.root.RootPort
 import com.wangzan101.mika.core.cap.sandbox.SandboxCapability
 import com.wangzan101.mika.core.cap.sandbox.SANDBOX
 import com.wangzan101.mika.core.cap.sandbox.SandboxGroup

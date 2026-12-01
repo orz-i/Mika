@@ -1,7 +1,6 @@
 package com.wangzan101.mika.core.cap.phone
 
 import com.agent.use.flow.FlowGuard
-import com.wangzan101.mika.core.cap.root.rootPort
 import com.wangzan101.mika.core.model.Part
 import com.wangzan101.mika.core.prompt.Prompts
 import com.wangzan101.mika.core.reward.RewardTaskMove
