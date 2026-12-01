@@ -109,6 +109,59 @@ class PhoneWatchRewardVideosTest {
         assertEquals(HOST, app)
     }
 
+    /**
+     * 素材播完自己结算（左上角从「观看 N 秒后即可获得奖励」变成「恭喜获得奖励」）时，CTA 一下都不该点：
+     * 点下去就是把微信或应用商店叫起来，屏幕被顶走、广告退到后台，还得靠遮罩和拦截兜。
+     * 2026-12-01 真机上两支广告（众安、腾讯视频）都是不点也照样发奖。
+     */
+    @Test
+    fun closesTheAdWithoutTappingTheCtaWhenTheRewardIsAlreadyIn() = runTest {
+        val dispatcher = toolDispatcher(FakeScreen())
+        val taps = mutableListOf<String>()
+        var phase = 0
+        val app = HOST
+        val fake = SubActions { call ->
+            when (call.name) {
+                "phone_query" -> when (text(call.argsJson)) {
+                    "惊喜礼包" -> if (phase == 1) reply(emptyList()) else reply(listOf(match("惊喜礼包", null)))
+                    else -> reply(emptyList())
+                }
+                "phone_tap", "phone_gesture" -> {
+                    taps += call.argsJson
+                    // 点任务格 → 广告盖上来；其余的点都是关广告，关完网页又在了
+                    if (call.argsJson.contains("[60,40]")) phase = 1 else phase = 2
+                    ToolExecution(buildJsonObject { put("ok", true) })
+                }
+                "phone_observe" -> ToolExecution(buildJsonObject {
+                    put("ok", true)
+                    put("visibleText", JsonArray(listOf(buildJsonObject {
+                        put("text", if (phase == 1) "恭喜获得奖励" else "惊喜礼包")
+                        put("center", JsonArray(listOf(JsonPrimitive(60), JsonPrimitive(40))))
+                    })))
+                })
+                "phone_diagnose" -> ToolExecution(buildJsonObject { put("ok", true); put("currentApp", app) })
+                "phone_back" -> {
+                    phase = 2
+                    ToolExecution(buildJsonObject { put("ok", true) })
+                }
+                else -> ToolExecution(buildJsonObject { put("ok", false) })
+            }
+        }
+
+        val r = dispatcher.execute(
+            Part.ToolCall("c1", "phone_watch_reward_videos", """{"taskText":"惊喜礼包","rounds":1}"""),
+            ActionPass(),
+            sub = fake,
+        )
+
+        assertEquals(1, r.content["watched"]!!.jsonPrimitive.int)
+        // CTA 的兜底坐标一次都没试过——这是这条用例真正要守住的东西
+        assertTrue(taps.none { it.contains("[500,731]") })
+        val rounds = r.content["rounds"]!!.jsonArray
+        assertTrue(rounds.any { it.jsonObject["do"]?.jsonPrimitive?.content == "reward" })
+        assertTrue(rounds.none { it.jsonObject["do"]?.jsonPrimitive?.content == "cta" })
+    }
+
     @Test
     fun cancelsTheJumpPromptInsteadOfOpeningTheOtherApp() = runTest {
         val dispatcher = toolDispatcher(FakeScreen())

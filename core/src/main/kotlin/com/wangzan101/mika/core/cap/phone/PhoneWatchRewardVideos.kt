@@ -47,6 +47,15 @@ private const val AD_SHOW_POLLS = 10
 /** 正片放完要等这么久：起点这批激励广告都是 15 秒。 */
 private const val VIDEO_POLLS = 13
 
+/**
+ * 等正片时多看这么久。
+ *
+ * 结算文案出现在倒计时归零那一刻，而「正片时长」和素材自己写的秒数常常差几秒；
+ * 2026-12-01 真机上 13 次轮询（15.6 秒）就不够，多等到 21.6 秒才稳。多读几次屏的代价
+ * 是每轮慢几秒，比放掉一整支广告划算。
+ */
+private const val REWARD_POLLS = 5
+
 /** 点进第三方之后要停留这么久：广告上写的是「点击广告浏览 15 秒 即可领取奖励」。 */
 private const val BROWSE_POLLS = 13
 
@@ -61,6 +70,15 @@ private const val CTA_SETTLE_MS = 2_500L
  */
 private val AD_JUMP_PACKAGES = listOf("com.tencent.mm")
 private val AD_JUMP_SCHEMES = listOf("weixin")
+
+/**
+ * 除了起点自己，微信进程自己发起的那条也要拦。
+ *
+ * 真机日志里一次 CTA 会产生两条启动：起点发起的（PendingIntent 代发，callingPackage 仍是起点）
+ * 和紧接着微信自己发起的 `WXBizEntryActivity`（callingPackage 是 com.tencent.mm）。只按起点匹配
+ * 时第一条被拦住、第二条放行，微信界面照样顶到前台——拦了个寂寞。
+ */
+private const val AD_JUMP_RELAY = "com.tencent.mm"
 
 /** 点完 CTA 等这么久再盖遮罩：跳转的 intent 得先发出去、落地页开始启动，这时候盖才盖得住。 */
 private const val HOLD_SETTLE_MS = 1_200L
@@ -146,6 +164,12 @@ private val LANDSCAPE_CLOSE_POINTS = listOf(920 to 82, 978 to 30, 978 to 70, 950
 private const val CLOSE_NAMES = "退出关闭,关闭视频,关闭广告,跳过广告"
 
 /**
+ * 广告自己报「这轮结清了」的那句话。素材播够时长后左上角会从
+ * 「观看 N 秒后即可获得奖励」变成这个，此时什么都不用做，直接关广告走人。
+ */
+private const val REWARD_MARKS = "恭喜获得奖励,已获得奖励,恭喜获得"
+
+/**
  * 跳转确认框/授权弹窗上「不走」这一侧的按钮文字；这里点下去就撤销跳转，人不会被带进别人家 App。
  *
  * `拒绝`/`禁止`/`仅此一次` 是权限授权弹窗那一侧：授权框在广告流程里出现的次数不比跳转框少，
@@ -225,10 +249,9 @@ internal object PhoneWatchRewardVideos : PhoneTool {
         Prompts.tool("phone_watch_reward_videos"),
         mapOf(
             "taskText" to str("Text on the task entry to tap, comma separated. Empty: only claim what is already finished."),
-            "claimText" to str("Claim/dismiss texts, comma separated (default $DEFAULT_CLAIM_TEXTS)."),
+            "claimText" to str("Claim texts, comma separated (default $DEFAULT_CLAIM_TEXTS)."),
             "rounds" to int("Maximum rounds, 1-20 (default 9).", 1, 20),
-            "hold" to int("Seconds to cover the ad with a countdown window right after tapping the CTA, " +
-                "so the jump never shows up. Default a random $HOLD_SEC_MIN-$HOLD_SEC_MAX; 0 turns it off.", 0, 60),
+            "hold" to int("Hold secs", 0, 60),
         ),
     )
 
@@ -241,7 +264,9 @@ internal object PhoneWatchRewardVideos : PhoneTool {
         // 不会起来；跑完（含出错、取消）就撤，系统回到平时的行为。
         val guarded = installJumpGuard(ctx)
         try {
-            run(a, ctx)
+            // 拦住了就不用再盖：真机上拦截生效时广告页一直留在前台，SDK 直接按「已跳转」结算，
+            // 遮罩此时盖的是自己（画面本来就不动），白等十几秒。没拦住才需要遮罩把微信挡在外面。
+            run(a, ctx, if (guarded) 0 else null)
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -263,6 +288,8 @@ internal object PhoneWatchRewardVideos : PhoneTool {
      *
      * `from` 取当前前台：从福利页出发时它就是起点，也正是接下来会跳微信的那个 App。读不到
      * 前台就不装——没有 `from` 的规则拦的是所有 App 跳微信，包括用户自己点的。
+     *
+     * 再加上 [AD_JUMP_RELAY]：一次 CTA 的启动链里有一环是微信进程自己发起的，只认起点会漏。
      */
     private suspend fun installJumpGuard(ctx: ToolContext): Boolean {
         val sub = ctx.sub ?: return false
@@ -274,7 +301,7 @@ internal object PhoneWatchRewardVideos : PhoneTool {
             listOf(
                 FlowGuard(
                     id = "reward-video-cta",
-                    from = listOf(app),
+                    from = (listOf(app, AD_JUMP_RELAY)).distinct(),
                     to = AD_JUMP_PACKAGES,
                     schemes = AD_JUMP_SCHEMES,
                 ),
@@ -282,13 +309,13 @@ internal object PhoneWatchRewardVideos : PhoneTool {
         )
     }
 
-    private suspend fun run(a: Args, ctx: ToolContext): ToolExecution {
+    private suspend fun run(a: Args, ctx: ToolContext, guardedHold: Int?): ToolExecution {
         val sub = ctx.sub ?: return failure("actions_unavailable")
         val steps = Steps()
         val taskTexts = split(a.str("taskText", max = 120))
         val claimTexts = split(a.str("claimText", max = 200)).ifEmpty { split(DEFAULT_CLAIM_TEXTS) }
         val rounds = a.int("rounds", 1, 20) ?: 9
-        val hold = a.int("hold", 0, 60) ?: defaultHoldSeconds()
+        val hold = a.int("hold", 0, 60) ?: guardedHold ?: defaultHoldSeconds()
         // 现在前台是谁：从福利页出发时它就是起点，广告把屏带走了才不是它
         val host = foreground(sub, ctx, steps)
 
@@ -430,15 +457,30 @@ internal object PhoneWatchRewardVideos : PhoneTool {
         }
         if (!shown) return AdRun("no_ad", taps)
 
-        // 2. 让正片放完。放完之前点什么都没用，倒计时没走完不给奖励
-        repeat(VIDEO_POLLS) { delay(POLL_MS) }
+        // 2. 让正片放完。放完之前点什么都没用，倒计时没走完不给奖励。
+        //
+        //    有的是播完就直接结算：左上角那句「观看 N 秒后即可获得奖励」变成「恭喜获得奖励」，
+        //    一次跳转都不用发生。真机实测（2026-12-01，众安 / 腾讯视频两支）不点 CTA 照样发奖，
+        //    点了反而把微信或应用商店叫起来——屏幕被顶走、广告退到后台，还得靠遮罩和拦截兜。
+        //    所以这段等待改成边等边看：文案一变就停，立刻去关广告，CTA 那整套一步都不走。
+        //    读不到才按原来的路子继续等够时长再点 CTA（少数素材只认点击，不能一并砍掉）。
+        var autoRewarded = false
+        var waited = 0
+        while (waited++ < VIDEO_POLLS + REWARD_POLLS) {
+            if (pick(screenWords(sub, ctx, steps), split(REWARD_MARKS)) != null) {
+                autoRewarded = true
+                break
+            }
+            delay(POLL_MS)
+        }
+        if (autoRewarded) trace += round(n, "reward", "auto")
 
         // 3. 点 CTA，让广告记下「跳出去了」，再待够时长
         var target: String? = null
         var dialog: Hit? = null
         var ctaTapped = false
         var held = 0
-        if (host != null) {
+        if (host != null && !autoRewarded) {
             // 广告刚盖上来那一刻素材还在淡入，第一次读屏经常一个字都读不到。
             // 2026-11 真机上有一整支就是这么废掉的：读到 null → 五个兜底坐标挨个落空 →
             // 关了三次 ✕、弹出「现在退出就没有奖励哦」→ 白跑。可等到挽留页那会儿，
@@ -568,7 +610,9 @@ internal object PhoneWatchRewardVideos : PhoneTool {
         if (find(sub, ctx, steps, taskTexts) != null) return AdRun("closed", taps)
         // 4.1 还盖着、屏上又是「现在退出就没有奖励哦」：刚才那下 CTA 没算数。
         //     挽留页上那个「点击去浏览」就是同一个按钮，再点一次、待够时长，比直接放弃多一次机会。
-        val again = pickCta(screenWords(sub, ctx, steps))
+        //     奖励已经到账的这轮不再点任何按钮：那时候屏上还挂着广告自带的「点击了解详情」，
+        //     认错了就是把一支已经结算的广告再点出去一次。
+        val again = if (autoRewarded) null else pickCta(screenWords(sub, ctx, steps))
         if (again != null && tapAt(sub, ctx, steps, again.x, again.y)) {
             taps++
             trace += round(n, "retry", again.text.take(20))
