@@ -79,9 +79,6 @@ private val AD_JUMP_SCHEMES = listOf("weixin")
  */
 private const val AD_JUMP_RELAY = "com.tencent.mm"
 
-/** 点完 CTA 等这么久再盖遮罩：跳转的 intent 得先发出去、落地页开始启动，这时候盖才盖得住。 */
-private const val HOLD_SETTLE_MS = 1_200L
-
 /**
  * 遮罩盖多久。广告那边要的是「在落地页停留 15 秒」，从点下去到页面真起来有一两秒的反应延迟，
  * 这个延迟本身就是停留时间的一部分，所以取 14~16 就够——多盖没意义，少盖则可能被判没看完。
@@ -159,8 +156,11 @@ private val LANDSCAPE_CLOSE_POINTS = listOf(920 to 82, 978 to 30, 978 to 70, 950
  * ✕ 是画出来的图标，OCR 的 `visibleText` 里没有它——但优量汇给这个控件写了 `content-desc`，
  * `phone_query` 按描述就能查到，而且带 `ref`：横屏竖屏都不用猜坐标。
  * 2026-11 的横版素材实测只有这一个可点元素：`点击退出关闭视频`。
+ *
+ * 「坚持退出」是挽留框上的那个按钮（「现在离开就没有奖励哦」下面）。2026-12 的微信小游戏
+ * 试玩广告弹出它之后，只认 `content-desc` 的列表就找不到东西可点，工具干等到超时。
  */
-private const val CLOSE_NAMES = "退出关闭,关闭视频,关闭广告,跳过广告"
+private const val CLOSE_NAMES = "坚持退出,退出关闭,关闭视频,关闭广告,跳过广告"
 
 /**
  * 广告自己报「这轮结清了」的那句话。素材播够时长后左上角会从
@@ -258,14 +258,26 @@ internal object PhoneWatchRewardVideos : PhoneTool {
         // 工具跑一趟要好几分钟，中途任何一步抛出去都会让调用方只拿到「没成功」，
         // watched / claimed / stopped 全丢。这里兜住，至少把已经走完的轮次报回去。
         //
-        // 跳转拦截只在这一趟里生效：广告的 CTA 会 startActivity 到微信小程序，ColorOS 把微信
-        // 放进了 mcs_not_intercept_pkg，系统确认框根本不出现。拦在 system_server，目标一次都
-        // 不会起来；跑完（含出错、取消）就撤，系统回到平时的行为。
+        // 广告的结算路径不止一条，别混在一起看：
+        //
+        // 1. 播完自动结算。众安、腾讯视频那批，左上角从「观看 N 秒后即可获得奖励」
+        //    变成「恭喜获得奖励」，一次跳转都不用发生。这条路上守卫和遮罩都是多余的，
+        //    `watch()` 认到那句就跳过整个 CTA 流程。
+        // 2. 点 CTA 才结算，认的是「有一个界面把广告盖住了」。广告 Activity 一失焦，
+        //    它自己的计时就开始走——盖住它的是系统框、是我们自己的遮罩，广告分不出来。
+        //    京东那类广告走的就是这条：ColorOS 会弹「起点读书想要打开京东」，
+        //    停在框上十几秒，奖励照发，人一步没离开起点。所以那个框**本身**就是最正牌的 hold，
+        //    不能拿遮罩去盖它——盖掉就等于把现成的 hold 扔了。
+        // 3. 「点击后看 15 秒」/微信小程序试玩。微信在 ColorOS 的免拦截名单里
+        //    （`mcs_not_intercept_pkg`），点 CTA 直接就跳过去了，框都不弹，
+        //    所以这条路上才需要 [holdOverlay]：自己画一层把广告压下去。
+        //
+        // 守卫管的是另一件事：别真把人送进微信。它在 system_server 静默返回 START_SUCCESS，
+        // 调用方以为跳成了，目标进程一个都不起——但它不弹任何框，屏上什么都不会多出来，
+        // 所以守卫**不能**当成 hold 用。第 2 条要窗框，还得靠系统自己弹。
         val guarded = installJumpGuard(ctx)
         try {
-            // 拦住了就不用再盖：真机上拦截生效时广告页一直留在前台，SDK 直接按「已跳转」结算，
-            // 遮罩此时盖的是自己（画面本来就不动），白等十几秒。没拦住才需要遮罩把微信挡在外面。
-            run(a, ctx, if (guarded) 0 else null)
+            run(a, ctx)
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -278,6 +290,8 @@ internal object PhoneWatchRewardVideos : PhoneTool {
                 put("error", e.message ?: e::class.simpleName.orEmpty())
             })
         } finally {
+            // 规则只在跑这个工具的那几分钟里该生效。任务结束（含取消）必须撤掉，
+            // 否则用户自己点起点里的广告也会被拦。
             if (guarded) withContext(NonCancellable) { PhoneGuards.clear(ctx.rootPort) }
         }
     }
@@ -308,13 +322,13 @@ internal object PhoneWatchRewardVideos : PhoneTool {
         )
     }
 
-    private suspend fun run(a: Args, ctx: ToolContext, guardedHold: Int?): ToolExecution {
+    private suspend fun run(a: Args, ctx: ToolContext): ToolExecution {
         val sub = ctx.sub ?: return failure("actions_unavailable")
         val steps = Steps()
         val taskTexts = split(a.str("taskText", max = 120))
         val claimTexts = split(a.str("claimText", max = 200)).ifEmpty { split(DEFAULT_CLAIM_TEXTS) }
         val rounds = a.int("rounds", 1, 20) ?: 9
-        val hold = a.int("hold", 0, 60) ?: guardedHold ?: defaultHoldSeconds()
+        val hold = a.int("hold", 0, 60) ?: defaultHoldSeconds()
         // 现在前台是谁：从福利页出发时它就是起点，广告把屏带走了才不是它
         val host = foreground(sub, ctx, steps)
 
@@ -510,27 +524,32 @@ internal object PhoneWatchRewardVideos : PhoneTool {
                 // 第一下按字点的，日志留字方便对照；后面按坐标点的，记坐标
                 val where = if (i == 0 && hit != null) hit.text.take(20) else "$x,$y"
                 trace += round(n, "cta", where)
+
+                // 点完先看有没有跳转确认框——它是现成的一层 hold，别浪费。
+                //
+                // 框弹出来那一瞬广告就失焦了，SDK 的「在落地页停留」从这里开始计时；
+                // 停在框上十几秒再按取消，奖励照发，人一步都没离开起点。
+                // 以前这里上来就盖遮罩，正好把这个框盖掉：京东那类广告只弹这一次，
+                // 盖掉之后屏上是我们的倒计时，广告那边什么都没记到。
+                delay(CTA_SETTLE_MS)
+                dialog = jumpDialog(sub, ctx, steps)
+                if (dialog != null) break
+
+                // 没有框，看是不是真跳出去了（少数素材不弹框，直接切前台）
+                val app = foreground(sub, ctx, steps)
+                if (app != null && app != host) { target = app; break }
+
+                // 既没弹框、前台也没换：ColorOS 的免拦截名单让微信一声不响地跳走，
+                // 或者守卫把这次跳转静默吃掉了。屏上什么都没发生，广告不会开始计时，
+                // 只能自己画一层把它压到后台——这条路上遮罩是唯一的 hold。
                 if (hold > 0) {
-                    // 跳转的 intent 已经发出去了，等它落地（微信冷启动要一两秒），再把遮罩盖上去。
-                    // 遮罩自己带倒计时，走完就撤，不用外面再补一次「关掉它」的点击。
-                    delay(HOLD_SETTLE_MS)
                     held = holdOverlay(ctx, hold)
                     trace += round(n, "hold", if (held > 0) "$held" else "fail")
                     if (held > 0) {
                         repeat(BROWSE_POLLS) { delay(POLL_MS) }
-                        val app = foreground(sub, ctx, steps)
-                        if (app != null && app != host) target = app
                         break
                     }
                 }
-                delay(CTA_SETTLE_MS)
-                // 先认框、再看前台：确认框弹出来的这一刻，广告那边已经把「用户点了跳转」记上了，
-                // 而人还留在原地。有的系统确认框会换前台（变成 intentresolver），有的不换，
-                // 所以不能只靠「前台 App 变了」来判断这次跳转成没成立——认框更早也更准。
-                dialog = jumpDialog(sub, ctx, steps)
-                if (dialog != null) break
-                val app = foreground(sub, ctx, steps)
-                if (app != null && app != host) { target = app; break }
             }
         }
         if (dialog != null) {
@@ -538,9 +557,12 @@ internal object PhoneWatchRewardVideos : PhoneTool {
             // 这条路上不产生任何跨 App 的调用，对方也拿不到这一次唤起。
             trace += round(n, "dialog", "confirm")
             repeat(BROWSE_POLLS) { delay(POLL_MS) }
-            if (tap(sub, ctx, steps, dialog)) {
+            // 十几秒过去，认框那份快照早过期了（ref 只在产生它的那次读屏里有效），
+            // 拿旧的去点只会回 `ref_expired`。重新认一次，框还在就按它。
+            val shut = jumpDialog(sub, ctx, steps)
+            if (shut != null && tap(sub, ctx, steps, shut)) {
                 taps++
-                trace += round(n, "dismiss", dialog.name)
+                trace += round(n, "dismiss", shut.name)
                 delay(CTA_SETTLE_MS)
             }
             // 按完还在别人家（少数 ROM 的框点了直接放行），按返回把人带回来
@@ -554,8 +576,8 @@ internal object PhoneWatchRewardVideos : PhoneTool {
             if (foreground(sub, ctx, steps) != host) return AdRun("stuck_outside", taps)
         } else if (target != null) {
             trace += round(n, "jump", target)
-            // 盖过遮罩的这条，时长已经在遮罩上耗完了，这里不用再等
-            if (held == 0) repeat(BROWSE_POLLS) { delay(POLL_MS) }
+            // 真跳出去了：在这儿把停留时长耗满，再只按返回把人带回来
+            repeat(BROWSE_POLLS) { delay(POLL_MS) }
             // 已经没有框可按了：只按返回，不点任何按钮、不授权任何东西，也不去读那边的界面
             var backs = 0
             while (backs < 3 && foreground(sub, ctx, steps) != host) {
@@ -567,6 +589,7 @@ internal object PhoneWatchRewardVideos : PhoneTool {
             // 退不回来就别接着点了：后面每一下都会落在别人家的界面上
             if (foreground(sub, ctx, steps) != host) return AdRun("stuck_outside", taps)
         } else if (ctaTapped && held == 0) {
+            // `held > 0` 这条不进：遮罩上已经把 15 秒耗完了，再等一遍就是白花 16 秒。
             // 点了 CTA，可既没弹跳转确认框，前台也没换——落地页开在广告自己的 WebView 里。
             // 2026-11 的学而思素材就是这样：广告计的是「在落地页停留 15 秒」，
             // 不看前台是谁。以前这条路会立刻去关广告，结果弹「现在退出就没有奖励哦」，
@@ -687,8 +710,15 @@ internal object PhoneWatchRewardVideos : PhoneTool {
             }
         }
         if (find(sub, ctx, steps, taskTexts) == null) return AdRun("ad_timeout", taps)
-        // 关是关掉了，但这次没走到 CTA/没等够，只能算「退出来了」，不能算 watched
-        return AdRun(if (trace.any { it["round"]?.toString() == n.toString() && it["do"]?.toString() == "cta" }) "closed" else "left", taps)
+        // 关是关掉了，但这次没走到 CTA/没等够，只能算「退出来了」，不能算 watched。
+        //
+        // `autoRewarded` 要算进来：播完自动结算的那批（众安、腾讯视频那种）从头到尾不点 CTA，
+        // 广告是靠反复按返回/点放弃才关掉的，走的就是这条收尾。只按「trace 里有没有 cta」判，
+        // 它们全被记成 `left`，`watched` 一路是 0——广告明明结算了，报回去却说一支没看。
+        val ctaTappedInRound = trace.any {
+            it["round"]?.toString() == n.toString() && it["do"]?.toString() == "cta"
+        }
+        return AdRun(if (ctaTappedInRound || autoRewarded) "closed" else "left", taps)
     }
 
     /** 一次广告的结果：[outcome] 见 [watch] 的返回说明，[taps] 是这一趟按了几次。 */
@@ -704,6 +734,9 @@ internal object PhoneWatchRewardVideos : PhoneTool {
      *
      * 走 `am start --display`：`phone_system_command` 那条路认得出是启动 App，
      * 第一次提醒、第二次直接拦下，跑一轮里只能成功一回。
+     *
+     * 这是**兜底**：点完 CTA 先看系统自己有没有弹「想要打开…」的框，弹了就停在框上耗时间，
+     * 根本不走到这儿。只有既不弹框、前台也没换的时候才需要自己画一层。
      *
      * @return 实际盖上去的秒数；没盖成返回 0
      */
