@@ -25,6 +25,14 @@ interface ImageOps {
 
     /** 几乎全黑:受保护的页面截出来就是这样。 */
     fun isMostlyBlack(img: ByteArray): Boolean
+
+    /**
+     * 缩到长边不超过 [maxSide] 的灰度图,给 [TemplateMatcher] 用。
+     *
+     * 单独一个方法而不是 `pixels()` 再自己缩:解码时就能按 `inSampleSize` 降采样,1080p 的截图
+     * 不必先展开成 1200 万个 Int 再缩回去。模板与画面都走这一条,两边尺度才对得上。
+     */
+    fun gray(img: ByteArray, maxSide: Int = GrayImage.GRAY_MAX_SIDE): GrayImage
 }
 
 fun hamming(a: Long, b: Long): Int = java.lang.Long.bitCount(a xor b)

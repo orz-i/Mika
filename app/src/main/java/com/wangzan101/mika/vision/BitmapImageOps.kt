@@ -6,9 +6,11 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.RectF
+import com.wangzan101.mika.core.vision.GrayImage
 import com.wangzan101.mika.core.vision.ImageOps
 import java.io.ByteArrayOutputStream
 import kotlin.math.max
+import kotlin.math.min
 import kotlin.math.roundToInt
 
 /** 用系统 Bitmap 实现的图像处理;改过的图按 PNG 输出(不丢细节),只有 [toJpeg] 出 JPEG。 */
@@ -110,5 +112,61 @@ object BitmapImageOps : ImageOps {
             if (luma(bmp.getPixel(x, y)) < BLACK_LUMA) black++
         }
         black >= total * BLACK_SHARE
+    }
+
+    /**
+     * 缩到长边 [maxSide] 的灰度图。解码阶段先用 `inSampleSize` 按 2 的幂降采样，再精确缩到目标尺寸，
+     * 比「整屏解码 → 逐像素缩」省一个数量级的内存与时间。
+     */
+    override fun gray(img: ByteArray, maxSide: Int): GrayImage {
+        require(maxSide >= 8) { "maxSide must be at least 8" }
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeByteArray(img, 0, img.size, bounds)
+        require(bounds.outWidth > 0 && bounds.outHeight > 0) { "not a decodable image" }
+        var sample = 1
+        while (max(bounds.outWidth, bounds.outHeight) / (sample * 2) >= maxSide) sample *= 2
+        val options = BitmapFactory.Options().apply {
+            inSampleSize = sample
+            inPreferredConfig = Bitmap.Config.ARGB_8888
+        }
+        val decoded = BitmapFactory.decodeByteArray(img, 0, img.size, options)
+            ?: throw IllegalArgumentException("not a decodable image")
+        return try {
+            gray(decoded, maxSide)
+        } finally {
+            decoded.recycle()
+        }
+    }
+
+    /** 已经在内存里的位图：不再解码，只缩放到 [maxSide] 并转灰度。不回收传进来的位图。 */
+    fun gray(bitmap: Bitmap, maxSide: Int): GrayImage {
+        require(maxSide >= 8) { "maxSide must be at least 8" }
+        val factor = min(1.0, maxSide.toDouble() / max(bitmap.width, bitmap.height))
+        val target = if (factor < 1.0) {
+            Bitmap.createScaledBitmap(
+                bitmap,
+                max(1, (bitmap.width * factor).roundToInt()),
+                max(1, (bitmap.height * factor).roundToInt()),
+                true,
+            )
+        } else bitmap
+        return try {
+            toGray(target)
+        } finally {
+            if (target !== bitmap) target.recycle()
+        }
+    }
+
+    private fun toGray(bitmap: Bitmap): GrayImage {
+        val w = bitmap.width
+        val h = bitmap.height
+        val row = IntArray(w)
+        val luma = ByteArray(w * h)
+        for (y in 0 until h) {
+            bitmap.getPixels(row, 0, w, 0, y, w, 1)
+            val base = y * w
+            for (x in 0 until w) luma[base + x] = luma(row[x]).toByte()
+        }
+        return GrayImage(w, h, luma)
     }
 }

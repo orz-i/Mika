@@ -141,6 +141,7 @@ data class ToolTraits(
         )
         private val DIAGNOSTIC_READ_VERBS = setOf(
             Verb.Observe, Verb.ListElements, Verb.Screenshot, Verb.Describe, Verb.Diagnose, Verb.ViewPastScreens,
+            Verb.FindTemplate,
         )
         private val PAGE_READ_EXTRA_VERBS = setOf(
             Verb.ReadPage, Verb.EvaluateJs, Verb.SiteCommand,

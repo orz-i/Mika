@@ -10,6 +10,8 @@ import com.wangzan101.mika.core.uistate.LocalIconRegion
 import com.wangzan101.mika.core.uistate.LocalIconResult
 import com.agent.use.ui.ScreenCheck
 import com.wangzan101.mika.core.uistate.ScreenPort
+import com.wangzan101.mika.core.uistate.ScreenTemplate
+import com.wangzan101.mika.core.uistate.TemplateResult
 import com.agent.use.ui.ScreenSnapshot
 import com.agent.use.ui.ScreenEvent
 import com.agent.use.ui.VisibleTextLine
@@ -88,6 +90,10 @@ class LazyPhoneScreen(
     override val supportsLocalIcons get() = LocalIcons.supported
     override suspend fun findLocalIcon(icon: LocalIcon, region: LocalIconRegion) =
         port?.findLocalIcon(icon, region) ?: LocalIconResult.Miss.NoApp
+    // 模板匹配是纯软件算法，端口接上之前也可用（接上之前屏是空的，会回 no_app_open）。
+    override val supportsTemplates get() = true
+    override suspend fun matchTemplate(template: ScreenTemplate, region: LocalIconRegion) =
+        port?.matchTemplate(template, region) ?: TemplateResult.Miss.NoApp
     override suspend fun readVisibleText(): List<VisibleTextLine>? = port?.readVisibleText()
     override suspend fun tapRef(ref: String, snapshotId: String) = port?.tapRef(ref, snapshotId) ?: NO_APP_OPEN
     override suspend fun tapXY(x: Int, y: Int) = port?.tapXY(x, y) ?: NO_APP_OPEN

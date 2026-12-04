@@ -19,9 +19,13 @@ import com.wangzan101.mika.core.tool.Verb
 import com.wangzan101.mika.core.tool.objectArg
 import com.wangzan101.mika.core.tool.str
 import com.wangzan101.mika.core.uistate.ActionResult
+import com.wangzan101.mika.core.uistate.LocalIconRegion
+import com.wangzan101.mika.core.uistate.ScreenTemplate
+import com.wangzan101.mika.core.uistate.TemplateResult
 import com.wangzan101.mika.core.uistate.screen
 import com.wangzan101.mika.core.uistate.session
 import java.util.Base64
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -176,6 +180,52 @@ internal object PhoneRunFlow : PhoneTool {
             return hits.ifEmpty { textHits(selector) }
         }
 
+        /**
+         * 按插件包里的图片模板找控件。
+         *
+         * 模板文件和 flows 同属一个包：脚本来自 `builtin.qidian`，就只找 `builtin.qidian` 里声明的模板，
+         * 不会被同名模板串包。找不到、端口不支持、屏受保护都返回空列表——Flow 按「这一步没命中」
+         * 继续处理（`wait` 会继续轮询，`tap` 会按 retries 重试或报 not_found）。
+         */
+        override suspend fun findTemplate(packId: String, selector: FlowSelector): List<FlowHit> {
+            val id = selector.template?.trim()?.takeIf(String::isNotEmpty) ?: return emptyList()
+            val snapshot = FlowPacks.load(ctx.phone.screen.flowPackRoots)
+            val spec = snapshot.templates["$packId/$id"] ?: run {
+                notes += "template:$packId/$id missing"
+                return emptyList()
+            }
+            val bytes = runCatching { spec.file.readBytes() }.getOrNull() ?: return emptyList()
+            val region = when (selector.region?.lowercase()) {
+                "top" -> LocalIconRegion.Top
+                "bottom" -> LocalIconRegion.Bottom
+                else -> LocalIconRegion.Whole
+            }
+            val template = ScreenTemplate(
+                id = id,
+                image = bytes,
+                threshold = selector.threshold ?: spec.threshold,
+                refWidth = spec.refWidth,
+                scales = spec.scales,
+            )
+            val result = try {
+                ctx.phone.screen.matchTemplate(template, region)
+            } catch (c: CancellationException) {
+                throw c
+            } catch (t: Throwable) {
+                return emptyList()
+            }
+            if (result is TemplateResult.Miss) {
+                // `not_found` 是等页面出现的常态，记下来只会把 trace 灌满；其余原因（受保护、截不到）值得留一行。
+                if (result.reason != TemplateResult.Miss.NotFound.reason) {
+                    notes += "template:$id:${result.reason}"
+                }
+                return emptyList()
+            }
+            return (result as TemplateResult.Found).matches.map { box ->
+                FlowHit(name = id, center = box.centerX to box.centerY, fromImage = true, score = box.score)
+            }
+        }
+
         override suspend fun tap(hit: FlowHit): Boolean {
             // 有 ref 就按 ref 点：H5 的按钮由 WebView 把 ACTION_CLICK 派发到 JS，
             // 位置精确到元素，不受 OCR 行粒度影响。福利中心那一排「去完成」全是
@@ -188,10 +238,10 @@ internal object PhoneRunFlow : PhoneTool {
                 }
                 if (call("phone_tap", args.toString()) != null) return true
             }
-            // 没有 ref（或 ref 点不动）才按坐标兜底，但只有 OCR 行能这么兜：
+            // 没有 ref（或 ref 点不动）才按坐标兜底，但只有 OCR 行和模板命中能这么兜：
             // 无障碍节点算出来的 center 可能是错的（实测「去完成」给 655,68 = 标题栏），
             // 照着点等于点空白，而且看起来「点了没反应」，比失败更难查。
-            if (!hit.fromText) return false
+            if (!hit.fromText && !hit.fromImage) return false
             val (x, y) = hit.center
             if (x in 1..1_000 && y in 1..1_000) return tapAt(x, y)
             return false

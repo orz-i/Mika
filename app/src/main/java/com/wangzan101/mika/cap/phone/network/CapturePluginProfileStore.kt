@@ -57,6 +57,8 @@ data class CapturePluginPack(
 class CapturePluginProfileStore(
     private val filesDir: File?,
     private val builtinPackages: List<BuiltinCapturePluginPackages.Package> = emptyList(),
+    /** 内置包目录里的非 JSON 文件（Flow 的图片模板）也从这里装；纯目录调试时为 null。 */
+    private val assets: android.content.res.AssetManager? = null,
 ) {
 
     companion object {
@@ -77,6 +79,7 @@ class CapturePluginProfileStore(
         fun forContext(context: Context?): CapturePluginProfileStore = CapturePluginProfileStore(
             runCatching { context?.filesDir }.getOrNull(),
             BuiltinCapturePluginPackages.fromAssets(context?.assets),
+            context?.assets,
         )
 
         /** 测试与本地调试用：内置包从磁盘目录读，布局与 assets 一致。 */
@@ -272,7 +275,7 @@ class CapturePluginProfileStore(
     fun loadBuiltinPlugins(disabledIds: Set<String> = readDisabledPacks()): ExternalCapturePluginLoader.Report {
         val root = builtinPluginsDir ?: return ExternalCapturePluginLoader.Report()
         if (builtinPackages.isEmpty()) return ExternalCapturePluginLoader.Report()
-        BuiltinCapturePluginPackages.install(builtinPackages, root).let { report ->
+        BuiltinCapturePluginPackages.install(builtinPackages, root, assets = assets).let { report ->
             if (report.installed.isNotEmpty()) {
                 Log.i(TAG, "Installed builtin capture plugins: ${report.installed.joinToString()}")
             }

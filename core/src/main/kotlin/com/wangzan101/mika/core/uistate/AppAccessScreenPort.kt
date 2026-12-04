@@ -98,6 +98,9 @@ class AppAccessScreenPort(
     override suspend fun screenshotPng() = checked { inner.screenshotPng() }
     override val supportsLocalIcons get() = inner.supportsLocalIcons
     override suspend fun findLocalIcon(icon: LocalIcon, region: LocalIconRegion) = checked { inner.findLocalIcon(icon, region) }
+    override val supportsTemplates get() = inner.supportsTemplates
+    override suspend fun matchTemplate(template: ScreenTemplate, region: LocalIconRegion) =
+        checked { inner.matchTemplate(template, region) }
     override suspend fun readVisibleText() = checked { inner.readVisibleText() }
     override suspend fun frameGrid() = checked { inner.frameGrid() }
     override suspend fun isProtected() = checked { inner.isProtected() }

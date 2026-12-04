@@ -78,4 +78,15 @@ object JvmTestImageOps : ImageOps {
         val px = decode(img).px
         return px.count { (it.toInt() and 0xFF) < 16 } >= px.size * 0.98
     }
+
+    override fun gray(img: ByteArray, maxSide: Int): GrayImage {
+        val g = decode(img)
+        val f = minOf(1.0, maxSide.toDouble() / max(g.w, g.h))
+        if (f >= 1.0) return GrayImage(g.w, g.h, g.px)
+        val w = max(1, (g.w * f).roundToInt())
+        val h = max(1, (g.h * f).roundToInt())
+        val out = ByteArray(w * h)
+        for (y in 0 until h) for (x in 0 until w) out[y * w + x] = g[x * g.w / w, y * g.h / h].toByte()
+        return GrayImage(w, h, out)
+    }
 }

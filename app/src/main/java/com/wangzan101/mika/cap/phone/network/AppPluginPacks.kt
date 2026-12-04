@@ -23,6 +23,7 @@ object AppPluginPacks {
             BuiltinCapturePluginPackages.install(
                 BuiltinCapturePluginPackages.fromAssets(app.assets),
                 builtin,
+                assets = app.assets,
             )
         }
         return listOf(builtin, File(app.filesDir, "capture_plugins"))

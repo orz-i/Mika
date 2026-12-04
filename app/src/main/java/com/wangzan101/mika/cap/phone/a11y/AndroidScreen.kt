@@ -37,6 +37,14 @@ import com.wangzan101.mika.core.uistate.LocalIcon
 import com.wangzan101.mika.core.uistate.LocalIconFrame
 import com.wangzan101.mika.core.uistate.LocalIconRegion
 import com.wangzan101.mika.core.uistate.LocalIconResult
+import com.wangzan101.mika.core.uistate.ScreenTemplate
+import com.wangzan101.mika.core.uistate.TemplateBox
+import com.wangzan101.mika.core.uistate.TemplateResult
+import com.wangzan101.mika.core.vision.GrayImage
+import com.wangzan101.mika.core.vision.TemplateMatcher
+import com.wangzan101.mika.core.vision.TemplateOptions
+import com.wangzan101.mika.vision.BitmapImageOps
+import java.util.zip.CRC32
 import com.agent.use.ui.OpenedElsewhere
 import com.wangzan101.mika.core.uistate.UnseenField
 import com.agent.use.ui.normalize
@@ -471,6 +479,108 @@ class AndroidScreen(
             bitmap.recycle()
         }
     }
+
+    override val supportsTemplates: Boolean get() = true
+
+    /** 解码好的模板：灰图 + 为塞进 [TEMPLATE_MAX_SIDE] 额外缩小的倍数（没超限时是 1）。 */
+    private class TemplateGray(val gray: GrayImage, val shrink: Double)
+
+    /**
+     * 解码过的模板按内容缓存：Flow 每 450ms 轮询一次，同一张模板每轮都从 PNG 解一遍太浪费。
+     * 键里带 CRC32，插件包换图后自动失效；容量只留八张，够一个页面的按钮用。
+     */
+    private val templateCache = object : LinkedHashMap<String, TemplateGray>(8, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, TemplateGray>?) = size > 8
+    }
+
+    /**
+     * 解码模板，同时记下缩了多少。
+     *
+     * 倍数要交代出去：模板被降采样后，同一个屏宽比对应的模板像素更少，缩放表得一起乘上这个系数，
+     * 否则大模板在小屏上会被叠缩两次。
+     */
+    private fun templateGray(template: ScreenTemplate): TemplateGray {
+        val crc = CRC32().apply { update(template.image) }.value
+        val key = "${template.id}:${template.image.size}:$crc"
+        synchronized(templateCache) { templateCache[key] }?.let { return it }
+        val gray = BitmapImageOps.gray(template.image, TEMPLATE_MAX_SIDE)
+        val bounds = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        android.graphics.BitmapFactory.decodeByteArray(template.image, 0, template.image.size, bounds)
+        val shrink = (gray.width.toDouble() / bounds.outWidth.coerceAtLeast(1)).coerceIn(0.05, 1.0)
+        val decoded = TemplateGray(gray, shrink)
+        synchronized(templateCache) { templateCache[key] = decoded }
+        return decoded
+    }
+
+    /**
+     * 在当前虚拟屏的画面上做模板匹配。
+     *
+     * 和 `findLocalIcon` 同一套前置判断：没有 App、密码框、防截屏窗口、黑帧都不匹配。
+     * 匹配在工作图上做（长边 ≤ 720），再把框折回 0–999；匹配期间界面换代就报 `screen_changed`，
+     * 免得拿旧位置去点。
+     */
+    override suspend fun matchTemplate(template: ScreenTemplate, region: LocalIconRegion): TemplateResult =
+        withContext(Dispatchers.IO) {
+            if (template.image.isEmpty()) return@withContext TemplateResult.Miss.Unavailable
+            if (!hasDisplay) return@withContext TemplateResult.Miss.NoApp
+            val current = display.current ?: return@withContext TemplateResult.Miss.NoApp
+            val generation = a11y.windowGeneration()
+            val page = read()
+            if (page.passwordField) return@withContext TemplateResult.Miss.Protected
+            if (!page.anyAppWindow || page.topPackage == null) return@withContext TemplateResult.Miss.NoApp
+            when (protectedWindow(page.topPackage)) {
+                WindowProtection.Protected -> return@withContext TemplateResult.Miss.Protected
+                WindowProtection.Unknown -> return@withContext TemplateResult.Miss.NoFrame
+                WindowProtection.Clear -> Unit
+            }
+            if (frameBlack() == true) return@withContext TemplateResult.Miss.NoFrame
+            val bitmap = current.latestFrameBitmap() ?: return@withContext TemplateResult.Miss.NoFrame
+            try {
+                val screen = withContext(Dispatchers.Default) {
+                    BitmapImageOps.gray(bitmap, GrayImage.GRAY_MAX_SIDE)
+                }
+                val tpl = withContext(Dispatchers.Default) { templateGray(template) }
+                val (top, bottom) = when (region) {
+                    LocalIconRegion.Whole -> 0.0 to 1.0
+                    LocalIconRegion.Top -> 0.0 to 0.34
+                    LocalIconRegion.Bottom -> 0.66 to 1.0
+                }
+                val found = withContext(Dispatchers.Default) {
+                    TemplateMatcher.find(
+                        screen, tpl.gray,
+                        TemplateOptions(
+                            threshold = template.threshold,
+                            regionTop = top,
+                            regionBottom = bottom,
+                            // 模板被降采样过就整体乘小，显式 scales 也是相对解码后的模板说的。
+                            scales = ScreenTemplate.scalesFor(screen.width, template.refWidth, template.scales)
+                                .map { it * tpl.shrink },
+                        ),
+                    )
+                }
+                if (display.current !== current || a11y.windowGeneration() != generation) {
+                    return@withContext TemplateResult.Miss.Changed
+                }
+                if (found.isEmpty()) return@withContext TemplateResult.Miss.NotFound
+                val w = screen.width
+                val h = screen.height
+                val boxes = found.mapNotNull { hit ->
+                    val left = (hit.left * 1000 / w).coerceIn(0, 999)
+                    val topEdge = (hit.top * 1000 / h).coerceIn(0, 999)
+                    val right = (hit.right * 1000 / w).coerceIn(0, 999)
+                    val bottomEdge = (hit.bottom * 1000 / h).coerceIn(0, 999)
+                    if (right <= left || bottomEdge <= topEdge) null
+                    else TemplateBox(left, topEdge, right, bottomEdge, hit.score)
+                }
+                if (boxes.isEmpty()) TemplateResult.Miss.NotFound else TemplateResult.Found(boxes)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Throwable) {
+                TemplateResult.Miss.Unavailable
+            } finally {
+                bitmap.recycle()
+            }
+        }
 
     private fun localIconFrame(): LocalIconFrame? {
         val d = display.current ?: return null
@@ -2738,6 +2848,9 @@ class AndroidScreen(
             AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED or AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUS_CLEARED
     }
 }
+
+/** 模板解码后的长边上限；模板是控件小图，512 足够，也让匹配代价与截图分辨率脱钩。 */
+private const val TEMPLATE_MAX_SIDE = 512
 
 /** 桌面上能打开的 App(包名, 显示名),不含 Mika 自己;只用包管理器,不要内置助手和无障碍。 */
 fun launchableApps(pm: android.content.pm.PackageManager, ownPackage: String): List<Pair<String, String>> {

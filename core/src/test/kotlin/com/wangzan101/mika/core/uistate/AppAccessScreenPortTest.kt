@@ -141,6 +141,7 @@ class AppAccessScreenPortTest {
                 "snapshot", "peek" -> ScreenSnapshot("s", "bank", emptyList(), 1, 1)
                 "getFlowPackRoots" -> emptyList<java.io.File>()
                 "getSupportsLocalIcons" -> true
+                "getSupportsTemplates" -> true
                 else -> null
             }
         } as ScreenPort
@@ -160,6 +161,7 @@ class AppAccessScreenPortTest {
                 LocalIcon::class.java -> LocalIcon.Search
                 LocalIconRegion::class.java -> LocalIconRegion.Whole
                 LocalIconFrame::class.java -> LocalIconFrame(2, 1L, 1L, 1, 1, 0)
+                ScreenTemplate::class.java -> ScreenTemplate("t", byteArrayOf(1), 0.8)
                 Continuation::class.java -> Continuation<Any?>(EmptyCoroutineContext) {}
                 else -> error("no sample for ${t.name} in ${m.name}: add one")
             }
@@ -261,7 +263,7 @@ class AppAccessScreenPortTest {
         val PASS_THROUGH = setOf(
             "systemAction", "systemCommand", "bulkCalendarInsert", "listApps", "otherProfiles", "appCopies", "getAfterTask",
             // 抓包端口读的是旁路流量,不驱动任何 App 的界面,也没有目标 App 这一说
-            "getNetwork", "getSupportsLocalIcons",
+            "getNetwork", "getSupportsLocalIcons", "getSupportsTemplates",
             // 插件包目录只是磁盘上的路径,读它不碰任何 App 的界面
             "getFlowPackRoots",
         )

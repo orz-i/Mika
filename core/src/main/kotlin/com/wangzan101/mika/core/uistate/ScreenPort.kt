@@ -103,6 +103,23 @@ interface ScreenPort : ScreenSurface {
 
     suspend fun findLocalIcon(icon: LocalIcon, region: LocalIconRegion): LocalIconResult = LocalIconResult.Miss.Unavailable
 
+    /** 端口会不会做模板匹配。问它不截屏、不改界面，只回答能力。 */
+    val supportsTemplates: Boolean get() = false
+
+    /**
+     * 在当前画面上找 [template]。
+     *
+     * 和 [findLocalIcon] 一样只读：模板来自插件包（见过图片与声明的大小上限），端口不读文件，
+     * 拿到的是字节与参数。受保护的页面、黑帧、屏上还没有 App 时返回对应的 [TemplateResult.Miss]，
+     * 绝不拿这样的帧去匹配——防截屏的页面截出来是黑的，匹配只会给出一堆假命中。
+     *
+     * 默认实现返回 [TemplateResult.Miss.Unavailable]：不支持的端口不必重写，Flow 会退回文字/无障碍。
+     */
+    suspend fun matchTemplate(
+        template: ScreenTemplate,
+        region: LocalIconRegion = LocalIconRegion.Whole,
+    ): TemplateResult = TemplateResult.Miss.Unavailable
+
     /** 仅用于已有的点击执行入口。端口必须在落指前核对帧；不支持时绝不能退回普通坐标点击。 */
     suspend fun tapLocalIcon(x: Int, y: Int, frame: LocalIconFrame): ActionResult = ActionResult.Failed("located_stale")
 
