@@ -69,6 +69,12 @@ internal object PhoneAutomationEngine {
             put("currentApp", screen.packageName ?: screen.unreadableApp)
             put("total", total)
             put("truncated", total > matches.size)
+            // `bounds` 是像素，光给 bounds 没法落指：调用方要么自己知道屏幕尺寸，要么
+            // 把像素当千分比用（点出来全在左上角）。尺寸跟同一份快照一起发，谁都不用猜。
+            put("screen", buildJsonObject {
+                put("width", screen.width)
+                put("height", screen.height)
+            })
             put("matches", JsonArray(matches))
         }
     }

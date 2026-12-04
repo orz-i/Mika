@@ -120,9 +120,10 @@ internal object PhoneRunFlow : PhoneTool {
             put("pack", flow.packId)
             put("stopped", result.stopped)
             put("steps", result.steps)
-            // 脚本每轮调一次 reward op，宿主自己累计。抓包没开时这个字段不出现，
-            // 免得把「没读到」当成「一条没发」。
-            if (host.verifiedRewards > 0) put("verifiedRewards", host.verifiedRewards)
+            // 脚本每轮调一次 reward op，宿主自己累计。抓包没开时给 -1，不是 0——
+            // 0 是「读了、服务端确实一条没发」，-1 是「压根没读到」，调用方据此决定信不信。
+            // 这个字段以前只在大于 0 时才出现，结果真机上一趟跑完看不到它，分不清是哪种。
+            put("verifiedRewards", if (host.rewardUnknown) -1 else host.verifiedRewards)
             if (host.notes.isNotEmpty()) put("log", JsonArray(host.notes.map(::JsonPrimitive)))
             put("trace", buildJsonArray {
                 result.trace.forEach { t ->
@@ -154,8 +155,8 @@ internal object PhoneRunFlow : PhoneTool {
      * 把脚本的动作落到手机工具上。
      *
      * 读屏走 `phone_query`（无障碍，带 ref）和 `phone_observe`（OCR 行，只有坐标）两条。
-     * 「点哪里」由插件包里的 JSON 决定，这里只负责「怎么点」——落指一律走路径手势，
-     * 因为 H5 的按钮不认无障碍点击，`phone_tap` 只换来一个按下的涟漪，JS 的 click 不触发。
+     * 「点哪里」由插件包里的 JSON 决定，这里只负责「怎么点」：能拿到 ref 就按 ref 点
+     * （WebView 会把 ACTION_CLICK 派发给 JS，位置精确到元素），拿不到才按 OCR 的千分比落指。
      */
     private class Host(
         private val sub: SubActions,
@@ -164,22 +165,35 @@ internal object PhoneRunFlow : PhoneTool {
 
         private var n = 0
 
-        override suspend fun find(selector: FlowSelector): List<FlowHit> =
-            if (selector.source == FlowSelector.Source.TEXT) textHits(selector) else a11yHits(selector)
+        override suspend fun find(selector: FlowSelector): List<FlowHit> {
+            if (selector.source == FlowSelector.Source.TEXT) return textHits(selector)
+            // 无障碍树里 H5 的词节点常常没有真实 bounds（四个数全 0），但有 ref：
+            // 这种命中照样点得动——`phone_tap` 走 WebView 自己的点击派发。
+            // 不能因为「没有坐标」把它丢掉，否则只能退回 OCR，而 OCR 是按**整行**给的，
+            // 「激励任务     去完成」这一行的中心落在两段字中间，点下去什么都不会发生。
+            val hits = a11yHits(selector)
+            return hits.ifEmpty { textHits(selector) }
+        }
 
         override suspend fun tap(hit: FlowHit): Boolean {
-            // 先按坐标落指：福利中心这种整页 H5 的按钮，无障碍的点击动作只换来一个按下的
-            // 涟漪，JS 的 click 不触发（真机上点「去完成」毫无反应，广告永远不出来）。
-            // 两种树给的都是千分比——无障碍是从 bounds 折算的，OCR 本来就是——所以和手指同路。
-            val (x, y) = hit.center
-            if (x in 1..999 && y in 1..999) return tapAt(x, y)
-            // 连坐标都没有的命中（理论上不会出现）：退回按编号点
-            val ref = hit.ref ?: return false
-            val args = buildJsonObject {
-                put("ref", ref)
-                hit.snapshotId?.let { put("snapshotId", it) }
+            // 有 ref 就按 ref 点：H5 的按钮由 WebView 把 ACTION_CLICK 派发到 JS，
+            // 位置精确到元素，不受 OCR 行粒度影响。福利中心那一排「去完成」全是
+            // 无坐标但有 ref 的节点，旧版正是这么点通的。
+            val ref = hit.ref
+            if (ref != null) {
+                val args = buildJsonObject {
+                    put("ref", ref)
+                    hit.snapshotId?.let { put("snapshotId", it) }
+                }
+                if (call("phone_tap", args.toString()) != null) return true
             }
-            return call("phone_tap", args.toString()) != null
+            // 没有 ref（或 ref 点不动）才按坐标兜底，但只有 OCR 行能这么兜：
+            // 无障碍节点算出来的 center 可能是错的（实测「去完成」给 655,68 = 标题栏），
+            // 照着点等于点空白，而且看起来「点了没反应」，比失败更难查。
+            if (!hit.fromText) return false
+            val (x, y) = hit.center
+            if (x in 1..1_000 && y in 1..1_000) return tapAt(x, y)
+            return false
         }
 
         override suspend fun tapAt(x: Int, y: Int): Boolean {
@@ -254,21 +268,31 @@ internal object PhoneRunFlow : PhoneTool {
 
         /** 抓包开着时读最近一次 `finishWatch` 的奖励条数，并累计到这一趟的总数。 */
         override suspend fun reward(): Int {
-            val net = ctx.network ?: return -1
-            val status = runCatching { net.captureStatus() }.getOrNull() ?: return -1
-            if (!status.capturing) return -1
+            val net = ctx.network ?: return unknownReward()
+            val status = runCatching { net.captureStatus() }.getOrNull() ?: return unknownReward()
+            if (!status.capturing) return unknownReward()
             val body = runCatching {
                 net.getResponseBody(null, FINISH_WATCH, asString = true)
-            }.getOrNull() ?: return -1
-            val text = body.body ?: return -1
+            }.getOrNull() ?: return 0
+            val text = body.body ?: return 0
             if (RewardTaskPlan.succeeded(text) == false) return 0
             val n = RewardTaskPlan.rewardCount(text).coerceAtLeast(0)
             verifiedRewards += n
             return n
         }
 
-        /** 这一趟累计核对到的奖励条数。抓包没开时一直是 0。 */
+        /** 抓包通道没开：这一趟的奖励条数无从核对，记成「不知道」而不是「零」。 */
+        private fun unknownReward(): Int {
+            rewardUnknown = true
+            return -1
+        }
+
+        /** 这一趟累计核对到的奖励条数。 */
         var verifiedRewards = 0
+            private set
+
+        /** 至少有一次 reward 读不到（抓包没开）。工具输出里把总数记成 -1。 */
+        var rewardUnknown = false
             private set
 
         /** 屏上读得出来的字，按文本层给（千分比坐标）。 */
@@ -321,7 +345,7 @@ internal object PhoneRunFlow : PhoneTool {
                 val center = obj["center"] as? JsonArray ?: return@mapNotNull null
                 val x = (center.getOrNull(0) as? JsonPrimitive)?.intOrNull ?: return@mapNotNull null
                 val y = (center.getOrNull(1) as? JsonPrimitive)?.intOrNull ?: return@mapNotNull null
-                FlowHit(name = name, center = x to y)
+                FlowHit(name = name, center = x to y, fromText = true)
             }
             val keys = selector.texts
             if (keys.isEmpty()) return lines
@@ -330,6 +354,12 @@ internal object PhoneRunFlow : PhoneTool {
 
         private fun parseMatches(content: JsonObject): List<FlowHit> {
             val snapshotId = (content["snapshotId"] as? JsonPrimitive)?.contentOrNull
+            // `bounds` 是屏幕像素，落指要的是千分比。不折算的话，1080x2772 的屏算出来的
+            // 中点是 900,1400 这种数，`tap` 那边一看不在 1..999 就改用 ref，而 H5 按钮的
+            // 无障碍点击只换一个按下涟漪、不触发 JS click——点十几次「去完成」全落空。
+            val screen = content["screen"] as? JsonObject
+            val sw = (screen?.get("width") as? JsonPrimitive)?.intOrNull ?: 0
+            val sh = (screen?.get("height") as? JsonPrimitive)?.intOrNull ?: 0
             val matches = content["matches"] as? JsonArray ?: return emptyList()
             return matches.mapNotNull { element ->
                 val obj = element as? JsonObject ?: return@mapNotNull null
@@ -340,9 +370,11 @@ internal object PhoneRunFlow : PhoneTool {
                     ?.mapNotNull { (it as? JsonPrimitive)?.intOrNull }
                     ?: emptyList()
                 if (ref == null && bounds.size < 4) return@mapNotNull null
-                val center = if (bounds.size >= 4) {
-                    ((bounds[0] + bounds[2]) / 2) to ((bounds[1] + bounds[3]) / 2)
-                } else 0 to 0
+                val center = if (bounds.size >= 4 && bounds[2] > bounds[0] && bounds[3] > bounds[1]) {
+                    val cx = (bounds[0] + bounds[2]) / 2
+                    val cy = (bounds[1] + bounds[3]) / 2
+                    if (sw > 0 && sh > 0) (cx * 1_000 / sw) to (cy * 1_000 / sh) else cx to cy
+                } else -1 to -1
                 FlowHit(
                     name = name,
                     ref = ref,
