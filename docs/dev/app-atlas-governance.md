@@ -74,7 +74,7 @@
 
 ## 能力：这一页能整段干什么
 
-新增 `AtlasScreen.capabilities`（最多 8 个）。只收工具名本身（例如 `phone_watch_reward_videos`），
+新增 `AtlasScreen.capabilities`（最多 8 个）。只收工具名本身（例如 `phone_run_flow`），
 不收调用参数、不收页面文字、不收用户原文。
 子步事件带 `ActionTarget.parentTool`（发起它的工具名，由 `Origin.Script(parent = ...)` 一路带下来），
 学习器拿它给**当前页**记一条能力：
@@ -86,7 +86,7 @@
 产物是提示词里的一行，排在边之后、控件之前：
 
 ```
-- 可用工具 phone_watch_reward_videos：这一页能整段做完，不必一步步点
+- 可用工具 phone_run_flow：这一页能整段做完，不必一步步点
 ```
 
 这行的价值在真机上很直接：模型见到这一页就不会自己拆成十几次 `phone_tap`（拆开一定卡在广告上）。

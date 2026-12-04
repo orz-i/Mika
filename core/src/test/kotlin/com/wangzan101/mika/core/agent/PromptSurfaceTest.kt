@@ -118,7 +118,8 @@ class PromptSurfaceTest {
 
         // 防止提示词表面未来膨胀回归（slimmed budgets）
         // 注意 phone 的 token 预算卡得很紧:加一个手机工具大约就是两百多个 token,
-        // 上一次加 phone_watch_reward_videos 时从 22_000 抬到 22_400,这次加抓包留存窗口与采集停止语义
+        // 上一次加「看广告领奖」那个专用工具时从 22_000 抬到 22_400（它后来被插件包的脚本取代，预算没退回来），
+        // 这次加抓包留存窗口与采集停止语义
         // (phone_collect / phone_inspect_network / phone_get_network_response)后抬到 23_000。
         // 23_000 → 23_400 是「列表用 phone_collect、屏幕读不动改走接口」这两条使用引导:真机实录里
         // 25 步全是 tap+scroll,一次 collect/接口都没用,这类规则不写模型就不会想起来。

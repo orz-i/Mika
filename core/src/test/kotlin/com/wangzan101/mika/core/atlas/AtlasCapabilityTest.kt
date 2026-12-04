@@ -20,7 +20,7 @@ import com.agent.use.ui.MAX_ATLAS_CAPABILITIES
  */
 class AtlasCapabilityTest {
     private val pkg = "com.example.shop"
-    private val tool = "phone_watch_reward_videos"
+    private val tool = "phone_run_flow"
 
     private val homeSig = ScreenSig(
         sigId = "MainActivity#00000000000000ff",

@@ -24,7 +24,7 @@ import android.widget.TextView
  * 15 秒在遮罩上耗完，人一次都没进微信。倒计时是为了让遮罩到点自动撤，
  * 不用外面再补一次「关掉它」的点击（那一下容易点歪到广告上）。
  *
- * 由 `phone_watch_reward_videos` 用 `am start --display $MIKA_DISPLAY_ID` 投到任务所在的虚拟屏，
+ * 由 `phone_run_flow` 的 `hold` op 用 `am start --display $MIKA_DISPLAY_ID` 投到任务所在的虚拟屏，
  * 不走 shell 的启动拦截（那条路第二次就会被 CommandSteer 挡下）。
  */
 class HoldOverlayActivity : Activity() {

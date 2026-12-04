@@ -201,7 +201,7 @@ class RouteRecorderTest {
         val subStep = RunEvent.ActionTarget(
             3, 3, "phone_gesture", """{"paths":[[500,800]]}""", null, editor, editor, true, "c3s",
             source = com.wangzan101.mika.core.action.Origin.SOURCE_SCRIPT,
-            parentTool = "phone_watch_reward_videos",
+            parentTool = "phone_run_flow",
         )
         assertNull(
             RouteRecorder.record(goal, run(subStep, result(3, "phone_gesture", """{"ok":true,"changed":true}""", "c3s")), 1, TOOLS),

@@ -213,7 +213,7 @@ class AtlasShortcutMinerTest {
         // 也不能把它前后的两步接起来——那会造出一条从没被执行过的流程
         val withSubSteps = buildRunEvents("蓝牙耳机").map { e ->
             if (e is RunEvent.ActionTarget && e.step >= 2) {
-                e.copy(source = Origin.SOURCE_SCRIPT, parentTool = "phone_watch_reward_videos")
+                e.copy(source = Origin.SOURCE_SCRIPT, parentTool = "phone_run_flow")
             } else e
         }
         AtlasLearner.learn(
