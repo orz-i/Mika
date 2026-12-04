@@ -18,6 +18,7 @@ import com.wangzan101.mika.core.tool.ToolExecution
 import com.wangzan101.mika.core.tool.Verb
 import com.wangzan101.mika.core.tool.objectArg
 import com.wangzan101.mika.core.tool.str
+import com.wangzan101.mika.core.uistate.ActionResult
 import com.wangzan101.mika.core.uistate.screen
 import com.wangzan101.mika.core.uistate.session
 import java.util.Base64
@@ -210,6 +211,25 @@ internal object PhoneRunFlow : PhoneTool {
         override suspend fun foreground(): String? {
             val content = call("phone_diagnose", "{}") ?: return null
             return (content["currentApp"] as? JsonPrimitive)?.contentOrNull
+        }
+
+        /**
+         * 把脚本要的那个 App 拉回任务屏。
+         *
+         * 用 `screen.openApp` 而不是拼 `am start`：这样走的是同一条「在 Agent 的屏上打开」
+         * 的路径，热启动保留原页面，也不会把 App 抢到物理屏上去——脚本跑在虚拟屏上，
+         * 开错屏等于什么都没开。
+         *
+         * 只在 `returnto` 用返回键回不来时才被调到（实测是 CTA 把应用商店的下载页
+         * 拉成独立任务，从那儿按返回直接落到桌面）。返回 false 就让脚本照旧判
+         * `stuck_outside`，不掩盖真的回不去。
+         */
+        override suspend fun launch(packageName: String): Boolean {
+            // 和 phone_launch_app 走同一个端口，不经过带 target 限制的那层：
+            // 这里只是把已经打开过的 App 拉回前台，不改变这次任务的目标 App。
+            val opened = runCatching { ctx.phone.screen.openApp(packageName, cold = false) }
+                .getOrNull() ?: return false
+            return opened is ActionResult.Ok
         }
 
         /** 脚本里的 `log` 只进回执，不打断界面。 */
