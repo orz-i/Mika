@@ -126,9 +126,12 @@ fun toolDispatcher(
     atlas: com.wangzan101.mika.core.atlas.AtlasStore? = null,
     /** 端上实体识别;为空时不提供 phone_entities(构建里没带模型,或这台设备没有对应的运行库)。 */
     textEntities: com.wangzan101.mika.core.text.TextEntities? = null,
+    /** 插件包接口脚本的令牌目录;为空时不提供 phone_app_api。 */
+    appApiDir: java.io.File? = null,
 ): ToolDispatcher {
     val config = ToolConfig(visionEnabled, skills, recordFrames, vision, inlineScreen, adaptiveVision, memory, profile, utterances, conversationId,
-        imageOps, scheduleTrigger, scheduleAdmin, runSpec, childHost, userScreens, personalSkills, selfConfig, runRecords, webSearch, textEntities)
+        imageOps, scheduleTrigger, scheduleAdmin, runSpec, childHost, userScreens, personalSkills, selfConfig, runRecords, webSearch, textEntities,
+        appApiDir = appApiDir)
     val providers: List<CapabilityProvider> = listOf(
         object : CapabilityProvider {
             override val id = PHONE

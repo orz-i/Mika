@@ -46,7 +46,10 @@ class ToolRiskTest {
         val refused = oldWriting + oldSandbox + WEB_SCRIPT_TOOL +
             setOf("phone_find", "phone_collect", "phone_run_flow", "phone_dialog", "phone_run", "phone_run_shortcut", "phone_navigate_to", "phone_system_command", "phone_calendar_bulk_insert", "schedule_task", "spawn_agent", "settings_set", "root_run_command", "web_search") +
             // 工具目录自己的两个入口:只读,但不动屏幕(offScreen),和 read_file 这些沙箱只读工具一样另有守卫、不走「只读调用」这条路
-            setOf("tool_search", "tool_activate")
+            setOf("tool_search", "tool_activate") +
+            // 插件包里的接口脚本:只读(不碰屏幕),但它会真的发出一次网络请求,可能花额度、可能在服务端改状态。
+            // 配方是数据,宿主没法静态判断哪一条是纯查询,所以它同样不进「只读调用」这条路。
+            setOf("phone_app_api")
         assertEquals(refused, allTools().filter { !it.readOnly }.map { it.name }.toSet())
         // root 命令只在给了端口时登记:给一个,所有工具都在
         val d = toolDispatcher(FakeScreen(), root = object : com.wangzan101.mika.core.root.RootPort {

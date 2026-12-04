@@ -23,6 +23,7 @@
     <string name="tool_process_files">處理檔案</string>
     <string name="tool_run_script">執行內建腳本</string>
     <string name="tool_run_flow">執行應用腳本</string>
+    <string name="tool_app_api">調用應用介面</string>
     <string name="tool_read_file">讀檔案</string>
     <string name="tool_write_file">寫檔案</string>
     <string name="tool_search_files">搜尋檔案</string>

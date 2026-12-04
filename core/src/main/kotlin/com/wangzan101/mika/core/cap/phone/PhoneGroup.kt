@@ -29,6 +29,6 @@ internal object PhoneGroup {
         FindLocalIcon(PHONE_FAMILY), PhoneQuery, PhoneFind, PhoneExtract, PhoneEntities, PhoneCollect, PhoneRunFlow, PhoneWait, PhoneEventTool,
         PhoneDialog, PhoneGesture, SetWheel, PhoneRun, PhoneRunShortcut, PhoneNavigateTo, PhoneCommand, ListApps, LaunchApp, AppAfterTask, ShareText, OpenLink,
         SetAlarm, SetTimer, ShowAlarms, AddCalendarEvent, BulkAddCalendarEvents,
-        PhoneWaitNetwork, PhoneGetNetworkResponse, PhoneInspectNetwork, PhoneProbeEbpf,
+        PhoneWaitNetwork, PhoneGetNetworkResponse, PhoneInspectNetwork, PhoneProbeEbpf, PhoneAppApi,
     )
 }

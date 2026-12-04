@@ -981,6 +981,8 @@ class TaskRun(
                     ?.let { r -> RootCommands(RootShell::su, r::commandsAllowed) { a -> if (a == null) r.suGone() else r.commandsDenied(a) } },
                 // 端上实体识别:模型随包走;资产没带或这台设备的 ABI 没有运行库时为 null,工具就不发给模型
                 textEntities = LocalEntities.create(service),
+                // 插件包接口脚本的令牌仓储;目录一直在,插件包里没有 apis 时这个工具自然没有内容可调
+                appApiDir = java.io.File(service.filesDir, "app_api"),
                 // L2 快捷流程与 L3 自动寻路工具跟着页面地图开关走；条件检查只读运行不开放
                 atlas = if (!conditionCheck && atlasHintsOn) atlasStore else null)
             dispatcher = tools
