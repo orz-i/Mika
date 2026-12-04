@@ -4,12 +4,13 @@
 > 来源:真机 `adb pull`(PLK110,Android 17),50,327,437 字节
 > 方法:manifest 解析 → dex 结构提取(dexdump)→ 线上 H5 产物比对
 > 本文区分「已验证」与「推断」,推断处单独标注
+> 交付物清单、验证命令与改动影响面见 [DELIVERY.md](DELIVERY.md)
 
 ---
 
 ## 0. 一句话
 
-风鸟是**一层原生壳 + 一整套 uni-app H5**。原生只做启动、登录态、分享、支付和广告;查询业务全在 `m2.riskbird.com/h5/` 的 WebView 里。所以它没有请求签名,鉴权只有 `Bearer` token —— 抓包和直连接口的门槛都很低,难点反而不在协议而在**它不认系统代理**。
+风鸟是**一层原生壳 + 一整套 uni-app H5**。原生只做启动、登录态、分享、支付和广告;查询业务全在 `m2.riskbird.com/h5/` 的 WebView 里。所以它没有请求签名,鉴权只有一个裸 JWT(**没有 `Bearer ` 前缀**,加了反而 401)—— 抓包和直连接口的门槛都很低,难点反而不在协议而在**它不认系统代理**。
 
 抓包这一侧的结论:系统代理无效、Frida 在 Android 17 + kernel 6.12 上稳不住,最后走的是 **eBPF 挂 WebView 的 `SSL_write`/`SSL_read` + Java 层自己解 h2/HPACK**。上行 47/47 个 HEADERS、下行 30/30 条 gzip 响应都实测解开了,不用改 AAU 一行代码(第 8 节)。剩下的只有一件事:**业务接口要登录态**,匿名只能拿配置类接口。
 
@@ -87,11 +88,19 @@ t["mobile-brand"] = u; t["mobile-model"] = d;
 
 | 形态 | 值 | 场景 |
 |---|---|---|
-| 登录 | `Bearer <token>` | 常规接口 |
+| 登录 | `<裸 JWT>` | ✅ 常规接口。**没有 `Bearer ` 前缀** |
 | 匿名 | `Basic a3N1ZGk6a3N1ZGk=` | `ksudi:ksudi` |
 | 匿名 PC | `Basic a3N1ZGlfcGM6a3N1ZGlfcGM=` | `ksudi_pc:ksudi_pc` |
 
-**结论**:拿住 token 就能重放全部接口,不需要逆任何加密。
+这里要更正第 7 节之前的结论:我最初按常见习惯写成 `Bearer <token>`,回放时一律 401。把抓包里的 `authorization` 原样打出来才看到是**裸 JWT**——加了 `Bearer ` 服务端就不认。设备头的实测值也和代码里读出来的不一样:
+
+| 头 | 代码里的变量 | 真机实测值 |
+|---|---|---|
+| `app-device` | `s`(设备标识) | **`android`**,固定字面量 |
+| `app-fromplatform` | `i`(平台) | **`riskbird`** |
+| `app-uuid` | `c` | `fda89b8d-0a73-4f7c-846d-a5d39e4efcaa` |
+
+**结论**:拿住 token 就能重放全部接口,不需要逆任何加密。但头的字面值必须照抄,按"看起来合理"填会被 401 拦掉。
 
 ---
 
@@ -284,14 +293,16 @@ dlopen failed: couldn't map "/memfd:frida-agent-64.so (deleted)" segment 2: Perm
 | WebView Cookie 库(`app_webview/Default/Cookies`) | 只有 `_c_WBKFRo`、`_nb_ioWEgULi` 这类风控指纹,没有会话 |
 | `localStorage/leveldb` 与 `DCStorage` | 只有已过期的 JWT(`exp` 早于当前时间) |
 
-登录态只走 `Authorization: Bearer <JWT>`,设备绑定值在 JWT 的 `uuid` 字段里。
+登录态只走 `authorization` 头,值是**裸 JWT**;设备绑定值在 JWT 的 `uuid` 字段里。
 
-实测那枚 token 的 `exp` 已过 58 分钟,App 页面仍显示用户信息——那是本地缓存,不是有效会话。所以**要跑通业务接口,必须让 App 重新登录一次**(`api/v1/auth/sms-sessions` 短信验证码,或微信登录),这就是"接码"的实际含义;拿到新 token 后,查询、股东、风险这些接口不需要任何额外处理。
+实测那枚 token 的 `exp` 已过 58 分钟,App 页面仍显示用户信息——那是本地缓存,不是有效会话。所以**要跑通业务接口,必须让 App 重新登录一次**,这就是"接码"的实际含义;拿到新 token 后,查询、股东、风险这些接口不需要任何额外处理。
 
 ### 7.5 这次之后仍然缺的
 
-- 有效 token(需要一次人工登录)
-- `ws/gs/companyDetailInfo` 的帧格式
+这两项都在 2026-12-02 补上了,见第 9 节:
+
+- ~~有效 token(需要一次人工登录)~~ → 已拿到,`/api/v2/auth/jverification/login`(极光一键登录)
+- ~~`ws/gs/companyDetailInfo` 的帧格式~~ → 详情页确实没有 WebSocket 升级,是普通 h2 请求
 
 ---
 
@@ -437,31 +448,179 @@ content-encoding: gzip
 
 ---
 
-## 9. 未解与下一步
+## 9. 登录 + 全链路:从"缺 token"到"能查任意企业"(2026-12-02)
+
+第 7 节留了两个缺口:有效 token、`ws/gs/companyDetailInfo`。这一节把它们都收掉,顺带把"怎么查一家企业"从猜测变成了实测。
+
+### 9.1 抓法
+
+数据清空后首次启动,先起 loader 再拉起 App,窗口 600 秒,覆盖"同意隐私政策 → 登录 → 搜索 → 详情"全过程:
+
+```bash
+adb push loader.so /data/local/tmp/aau_ebpf && adb shell chmod 755 /data/local/tmp/aau_ebpf
+adb exec-out su -c "timeout 600 /data/local/tmp/aau_ebpf --uid 10382 2>/data/local/tmp/cap.err" > cap.bin
+adb shell am start -n com.xinshucredit.riskbird/.MainActivity
+```
+
+抓到 35 MB / 5720 帧 / 128 条连接,其中 25 条是 h2。上行全部 HPACK 解码成功,**0 失败**。
+
+### 9.2 登录:极光一键,不是短信
+
+登录请求是:
+
+```
+POST /api/v2/auth/jverification/login
+```
+
+`jverification` 就是极光认证(运营商网关取号),所以这次没有走短信验证码。返回的 JWT payload:
+
+```json
+{"password":"1a34d7b876895e9c29082299c311938a","loginChannel":"APP","nickName":"173****9621",
+ "mobile":"32868722165BCCCF4E3CFDFAB6B297CE","exp":1796205139,"userId":1079474,
+ "uuid":"fda89b8d-0a73-4f7c-846d-a5d39e4efcaa","version":"v6","username":"17345849621"}
+```
+
+两点值得记:
+
+- `mobile` 是 **DES 加密的手机号**(`api/v1/auth/mobile-encryptions` 就是这一步),不是明文;`nickName` 已经打码。
+- JWT 里的 `uuid` 与请求头 `app-uuid` 一致,这就是设备绑定的实现方式 —— 换 uuid 会被记设备变更。
+
+`exp` 只有 **1 小时**。过期后所有业务接口 401,而 App 界面仍显示用户信息(本地缓存),容易误判成"token 还有效"。
+
+### 9.3 订单制:搜索不给详情,要先建单
+
+这是这轮最重要的发现,也是之前所有"按 entid 取详情"的尝试全部失败的原因。
+
+```
+POST /api/v1/companies/search            → entid(businessId),不含详情
+GET  /api/v1/query-orders/create-async   → orderNo,形如 APP202612021657307002227
+GET  /api/v1/companies/basic-info/latest?orderNo=...&type=jbxxInfo
+POST /api/v1/companies/dimension/list/shareHolderGs   {"orderNo":...,"pageSize":10}
+```
+
+真机跑通的完整请求(从抓包的 HPACK 里解出来的原文):
+
+```
+POST /api/v1/companies/search
+content-type: application/x-www-form-urlencoded
+
+idUser=&searchKey=腾讯&pageNo=1&range=10&queryType=1&selectConditionData=
+
+GET /api/v1/query-orders/create-async?businessId=757HLcSHedY&name=腾讯云计算（北京）有限责任公司&keyType=ent&queryType=1&fuzzyId=316225531&position=1
+
+GET /api/v1/companies/basic-info/latest?orderNo=APP202612021655381010150&type=jbxxInfo
+GET /api/v1/companies/basic-info/count?orderNo=APP202612021655381010150
+GET /api/v2/riskscan/overview?orderNo=APP202612021655381010150&entId=757HLcSHedY
+```
+
+补充实测:
+
+- `fuzzyId` / `position` **可省**,只留 `businessId`+`name`+`keyType`+`queryType` 照样建单成功。
+- 叫 `-async` 但**建完立刻可读**,`state` 已经是完成态,不需要轮询。
+- `basic-info/latest` 的 `type` 可省,省了也返回 `jbxxInfo`。
+
+### 9.4 参数名踩坑记录
+
+这一节留着给以后的自己看,因为**参数名写错不报错**:
+
+| 试过的写法 | 结果 | 实际正确写法 |
+|---|---|---|
+| `GET companies/search?keyword=腾讯&pageNum=1` | `20000` + 空数组,参数被静默忽略 | `POST`,form `searchKey` / `pageNo` / `range` |
+| `POST companies/search` JSON body | 同上,参数被忽略 | form,不是 JSON |
+| `GET query-orders/create-ent-async?entid=...` | `9999 system error` | `query-orders/create-async?businessId=&name=` |
+| `GET query-orders/create-async?businessId=xxx`(缺 name) | `9999 system error` | `name` 必填,且要与搜索结果字面一致 |
+| `GET companies/basic-info/latest?companyId=...` | `Required request parameter 'orderNo' is not present` | `orderNo` |
+| `authorization: Bearer <jwt>` | 401 | `authorization: <jwt>`(裸的) |
+
+这个"静默忽略"的特性很毒:搜索页看起来正常返回,只是 0 条,很容易以为是关键词不对。
+
+### 9.5 取到的东西
+
+`basic-info/latest` 的 `data.apiData.list.jbxxInfo` 有 **62 个字段**:信用代码、注册号、法人及其 ID、注册资本(带币种)、成立日期、地址、经营范围、英文名、曾用名、企业简介、行业、参保人数、邮箱数组、电话数组、标签数组、纳税人识别号等。
+
+同一次查询还跟着发 8 个请求:分项计数、风险总览(`v2/riskscan/overview`)、是否已收藏、是否在监控、股东、高管、动态新闻、广告位。也就是说**点开一个详情页 = 建 1 单 + 9 个请求**,而不是单个接口。
+
+维度接口实测可用 38 个(同一张订单打过 46 个名字,0 个报错)。
+
+**维度名从哪来——不要再猜,服务端自己给了全表。** 先前从 H5 分包里 grep `extractType:"…"`
+拿到 17 个,实测只有一半能对上;真名是从 `GET basic-info/count` 的 `data.apiData.count`
+里读出来的:**键名去掉 `Count` 后缀就是 `dimension/list/<dim>` 的 `dim`**。这张表有 **143 个键**,
+覆盖工商、股权、司法、知产、经营、上市六类,连每类的条数一起给了。
+
+早先猜错的几个:`trademark`→`propertyTm`、`patent`→`propertyPatent`、
+`cpwsList`→`judgement`、`judicialCase`→`sfaj`、`conRatio`→`companyInvestPenetration`。
+猜测全错的原因很直接:这家把业务缩写当标识(`sfaj` 是"司法案件"的拼音首字母,`judgement`
+是裁判文书),英文意译的名字一个都不存在。
+
+**怎么判断名字对不对。** 拿大企业试:
+
+| 响应 | 含义 |
+|---|---|
+| `data.apiData` 是数组 + `totalCount` | 名字对,有数据 |
+| `data.apiData: []` 且 `totalCount: 0` | 名字对,这家企业没这个维度 |
+| `data: null` | 名字**不存在** |
+
+判据是阿里巴巴不可能没有商标和裁判文书,而 `trademark`/`cpwsList` 都返回 `data: null`。
+
+**两个坑。** ① 维度接口必须 `content-type: application/json`,按 form 发会回
+`code:9999 system error`——这个错看着像名字不对,实际是编码问题,我第一遍就是这么被骗了,
+19 个名字全报错。② `appAndMiniprogram` 在 count 里是 14,但 `dimension/list` 不认它,
+它是 tab 名;App/小程序要走 `propertyApp`。
+
+复现(只建 1 单,批量打):
+
+```bash
+python tools/verify_dims.py --token-file token.txt \
+    --business-id v3r2xik2nNx --name '阿里巴巴（中国）有限公司'
+```
+
+脚本要先建一单，再对同一个 `orderNo` 逐个打维度——维度接口按订单号取数，换单等于换一次查询。
+
+`jbxxInfo` 是 `basic-info/latest?type=jbxxInfo` 的参数,不是维度名——这点容易混。另外 `dimension/` 这族接口都把维度名放 path:`detail/{extractType}`(单条)、`countDim/{extractType}`(计数)、`searchDim/{extractType}`(维度内检索)。
+
+### 9.6 `ws/gs/companyDetailInfo` 不存在,至少详情页不用它
+
+第 7 节把这条列成"未解"。这次带着 `ws/gs`、`companyDetailInfo`、`sec-websocket`、`HTTP/1.1 101` 去搜整份抓包,**命中数全是 0**;25 条 h2 连接的帧类型只有 `HEADERS` / `DATA` / `SETTINGS` / `WINDOW_UPDATE`,没有任何 `CONNECT` 扩展。
+
+所以这个路径要么是旧版本残留,要么只用于别的场景(比如监控推送)。**企业详情现在是普通 h2 请求拼出来的,不需要解 WebSocket 帧。**
+
+### 9.7 报告与工具
+
+**插件包里的配方。** 这条链路已经不只是脚本了:风鸟插件包(`aau-common/src/main/assets/aau_capture_plugins/fengniao/plugin.json`)**version 4** 带 `apis` 六个配方——`search` / `order` / `detail`(两步链)/ `dimensions`(列维度)/ `dimension` / `token-check`,宿主用 `phone_app_api` 一次调用跑完。参数名、请求头、业务失败规则都在包里,改一份 JSON 就生效,不用发版。
+
+一个真机踩出来的坑记在这里:**没登录时风鸟回的是 HTTP 200 + `code:20000` + `data.state:"limit:tourist"`**,不是 401。执行器原来只看状态码,于是 `ok:true` 一路传下去,模型拿着空 `data` 会说"查到了"。所以配方多了 `errors` 规则(`{"path":"data.state","prefix":"limit:","code":"need_login"}`),命中后 `ok:false` 并给一句 hint。设备上的用例 `AppApiDeviceTest` 把这个行为钉住了。
+
+- `tools/replay.py` 重写为完整客户端:`search` / `order` / `detail` / `dim` / `raw` 五个子命令,自带 gzip/deflate 解压。
+- `core/src/main/resources/skills/fengniao-query/` 的脚本与 `SKILL.md` 同步了这份契约(之前写的 `Bearer`、`keyword`、`companyId` 全部是错的,已改)。
+- `core/src/main/resources/knowledge/apps/fengniao/references/api.md` 里标 ✅ 的都是这次实测过的。
+
+---
+
+## 10. 未解与下一步
 
 | 项 | 状态 |
 |---|---|
 | `app-sign` 真实算法 | 线上未启用,无样本可逆;打开后需重新抓 |
-| `ws/gs/companyDetailInfo` 长连接协议 | 只在 H5 里见到路径,没抓到帧 |
-| H5 业务分包 chunk | 只下了入口 `index-*.js`(1MB),分包没展开,接口可能还有几十个 |
+| `ws/gs/companyDetailInfo` | **已排除**,详情页抓包里 0 命中,没有 WebSocket 升级(9.6) |
+| H5 业务分包 chunk | **已展开**,96 个分包全取过;维度名与 `dimension/*` 家族接口已提取(9.5);分包不入库,复现命令在 9.5 |
 | 监控/报告的计费点 | 接口不拦,扣费在服务端,阈值未测 |
 | 设备 WebView 版本 | 已确认 157.0.8103.50,命中 profile 表 |
 | eBPF 挂载 | **已实测 PASS**,`source=webview_apk`,write=0x404ea14 |
-| h2 可读性(上行) | **已实测 PASS**,真实抓包 93 个 HEADERS,HPACK 解出 47/47,含 `POST /api/v1/companies/search` |
+| h2 可读性(上行) | **已实测 PASS**,5720 帧 / 128 连接,HPACK 解码 0 失败,含 `POST /api/v1/companies/search` |
 | h2 可读性(下行) | **已实测 PASS**,78 请求 / 54 连接,30 条 gzip 响应全部解开(8.7) |
 | 协议识别分片 | **已修**,首包不足 9 字节不再锁死 HTTP/1;180 个用例全绿 |
 | `responseCodecs` 命中 | **已实测**,7 个用例直接读发出去的 `plugin.json`,含真机 661B gzip 响应体 |
 | 加解密 | **不需要**,明文 JSON + gzip |
-| 有效登录态 | 缺;需要人工登录一次(短信验证码或微信) |
+| 有效登录态 | **已拿到**,极光一键登录;JWT 有效期仅 1 小时(9.2) |
+| 查询链路 | **已跑通**,搜索 → 建单 → 详情 → 维度,全部 curl 复现(9.3) |
+| token 自动续期 | **已实现**,响应头 `token` 轮换 + 落盘(`filesDir/app_api/tokens.json`);没有可用的 refresh 接口(9.2) |
+| agent 直接调用 | **已实现**,插件包 `apis` 五个配方 + `phone_app_api`;真机验收过(9.7) |
+| 维度名 | **已封闭**。不再靠猜:`basic-info/count` 的 143 个键去掉 `Count` 就是维度名;抽 46 个打,38 个通过、0 报错(9.5) |
 | zygisk frida | 注入与 Java 桥可用,但 ART 上回滚 hook 必崩,已从设备禁用 |
 
 下一步:
 
-1. **取一次有效 token**。App 里重新登录后,`riskbird_session` 会写入新 JWT;h2 可读之后,也可以直接从抓包里的 `Authorization` 头取。拿到后跑:
-
-```bash
-python tools/replay.py --token "$TOKEN" --uuid "$UUID" companies/search --get keyword=阿里巴巴 pageNum=1
-```
+1. ~~**token 只有 1 小时,得想清楚怎么续**~~ 已落地:服务端会在响应头 `token` 里下发新令牌(H5 的 `acceptRotatedToken` 读的就是它),`AppApiRunner` 抓到就覆盖存档,模型不用管过期。`api/auth/refresh` 在生线上 404/401,不是一条可用的路。
 
 2. **在 Mika 里跑通一次**。入口不用新写,链路已经在了:
 
@@ -477,4 +636,6 @@ TaskRun(screen.target 变化)
 
 `AUTO` 在"有 root 且内核 ≥5.4"时优选 eBPF,失败才回退 VpnService;风鸟绕过系统代理,所以实际只有 eBPF 这一条走得通。要额外确认两点:一是 `FeatureFlags.effectiveApiGraphLearn` 得开着,否则 `startApiCapture` 直接 return,抓到了也不落 trace;二是 `premature exit`:loader 在 `g_attached_lib_count == 0 && !jni_hook_enabled` 时返回 3,冷启动场景要依赖 `preattach_webview_provider` 先注册(它在 `main` 里无条件调用,不依赖插件的 `ebpfProfile`)。
 
-3. **补 `ws/gs/companyDetailInfo`**。同一次抓包里若出现 WebSocket 升级,载荷是裸帧,不需要 HPACK;抓一次详情页滑动即可。这次冷启动抓包里没有出现(`h2` 全是 `HEADERS`/`DATA`/`SETTINGS`,没有 `CONNECT` 升级),要抓它得进到企业详情页。
+3. ~~**把维度名补全**~~ **已完成**。结论推翻了两版猜测:H5 分包里的 `extractType` 只有一半是真名,权威来源是 `basic-info/count` 的 143 个键(去掉 `Count`)。实测 46 个名字,38 个通过,见 §9.5。
+
+4. ~~**H5 分包 chunk**~~ 已做:96 个分包全部取过一遍,接口路径与维度名已提取(见 §9.5)。分包本身没有入库(9MB 第三方产物),复现命令在 §9.5。
