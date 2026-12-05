@@ -24,6 +24,7 @@
     <string name="tool_run_script">تشغيل نص برمجي مضمّن</string>
     <string name="tool_run_flow">تشغيل تدفق التطبيق</string>
     <string name="tool_app_api">استدعاء واجهة التطبيق</string>
+    <string name="tool_match_template">البحث عن قالب صورة</string>
     <string name="tool_read_file">قراءة ملف</string>
     <string name="tool_write_file">كتابة ملف</string>
     <string name="tool_search_files">البحث في الملفات</string>

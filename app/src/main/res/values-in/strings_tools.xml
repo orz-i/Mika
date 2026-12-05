@@ -24,6 +24,7 @@
     <string name="tool_run_script">Jalankan skrip bawaan</string>
     <string name="tool_run_flow">Jalankan alur aplikasi</string>
     <string name="tool_app_api">Panggil API aplikasi</string>
+    <string name="tool_match_template">Cari templat gambar</string>
     <string name="tool_read_file">Baca berkas</string>
     <string name="tool_write_file">Tulis berkas</string>
     <string name="tool_search_files">Cari berkas</string>

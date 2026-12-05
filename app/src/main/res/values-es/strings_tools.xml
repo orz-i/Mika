@@ -24,6 +24,7 @@
     <string name="tool_run_script">Ejecutar script integrado</string>
     <string name="tool_run_flow">Ejecutar flujo de la app</string>
     <string name="tool_app_api">Llamar a la API de la app</string>
+    <string name="tool_match_template">Buscar plantilla de imagen</string>
     <string name="tool_read_file">Leer archivo</string>
     <string name="tool_write_file">Escribir archivo</string>
     <string name="tool_search_files">Buscar archivos</string>

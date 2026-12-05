@@ -24,6 +24,7 @@
     <string name="tool_run_script">내장 스크립트 실행</string>
     <string name="tool_run_flow">앱 흐름 실행</string>
     <string name="tool_app_api">앱 API 호출</string>
+    <string name="tool_match_template">이미지 템플릿 찾기</string>
     <string name="tool_read_file">파일 읽기</string>
     <string name="tool_write_file">파일 쓰기</string>
     <string name="tool_search_files">파일 검색</string>

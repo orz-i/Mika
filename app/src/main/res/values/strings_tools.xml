@@ -24,6 +24,7 @@
     <string name="tool_run_script">Run built-in script</string>
     <string name="tool_run_flow">Run app flow</string>
     <string name="tool_app_api">Call app API</string>
+    <string name="tool_match_template">Find image template</string>
     <string name="tool_read_file">Read file</string>
     <string name="tool_write_file">Write file</string>
     <string name="tool_search_files">Search files</string>
