@@ -69,8 +69,12 @@ internal object PhoneAutomationEngine {
             put("currentApp", screen.packageName ?: screen.unreadableApp)
             put("total", total)
             put("truncated", total > matches.size)
-            // `bounds` 是像素，光给 bounds 没法落指：调用方要么自己知道屏幕尺寸，要么
-            // 把像素当千分比用（点出来全在左上角）。尺寸跟同一份快照一起发，谁都不用猜。
+            // `bounds` 是**千分比**，不是像素：读屏把每个节点都按屏幕宽高归一化到 0..999
+            // （`ScreenReader` / `ElementFusion` 同一套）。落指要的也是千分比，所以两者本该
+            // 相等。`space` 明写出来，免得下游再折一次——折两遍的结果是横坐标乘 0.78、
+            // 纵坐标乘 0.45，点下去屏幕一动不动，`phone_tap` 还回 ok。
+            put("space", "norm")
+            // 尺寸仍然要给：模型要判断「这个按钮在不在下半屏」，也用来把归一坐标换回像素。
             put("screen", buildJsonObject {
                 put("width", screen.width)
                 put("height", screen.height)

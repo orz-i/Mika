@@ -49,8 +49,18 @@ class PhoneAutomationToolsTest {
         assertEquals(0, PhoneAutomationEngine.find(tree(), PhoneAutomationEngine.Query(text = "123456"), 20)["total"]!!.jsonPrimitive.content.toInt())
     }
 
-    @Test fun queryReturnsClickableAncestorForTextOnlyChild() {
-        val screen = ScreenSnapshot("p1", "com.example.app", emptyList(), 1080, 2400, windows = listOf(
+    @Test fun queryDeclaresBoundsAreNormalizedSoCallersDoNotScaleTwice() {
+        // 读屏把节点坐标归一到 0..999，落指要的也是千分比，两者本该相等。`space` 就是这句声明：
+        // 没有它，下游会把归一坐标当像素再按屏幕折一次——1272 宽屏上横坐标只剩真实位置的 0.785 倍、
+        // 纵坐标 0.459 倍，广告右上角的 ✕ 因此被点到画面中间的空白处，`phone_gesture` 还回 ok。
+        val found = PhoneAutomationEngine.find(tree(), PhoneAutomationEngine.Query(text = "午餐"), 20)
+        assertEquals("norm", found["space"]!!.jsonPrimitive.content)
+        val bounds = found["matches"]!!.jsonArray.single().jsonObject["bounds"]!!.jsonArray
+            .map { it.jsonPrimitive.content.toInt() }
+        assertTrue("bounds 应落在 0..999：$bounds", bounds.all { it in 0..999 })
+    }
+
+    @Test fun queryReturnsClickableAncestorForTextOnlyChild() {        val screen = ScreenSnapshot("p1", "com.example.app", emptyList(), 1080, 2400, windows = listOf(
             UiWindowTree(1, "application", 0, null, "com.example.app", true, true, listOf(
                 UiTreeNode("Row", listOf(0, 100, 999, 200), ref = "@e1", clickable = true, children = listOf(
                     UiTreeNode("TextView", listOf(30, 110, 600, 180), text = "打开群聊"),

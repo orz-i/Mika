@@ -132,18 +132,26 @@ internal object FlowPacks {
         fun walk(steps: List<FlowStep>, path: String) {
             steps.forEachIndexed { index, step ->
                 val at = "$path#$index:${step.op}"
-                val query = step.raw["query"] as? JsonObject
-                if (query != null && (query["source"] as? JsonPrimitive)?.contentOrNull == "template") {
+                // `until` 也是选择器（`returnto` 用它把「到家」从包名收紧到页面），
+                // 写错模板 id 在同一屏上的表现和 `query` 完全一样，得一起查。
+                listOf("query", "until").forEach { key ->
+                    val query = step.raw[key] as? JsonObject ?: return@forEach
+                    if ((query["source"] as? JsonPrimitive)?.contentOrNull != "template") return@forEach
                     val id = (query["template"] as? JsonPrimitive)?.contentOrNull?.trim()
                     when {
-                        id.isNullOrEmpty() -> errors += "${flow.packId}/${flow.id}$at: template_id_missing"
+                        id.isNullOrEmpty() -> errors += "${flow.packId}/${flow.id}$at.$key: template_id_missing"
                         !templates.containsKey("${flow.packId}/$id") ->
-                            errors += "${flow.packId}/${flow.id}$at: template_unknown($id)"
+                            errors += "${flow.packId}/${flow.id}$at.$key: template_unknown($id)"
                     }
                 }
                 walk(step.then, "$at.then")
                 walk(step.otherwise, "$at.otherwise")
                 walk(step.body, "$at.body")
+                // `branch` 的子步骤挂在 cases 上，不在 then/otherwise/body 里：
+                // 漏掉这一支，case 里写错模板 id 就查不出来，现场表现为「那一路永远不成立」。
+                step.cases.forEachIndexed { i, case ->
+                    walk(case.then, "$at.case$i")
+                }
             }
         }
         walk(flow.steps, "")

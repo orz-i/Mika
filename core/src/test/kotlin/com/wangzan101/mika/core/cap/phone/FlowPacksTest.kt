@@ -1,5 +1,6 @@
 package com.wangzan101.mika.core.cap.phone
 
+import com.agent.use.flow.AppFlowSpec
 import java.io.File
 import java.nio.file.Files
 import org.junit.Assert.assertEquals
@@ -143,5 +144,56 @@ class FlowPacksTest {
             first.templates.getValue("external.acme/close-x").file,
             second.templates.getValue("external.acme/close-x").file,
         )
+    }
+
+    /**
+     * 内置包本身必须能解析。
+     *
+     * 这类包只在装机时进 APK：一个 `unknown_op` 或者写错的 `case_without_when` 提交进去，
+     * 现场表现是「装了新包之后这条脚本直接不见了」，而 parseErrors 只在工具回执里出现一次，
+     * 没人会去看。仓库里的这一份就用这条测试当门禁——至少语法坏在提交前就能看见。
+     */
+    @Test
+    fun builtinQidianPackParsesAndUsesTheClosedLoopOps() {
+        val file = repoFile("aau/aau-common/src/main/assets/aau_capture_plugins/qidian/plugin.json")
+        val parsed = AppFlowSpec.parsePack(file.readText(), "builtin.qidian")
+
+        assertEquals(emptyList<String>(), parsed.errors)
+        val flow = parsed.flows.single()
+        assertEquals("reward-video", flow.id)
+
+        val used = mutableSetOf<String>()
+        collectOps(flow.steps, used)
+        // 这三个 op 是这一版的重点：没有它们，脚本又退回「一条直线 + 写死时序」。
+        assertTrue("包里应该用上 loop: $used", used.contains("loop"))
+        assertTrue("包里应该用上 branch: $used", used.contains("branch"))
+        assertTrue("包里应该用上 swipe: $used", used.contains("swipe"))
+
+        // 旧版最贵的一处写死：像素坐标。它不该再回到步骤里。
+        val text = file.readText()
+        assertFalse("步骤里不该再有 at 坐标", text.contains("\"at\""))
+        // 运营文案是参数，不是步骤：包必须声明这张表，否则下次换文案又得改结构。
+        assertTrue("CTA 词表应该是可覆盖的参数", flow.params.any { it.name == "ctaTexts" })
+        assertTrue("入口词表应该是可覆盖的参数", flow.params.any { it.name == "entryTexts" })
+    }
+
+    private fun collectOps(steps: List<com.agent.use.flow.FlowStep>, acc: MutableSet<String>) {
+        steps.forEach { s ->
+            acc += s.op
+            collectOps(s.then, acc)
+            collectOps(s.otherwise, acc)
+            collectOps(s.body, acc)
+            s.cases.forEach { collectOps(it.then, acc) }
+        }
+    }
+
+    /** 从当前工作目录往上找仓库里的文件：单测的 cwd 可能是 core/ 也可能是仓库根。 */
+    private fun repoFile(relative: String): File {
+        var dir = File(".").absoluteFile
+        while (true) {
+            val candidate = File(dir, relative)
+            if (candidate.isFile) return candidate
+            dir = dir.parentFile ?: throw AssertionError("找不到 $relative")
+        }
     }
 }

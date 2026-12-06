@@ -256,6 +256,27 @@ internal object PhoneRunFlow : PhoneTool {
             return call("phone_gesture", args.toString()) != null
         }
 
+        /**
+         * 划一次。
+         *
+         * 和 [tapAt] 走同一个通道，只是路径有两个点、时长更长：`phone_gesture` 里
+         * 「一点 + 短时长」是点击、「两点 + 长时长」是滑动，系统靠时长和位移自己判定，
+         * 不需要另一套接口。
+         *
+         * 为什么脚本需要它：列表类页面（福利中心一屏只放三个阶梯）怎么滚、滚多少，
+         * 写坐标会随分辨率变，写死毫秒会随手感变；而「滚一下再看」可以很稳地表达成
+         * `swipe` + 下一圈重新读屏。
+         */
+        override suspend fun swipe(fromX: Int, fromY: Int, toX: Int, toY: Int, durationMs: Int): Boolean {
+            val a = JsonArray(listOf(JsonPrimitive(fromX), JsonPrimitive(fromY)))
+            val b = JsonArray(listOf(JsonPrimitive(toX), JsonPrimitive(toY)))
+            val args = buildJsonObject {
+                put("paths", JsonArray(listOf(JsonArray(listOf(a, b)))))
+                put("durationMs", durationMs.coerceIn(30, 3_000))
+            }
+            return call("phone_gesture", args.toString()) != null
+        }
+
         override suspend fun back(): Boolean = call("phone_back", "{}") != null
 
         override suspend fun foreground(): String? {
@@ -302,9 +323,10 @@ internal object PhoneRunFlow : PhoneTool {
         /**
          * 认跳转确认框，在框上停 [seconds] 秒，再按取消。
          *
-         * 判定用的是**文字层**而不是无障碍树：`phone_query` 给的 `bounds` 是像素，
-         * 而落指要的是千分比，两边单位不一样；`phone_observe` 的 `visibleText[].center`
-         * 本来就是千分比，直接能用，不用再折算一次（折算错就会把所有点击打到屏幕左上角）。
+         * 判定用的是**文字层**而不是无障碍树：`phone_observe` 的 `visibleText[].center`
+         * 直接就是千分比，不用折算。`phone_query` 的 `bounds` 现在也是千分比（`space: "norm"`），
+         * 但这里仍然走文字层——它多了「同一行内再拆分」的能力，圈选框上的一行字能分成两侧。不要
+         * 再按屏幕尺寸折一次：折错就会把所有点击打到屏幕左上角（v27 之前关不掉广告就是这个原因）。
          *
          * 两次判定分两次读屏，不共用一份快照：第二次读是为了拿「现在」的坐标，
          * 停十几秒之后屏上早就不是原来那一帧了。
@@ -424,9 +446,13 @@ internal object PhoneRunFlow : PhoneTool {
 
         private fun parseMatches(content: JsonObject): List<FlowHit> {
             val snapshotId = (content["snapshotId"] as? JsonPrimitive)?.contentOrNull
-            // `bounds` 是屏幕像素，落指要的是千分比。不折算的话，1080x2772 的屏算出来的
-            // 中点是 900,1400 这种数，`tap` 那边一看不在 1..999 就改用 ref，而 H5 按钮的
-            // 无障碍点击只换一个按下涟漪、不触发 JS click——点十几次「去完成」全落空。
+            // `bounds` 是**千分比**（0..999），不是像素——读屏对原生节点和 H5 节点都做了归一化。
+            // 落指要的也是千分比，所以直接拿中点用就行。这里曾经按屏幕尺寸再折一次，等于折了两遍：
+            // 1272x2772 的屏上横坐标只剩真实位置的 0.785 倍、纵坐标 0.459 倍，广告右上角的 ✕
+            // 因此被点到画面中间的空白处，`phone_gesture` 回 ok、屏幕一动不动。
+            // `space` 是快照自己带过来的声明；没有它（旧快照/别处造的 JSON）仍按像素折，保持兼容。
+            val space = (content["space"] as? JsonPrimitive)?.contentOrNull
+            val pixelBounds = space != "norm"
             val screen = content["screen"] as? JsonObject
             val sw = (screen?.get("width") as? JsonPrimitive)?.intOrNull ?: 0
             val sh = (screen?.get("height") as? JsonPrimitive)?.intOrNull ?: 0
@@ -443,7 +469,7 @@ internal object PhoneRunFlow : PhoneTool {
                 val center = if (bounds.size >= 4 && bounds[2] > bounds[0] && bounds[3] > bounds[1]) {
                     val cx = (bounds[0] + bounds[2]) / 2
                     val cy = (bounds[1] + bounds[3]) / 2
-                    if (sw > 0 && sh > 0) (cx * 1_000 / sw) to (cy * 1_000 / sh) else cx to cy
+                    if (pixelBounds && sw > 0 && sh > 0) (cx * 1_000 / sw) to (cy * 1_000 / sh) else cx to cy
                 } else -1 to -1
                 FlowHit(
                     name = name,
