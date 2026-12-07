@@ -170,6 +170,9 @@ internal object PhoneRunFlow : PhoneTool {
 
         private var n = 0
 
+        /** 上一次 [a11yHits] 的命中里有没有整串相等的；没有就说明只有「包含」噪声。 */
+        private var lastExact = false
+
         override suspend fun find(selector: FlowSelector): List<FlowHit> {
             if (selector.source == FlowSelector.Source.TEXT) return textHits(selector)
             // 无障碍树里 H5 的词节点常常没有真实 bounds（四个数全 0），但有 ref：
@@ -177,7 +180,16 @@ internal object PhoneRunFlow : PhoneTool {
             // 不能因为「没有坐标」把它丢掉，否则只能退回 OCR，而 OCR 是按**整行**给的，
             // 「激励任务     去完成」这一行的中心落在两段字中间，点下去什么都不会发生。
             val hits = a11yHits(selector)
-            return hits.ifEmpty { textHits(selector) }
+            if (hits.isEmpty()) return textHits(selector)
+            if (lastExact) return hits
+            // a11y 只有「包含」命中，一条整串相等的都没有：很可能是这个字在树里只出现在长句里
+            // （书架上查「我」，命中的全是小说简介和评论），而真正要点的那个控件树里没名字
+            // ——起点底栏五个 tab 就是纯图标加自绘文字，a11y 读到的名字是空的。
+            // 这时候 OCR 才是准的：它按行给，底栏那行就正好是「我」。
+            val ocrExact = textHits(selector).filter { hit ->
+                selector.texts.any { hit.name.trim().equals(it.trim(), ignoreCase = true) }
+            }
+            return ocrExact.ifEmpty { hits }
         }
 
         /**
@@ -295,12 +307,18 @@ internal object PhoneRunFlow : PhoneTool {
          * 拉成独立任务，从那儿按返回直接落到桌面）。返回 false 就让脚本照旧判
          * `stuck_outside`，不掩盖真的回不去。
          */
-        override suspend fun launch(packageName: String): Boolean {
+        override suspend fun launch(packageName: String, cold: Boolean): Boolean {
             // 和 phone_launch_app 走同一个端口，不经过带 target 限制的那层：
-            // 这里只是把已经打开过的 App 拉回前台，不改变这次任务的目标 App。
-            val opened = runCatching { ctx.phone.screen.openApp(packageName, cold = false) }
+            // 这里只是把已经打开过的 App 拉到前台，不改变这次任务的目标 App。
+            // `cold` 由脚本显式要求时才杀进程重起——第一步要的是「从上首页开始」，
+            // 热启动会回到上次停留的页面，底栏可能根本不在那一屏。
+            val opened = runCatching { ctx.phone.screen.openApp(packageName, cold = cold) }
                 .getOrNull() ?: return false
-            return opened is ActionResult.Ok
+            if (opened !is ActionResult.Ok) {
+                notes += "launch:$packageName:${opened::class.simpleName}"
+                return false
+            }
+            return true
         }
 
         /** 脚本里的 `log` 只进回执，不打断界面。 */
@@ -412,6 +430,18 @@ internal object PhoneRunFlow : PhoneTool {
             return null
         }
 
+        /**
+         * 按文字找元素。
+         *
+         * `phone_query` 的匹配是 **contains**，不是等于——查「我」会把整页含「我」的节点
+         * 全撒回来：小说简介、评论「我年轻时…」、推荐语都在里面，`pick:maxY` 再取最靠下
+         * 的那个，点下去就跳进书评/详情页，一层层跑偏（实测从书架连点七次，全是这些）。
+         * 所以这里拿到候选后先只留**整串相等**的：底栏 tab「我」、九宫格「福利中心」
+         * 都是严格的独立文本，一条就够；一条都不等时才退回包含（「恭喜获得 +10积分」
+         * 这类带后缀的按钮只能靠包含）。
+         *
+         * `limit` 也从 30 提到 200：单字候选动辄几十条，底栏那个最靠下的很容易被截掉。
+         */
         private suspend fun a11yHits(selector: FlowSelector): List<FlowHit> {
             val texts = selector.texts.ifEmpty { listOf("") }
             for (text in texts) {
@@ -419,11 +449,35 @@ internal object PhoneRunFlow : PhoneTool {
                     if (text.isNotEmpty()) put("text", text)
                     selector.role?.let { put("role", it) }
                     selector.id?.let { put("resourceId", it) }
-                    put("limit", 30)
+                    // 上限就是 100，传 200 会被端口判成非法参数、整个查询失败。
+                    put("limit", 100)
                 }
-                val content = call("phone_query", args.toString()) ?: continue
-                val hits = parseMatches(content)
-                if (hits.isNotEmpty()) return hits
+                val content = call("phone_query", args.toString())
+                if (content == null) {
+                    // 参数不合法时端口直接回 ok:false（例如 limit 超出 1..100），
+                    // 以前这里静默 continue，看起来就是「屏上查不到这个词」。
+                    notes += "qfail:$text"
+                    continue
+                }
+                val hits = parseMatches(content, text)
+                if (hits.isEmpty()) {
+                    // `total=0` 是「这一屏就是没有这个词」，wait/loop 每圈都会碰到，记了只是灌水。
+                    // 有候选却被剔空才值得留一行——那种才是判据写错了。
+                    val total = (content["total"] as? JsonPrimitive)?.intOrNull ?: 0
+                    if (total > 0) notes += "drop:$text(total=$total)"
+                    continue
+                }
+                val w = text.trim()
+                val exact = hits.filter { it.name.trim().equals(w, ignoreCase = true) }
+                if (exact.isNotEmpty()) {
+                    lastExact = true
+                    return exact
+                }
+                lastExact = false
+                // 一两个字的选择器（底栏「我」）不接受包含兜底：这种词出现在长句里太常见，
+                // 拿它当命中只会点到书评和简介上。宁可这一圈判「没找到」，让上层换个 case。
+                if (w.length < 3) continue
+                return hits
             }
             return emptyList()
         }
@@ -441,10 +495,33 @@ internal object PhoneRunFlow : PhoneTool {
             }
             val keys = selector.texts
             if (keys.isEmpty()) return lines
+            val exact = lines.filter { line -> keys.any { line.name.trim().equals(it.trim(), ignoreCase = true) } }
+            // OCR 给的是整行（「激励任务 去完成」合成一行），整串相等很少成立；
+            // 和 a11y 同一条规矩：整行就是这个词的优先，没有才退回包含——
+            // 但一两个字的词不兜底，理由同上（「我」会命中整段书评）。
+            if (exact.isNotEmpty()) return exact
+            if (keys.all { it.trim().length < 3 }) return emptyList()
             return lines.filter { line -> keys.any { line.name.contains(it, ignoreCase = true) } }
         }
 
-        private fun parseMatches(content: JsonObject): List<FlowHit> {
+        /**
+         * 把 `phone_query` 的 matches 转成命中，顺手剔掉「盒子是坏的」那些。
+         *
+         * 为什么不能全信：H5 页面**刚挂上去**的那几帧，无障碍树已经能读到文字，但节点坐标还没
+         * 布局完——实测起点福利中心首进时「去完成」的 `bounds` 是 `[…,…, …,998]`（贴屏幕底边），
+         * 328 个节点里一大半是 `[0,0,0,0]`。这种命中会让两件事同时出错：
+         * ① `wait` 立刻成立，脚本以为页面好了，直接往下走；
+         * ② `tap` 按 ref 点一个还没进可视区的元素，`phone_tap` 回 ok、屏一动不动。
+         * 于是「每轮白跑」看起来像点击失灵，实际是**读屏读到了半成品**。
+         *
+         * 判据分两种，因为这两种「不可信」性质不同：
+         * - **有盒子**：树认为这个节点有真实布局。那就要求它落在屏内、且高度够（≥8‰）——
+         *   贴底（中心 y ≥ 995，落在手势条上）或高度为 0 的都是布局没完成的占位盒，丢掉，交给上层重试。
+         * - **没有盒子**（`[0,0,0,0]`）：WebView 的常态。这类节点只能按 ref 点，ref 存在就留；
+         *   没有 ref 一律丢（点了也不知道点哪）。
+         * 全被剔掉时返回空 → `find` 回落 OCR，OCR 也没有就是「没找到」，让 wait/retries 自己重来。
+         */
+        private fun parseMatches(content: JsonObject, query: String): List<FlowHit> {
             val snapshotId = (content["snapshotId"] as? JsonPrimitive)?.contentOrNull
             // `bounds` 是**千分比**（0..999），不是像素——读屏对原生节点和 H5 节点都做了归一化。
             // 落指要的也是千分比，所以直接拿中点用就行。这里曾经按屏幕尺寸再折一次，等于折了两遍：
@@ -457,21 +534,42 @@ internal object PhoneRunFlow : PhoneTool {
             val sw = (screen?.get("width") as? JsonPrimitive)?.intOrNull ?: 0
             val sh = (screen?.get("height") as? JsonPrimitive)?.intOrNull ?: 0
             val matches = content["matches"] as? JsonArray ?: return emptyList()
-            return matches.mapNotNull { element ->
-                val obj = element as? JsonObject ?: return@mapNotNull null
+            val out = mutableListOf<FlowHit>()
+            var dropped = 0
+            matches.forEach { element ->
+                val obj = element as? JsonObject ?: return@forEach
                 val ref = ((obj["actionRef"] ?: obj["ref"]) as? JsonPrimitive)
                     ?.takeIf { it.isString }?.content
                 val name = ((obj["name"] ?: obj["text"]) as? JsonPrimitive)?.contentOrNull.orEmpty()
                 val bounds = (obj["bounds"] as? JsonArray)
                     ?.mapNotNull { (it as? JsonPrimitive)?.intOrNull }
                     ?: emptyList()
-                if (ref == null && bounds.size < 4) return@mapNotNull null
-                val center = if (bounds.size >= 4 && bounds[2] > bounds[0] && bounds[3] > bounds[1]) {
-                    val cx = (bounds[0] + bounds[2]) / 2
-                    val cy = (bounds[1] + bounds[3]) / 2
-                    if (pixelBounds && sw > 0 && sh > 0) (cx * 1_000 / sw) to (cy * 1_000 / sh) else cx to cy
-                } else -1 to -1
-                FlowHit(
+                if (ref == null && bounds.size < 4) return@forEach
+                val hasBox = bounds.size >= 4 && bounds[2] > bounds[0] && bounds[3] > bounds[1]
+                if (!hasBox) {
+                    // 无盒：只有 ref 能救它。
+                    if (ref == null) return@forEach
+                    out += FlowHit(
+                        name = name,
+                        ref = ref,
+                        snapshotId = snapshotId,
+                        bounds = bounds,
+                        center = -1 to -1,
+                    )
+                    return@forEach
+                }
+                val cx = (bounds[0] + bounds[2]) / 2
+                val cy = (bounds[1] + bounds[3]) / 2
+                val center = if (pixelBounds && sw > 0 && sh > 0) (cx * 1_000 / sw) to (cy * 1_000 / sh) else cx to cy
+                val tall = bounds[3] - bounds[1] >= 8
+                // 屏底 1.5% 是手势条，正常控件不会长在那儿；命中中心掉进这里说明节点被
+                // 钳到了屏边（元素其实在屏外/还没布局），点下去等于点手势条。
+                val inside = center.first in 1..999 && center.second in 1..995
+                if (!tall || !inside) {
+                    dropped++
+                    return@forEach
+                }
+                out += FlowHit(
                     name = name,
                     ref = ref,
                     snapshotId = if (ref != null) snapshotId else null,
@@ -479,6 +577,8 @@ internal object PhoneRunFlow : PhoneTool {
                     center = center,
                 )
             }
+            if (dropped > 0) notes += "a11y:$dropped misplaced($query)"
+            return out
         }
 
         private suspend fun call(tool: String, args: String): JsonObject? {
