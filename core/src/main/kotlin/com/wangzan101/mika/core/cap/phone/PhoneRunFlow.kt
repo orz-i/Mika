@@ -477,7 +477,13 @@ internal object PhoneRunFlow : PhoneTool {
                 // 一两个字的选择器（底栏「我」）不接受包含兜底：这种词出现在长句里太常见，
                 // 拿它当命中只会点到书评和简介上。宁可这一圈判「没找到」，让上层换个 case。
                 if (w.length < 3) continue
-                return hits
+                // 三四个字的按钮词同样会被整句吃掉：`知道了` 命中过广告素材里的
+                // 「听一分钟就知道了」，`giftTexts` 就把它当成「开心收下」，连点五圈。
+                // 兜底的前提是「这个名字就是这个控件，只是带了后缀」：后缀不该比词本身还长。
+                // `开心收下 +10`（8 字，词 4 字）要留，`听一分钟就知道了`（8 字，词只有 3 字）要剔。
+                val bounded = hits.filter { it.name.trim().length <= w.length * 2 + 1 }
+                if (bounded.isNotEmpty()) return bounded
+                continue
             }
             return emptyList()
         }
@@ -501,7 +507,13 @@ internal object PhoneRunFlow : PhoneTool {
             // 但一两个字的词不兜底，理由同上（「我」会命中整段书评）。
             if (exact.isNotEmpty()) return exact
             if (keys.all { it.trim().length < 3 }) return emptyList()
-            return lines.filter { line -> keys.any { line.name.contains(it, ignoreCase = true) } }
+            // 同 a11y 那条：整行比词长太多就是一句话，不是按钮（「听一分钟就知道了」≠「知道了」）。
+            return lines.filter { line ->
+                keys.any { k ->
+                    val w = k.trim()
+                    line.name.contains(w, ignoreCase = true) && line.name.trim().length <= w.length * 2 + 1
+                }
+            }
         }
 
         /**

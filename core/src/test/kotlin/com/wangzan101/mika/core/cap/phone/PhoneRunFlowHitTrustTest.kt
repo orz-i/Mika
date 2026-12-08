@@ -174,4 +174,46 @@ class PhoneRunFlowHitTrustTest {
         assertEquals(1, gestures.size)
         assertTrue("应落到底栏那行（940,965）：${gestures.single()}", gestures.single().contains("940"))
     }
+
+    /**
+     * 三四个字的按钮词也会被整句吃掉。真机 2026-12-08 09:47：`giftTexts` 里的「知道了」
+     * 命中了广告素材上的「听一分钟就知道了」，close 那圈连点五次、一次没关掉。
+     * 兜底命中只认「这个词就是这个名字，只是带了后缀」，名字比词长一倍还多就是一句话。
+     */
+    @Test
+    fun longSentenceIsNotAButtonEvenWhenItContainsTheWord() = runTest {
+        val roots = pack("""[{"op":"tap","query":{"text":"知道了"}}]""")
+        val taps = mutableListOf<String>()
+        val gestures = mutableListOf<String>()
+        val out = run(
+            roots,
+            query("""[{"ref":"@ad1","actionRef":"@ad1","name":"听一分钟就知道了","bounds":[200,600,880,660],"clickable":true}]"""),
+            taps,
+            gestures,
+            ocrJson = """{"ok":true,"visibleText":[{"text":"听一分钟就知道了","center":[500,630]}]}""",
+        )
+
+        assertFalse("整句不该当按钮点", out["ok"]!!.jsonPrimitive.content.toBoolean())
+        assertEquals("not_found:知道了", out["stopped"]!!.jsonPrimitive.content)
+        assertTrue("一次都不该点：$taps", taps.isEmpty())
+        assertTrue("也不该按坐标兜：$gestures", gestures.isEmpty())
+    }
+
+    /** 同一套判据下，真正的奖励按钮「开心收下」带后缀（「开心收下 +10」）仍然点得动。 */
+    @Test
+    fun suffixedButtonStillMatches() = runTest {
+        val roots = pack("""[{"op":"tap","query":{"text":"开心收下"}}]""")
+        val taps = mutableListOf<String>()
+        val gestures = mutableListOf<String>()
+        val out = run(
+            roots,
+            query("""[{"ref":"@g1","actionRef":"@g1","name":"开心收下 +10","bounds":[300,900,780,960],"clickable":true}]"""),
+            taps,
+            gestures,
+        )
+
+        assertTrue("带后缀的按钮要能点：${out["stopped"]}", out["ok"]!!.jsonPrimitive.content.toBoolean())
+        assertEquals(1, taps.size)
+        assertTrue(taps.single().contains("@g1"))
+    }
 }
