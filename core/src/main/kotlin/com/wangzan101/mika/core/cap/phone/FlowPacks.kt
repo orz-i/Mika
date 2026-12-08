@@ -63,6 +63,8 @@ internal object FlowPacks {
         val packs: Int = 0,
         /** 键是 `packId/templateId`：不同包里的同名模板互不覆盖。 */
         val templates: Map<String, PackTemplate> = emptyMap(),
+        /** 包自己起的名字（`declaration.name`，「起点读书」）。模型侧按人话对号时用。 */
+        val packTitles: Map<String, String> = emptyMap(),
     )
 
     private var cacheKey: String = ""
@@ -81,6 +83,7 @@ internal object FlowPacks {
 
         val parsedFlows = ArrayList<AppFlow>()
         val parsedTemplates = LinkedHashMap<String, PackTemplate>()
+        val titles = LinkedHashMap<String, String>()
         val errors = ArrayList<String>()
         for ((dir, file) in files) {
             val rootName = dir.parentFile?.name.orEmpty()
@@ -96,6 +99,7 @@ internal object FlowPacks {
             errors += parsed.errors
             val root = runCatching { Json.parseToJsonElement(text).jsonObject }.getOrNull()
             if (root != null) {
+                string(root["declaration"] as? JsonObject ?: JsonObject(emptyMap()), "name")?.let { titles[packId] = it }
                 parseTemplates(root, dir, packId, errors, parsedTemplates)
             }
             // 模板表要先于脚本引用检查准备好，所以放这里而不是循环里就地做。
@@ -106,7 +110,7 @@ internal object FlowPacks {
         val byId = LinkedHashMap<String, AppFlow>()
         parsedFlows.forEach { byId[it.id] = it }
         val flows = byId.values.toList()
-        cache = Snapshot(flows, errors, files.size, parsedTemplates)
+        cache = Snapshot(flows, errors, files.size, parsedTemplates, titles)
         cacheKey = key
         return cache
     }

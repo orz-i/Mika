@@ -276,6 +276,16 @@ class ToolDispatcher internal constructor(
         return sections.flatMap { it.sections(env) }
     }
 
+    /** 这一趟任务命中各能力某件具体事时的内部提示(见 [Capability.taskHint]);没命中就是空的。 */
+    fun taskHints(task: String): List<Pair<String, String>> =
+        capabilities.mapNotNull { c -> c.taskHint(task)?.let { c.id to it } }
+
+    /**
+     * 这一趟**该先调的那几件工具**(见 [Capability.taskAim])。提示只是劝,模型可能不听(真机上就会先去
+     * list/launch/observe 自己走一遍),循环拿这份名单判断「它到底调没调」,没调就再劝一次。
+     */
+    fun taskAims(task: String): Set<String> = capabilities.mapNotNull { it.taskAim(task) }.toSet()
+
     /** 不动屏幕的工具的守卫(本任务一份);没有为 null。 */
     fun offScreenGuard(): OffScreenGuard? = capabilities.firstNotNullOfOrNull { it.guard() }
 

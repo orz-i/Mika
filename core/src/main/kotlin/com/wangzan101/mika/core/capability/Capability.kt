@@ -68,6 +68,19 @@ internal interface Capability : PromptSections {
     /** 按这次的话([task])开局就展开这一组(一定用得上时);默认不展开。 */
     fun preload(task: String): Boolean = false
 
+    /**
+     * 这一趟任务命中本能力的一件具体事时,接在任务后面的一句内部提示(不占常驻提示词)。
+     * 手机在「这句话就是本机某条脚本」时用它把 flow id 直接交到模型手里;没有命中就 null。
+     */
+    fun taskHint(task: String): String? = null
+
+    /**
+     * 和 [taskHint] 一起用:这一趟**该先调的那件工具**。提示是劝,只有它是判据——
+     * 模型第一圈没调它(去 list/launch/observe 自己走流程)时,循环会把提示再递一次(见 `script_again`)。
+     * 没有命中就 null。
+     */
+    fun taskAim(task: String): String? = null
+
     /** 用户的一句话([text])去掉和本能力有关的说明(浏览器页的页面说明这类)后,用户自己打的字;没有这类说明的原样返回。 */
     fun userWords(text: String): String = text
 

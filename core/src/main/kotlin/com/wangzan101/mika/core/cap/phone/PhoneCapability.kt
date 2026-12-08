@@ -48,7 +48,24 @@ internal class PhoneCapability(
 
     override val folds = true
 
-    override fun preload(task: String): Boolean = NETWORK_CAPTURE_RE.containsMatchIn(task)
+    /**
+     * 开局就展开手机那组的两类话：要抓包，或者这句话就是在说本机某条 App 脚本的事
+     * （「完成起点读书今日的视频激励任务」）。后者命中时目录段也跟着进提示词，模型第一步就能直接跑脚本，
+     * 不用先展开工具组、再猜 flow。
+     */
+    override fun preload(task: String): Boolean =
+        NETWORK_CAPTURE_RE.containsMatchIn(task) || AppScripts.match(task, FlowPacks.load(screen.flowPackRoots)) != null
+
+    /** 命中本机脚本时，把 flow id 直接写在任务后面：真机上只靠目录段，模型会先自己点几下才想起来。 */
+    override fun taskHint(task: String): String? {
+        val snapshot = FlowPacks.load(screen.flowPackRoots)
+        val flow = AppScripts.match(task, snapshot) ?: return null
+        return AppScripts.taskHint(snapshot, flow)
+    }
+
+    /** 提示是劝，这句是判据：模型第一圈没调 `phone_run_flow` 就再劝一次（最多两次）。 */
+    override fun taskAim(task: String): String? =
+        AppScripts.match(task, FlowPacks.load(screen.flowPackRoots))?.let { RUN_FLOW }
 
     override fun status(): CapabilityStatus = CapabilityStatus.Available
 
@@ -64,11 +81,16 @@ internal class PhoneCapability(
     /**
      * 手机一段跟着打开、列出 App 的工具走;手机那一组收着时不给。
      * 应用访问的规则只在用户禁用了 App(或设置读不出来)时接在后面:名单为空时手机工具不会因它被拒,模型用不着这段。
+     * 有 App 脚本时再接一段目录:用户说的是要做的事,得让模型看见「这台机上有哪几条脚本、分别管什么」。
      */
     override fun sections(env: PromptEnv): List<String> {
         if (!env.isOpen(id) || tools.none { it.verb in SECTION_VERBS && it.name in env.offered }) return emptyList()
         val access = screen.appAccess.current()
         return listOfNotNull(
+            // 目录排在手机那段之前:命中脚本时模型第一眼就该看到「这台机上有这条脚本」，而不是先读一屏工具用法。
+            AppScripts.catalog(FlowPacks.load(screen.flowPackRoots))
+                .takeIf { "phone_run_flow" in env.offered }
+                ?.let(env::gate),
             env.gate(Prompts.capability(PHONE)),
             Prompts.capability(APP_ACCESS).takeIf { !access.available || access.blocked.isNotEmpty() },
         )

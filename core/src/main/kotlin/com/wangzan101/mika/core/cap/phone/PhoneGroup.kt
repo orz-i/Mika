@@ -8,6 +8,9 @@ import com.wangzan101.mika.core.tool.AgentTool
 /** 手机能力的 id,也是手机那一套工具名字的前缀。 */
 const val PHONE = "phone"
 
+/** 跑本机 App 脚本的那件工具:C 里几处「这一趟该先调的就是它」都指它(见 [PhoneCapability.taskAim])。 */
+const val RUN_FLOW = "phone_run_flow"
+
 /** 手机读屏的 snapshotId 以它开头(端口的随机编号与稳定编号都是),看编号就知道是手机的。 */
 const val PHONE_SNAPSHOT_PREFIX = "p"
 

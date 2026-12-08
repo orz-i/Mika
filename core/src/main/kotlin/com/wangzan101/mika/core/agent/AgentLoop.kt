@@ -552,6 +552,19 @@ class AgentLoop(
             taskImages = opening?.images.orEmpty(), screens = opening?.details.orEmpty(),
         )
         val history = start.messages.toMutableList()
+        // 这一趟命中本机某条 App 脚本时，把 flow id 直接接在任务后面。目录段在系统提示词里太远，
+        // 真机上模型会先自己 list/launch/点两下再想起脚本；这句话只在这一趟出现，不占常驻预算。
+        val scriptHints = tools.taskHints(task)
+        // 提示只是劝。模型第一圈常自己去走流程（2026-12-07 12:33 实测：38 步全在 phone_query/observe 手搓），
+        // 所以另记「该先调的那件工具」，它没被调过就把提示再递一次（见下面的 script_again）。
+        val scriptAims = tools.taskAims(task)
+        if (scriptAims.isNotEmpty()) emit(RunEvent.State(now(), "task_aim", scriptAims.joinToString(",")))
+        val calledTools = mutableSetOf<String>()
+        var scriptNudges = 0
+        scriptHints.forEach { (source, text) ->
+            history += ctx.notice("$source:script", text)
+            emit(RunEvent.State(now(), "task_hint", source))
+        }
         start.knowledge.filter { it.trial }.forEach { emit(RunEvent.State(now(), "knowledge_trial_used", it.name)) }
         // 链接只在 open_link 可用时给,且只放行真的给了模型的那几份
         if (flags.deepLinks) start.knowledge.forEach { if (it.links.isNotEmpty()) tools.allowLinks(it.links) }
@@ -633,6 +646,13 @@ class AgentLoop(
 
         for (step in 1..maxSteps) {
             appendSteers(history, inbox)
+            // 命中的脚本还没跑：任务说的就是它，别让模型拿读屏工具手搓一遍（一句话的入口不能靠自觉）。
+            // 第一圈不劝——开局那句提示刚贴过，这时再说一遍只是噪音。
+            if (step > 1 && scriptAims.isNotEmpty() && calledTools.none { it in scriptAims } && scriptNudges < SCRIPT_NUDGES) {
+                scriptNudges++
+                emit(RunEvent.State(now(), "script_again", scriptAims.joinToString(",")))
+                history += ctx.notice("script_again", scriptAgain(scriptAims, scriptHints.map { it.second }))
+            }
             if (maxSteps != Int.MAX_VALUE) TurnPolicy.beforeStep(TurnSnapshot(step, maxSteps))?.let { history += ctx.notice(it.source, it.text) }
             // 申报被丢弃的理由要回喂:模型只看到事件日志里的记录,不知道自己的进度没了
             if (progressRejected.isNotEmpty() && progressRejectedNudged < PROGRESS_REJECTED_NUDGES) {
@@ -699,6 +719,7 @@ class AgentLoop(
             val cleanParts = cleanReplyParts(reply.parts, text)
             history += Message(Role.Assistant, cleanParts, Author.Mika).also { caller.noteReply(it, used, reply.usage) }
             val calls = reply.parts.filterIsInstance<Part.ToolCall>()
+            calls.forEach { calledTools += it.name }
             note = text.ifEmpty { calls.firstOrNull()?.name ?: note }
             val tool = calls.firstOrNull()?.name
             val reason = calls.firstOrNull()?.let { tools.callReason(it.name, parseArgs(it.argsJson)) }
@@ -1548,6 +1569,8 @@ class AgentLoop(
         const val UNLIMITED_STEPS = Int.MAX_VALUE
         /** 进度申报被丢弃时最多回喂几次理由：够它改对，又不至于每步刷一遍。 */
         const val PROGRESS_REJECTED_NUDGES = 2
+        /** 命中的脚本还没被调用时最多再劝几次：两次够它掉头，再多就是每步刷一遍。 */
+        const val SCRIPT_NUDGES = 2
         /** 核查期间界面上这一步的说明。 */
         const val VERIFYING_NOTE = "正在核实结果"
         val APPROVED_STEP_FIRST: String get() = Feedback["approved_step_first"]
@@ -1564,6 +1587,18 @@ class AgentLoop(
     }
 
     private fun now() = clock()
+
+    /**
+     * 命中的脚本还没被调用时的第二次劝告（见 [Capability.taskAim]）：把原提示再贴一遍，
+     * 前面加一句「你已经绕了几步」。模型对「你还没做那件事」比对「你该做那件事」敏感得多——
+     * 2026-12-07 12:33 实测：只贴一次提示，它照样 diagnose → query ×26 自己手搓。
+     */
+    private fun scriptAgain(aims: Set<String>, hints: List<String>): String {
+        val first = aims.joinToString(", ") { "`$it`" }
+        return "Not done yet: this task is exactly that script, and $first has not been called. " +
+            "Stop the manual steps (list/launch/observe/tap) and call it now. If it already failed, read its log and " +
+            "retry it with different params — do not replay the steps by hand.\n\n" + hints.joinToString("\n")
+    }
 
     private fun detail(s: String) = RunEvent.clip(Redactor.text(s))
 
