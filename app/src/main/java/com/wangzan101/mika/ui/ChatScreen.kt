@@ -2,6 +2,7 @@ package com.wangzan101.mika.ui
 
 import androidx.compose.foundation.gestures.scrollBy
 import com.wangzan101.mika.core.agent.QuoteMessage
+import com.wangzan101.mika.core.cap.phone.AppScriptHint
 import com.wangzan101.mika.core.record.ConversationTokens
 import com.wangzan101.mika.core.cap.web.AttachedPage
 import com.wangzan101.mika.ui.components.DirectionalIcon
@@ -29,6 +30,7 @@ import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -52,6 +54,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -452,6 +455,9 @@ fun ChatScreen(
                 steerTarget = if (ui.followUpMode == FollowUpMode.Steer) last?.goal?.let(ChatCopy::plainTitle) else null,
                 onVoiceHolding = { voiceHolding = it },
                 editRequest = editRequest,
+                scripts = vm.appScripts,
+                // 点一下只把话说进输入框（并把光标放过去），发不发由用户决定
+                onPickScript = { hint -> vm.input(hint.prompt); editRequest++ },
             )
 
             AgentPip(
@@ -1398,6 +1404,10 @@ internal fun Composer(
     /** 按着说话时为 true:对话内容跟着虚化。 */
     onVoiceHolding: (Boolean) -> Unit = {},
     draftKey: String? = null,
+    /** 本机插件包里的 App 脚本:输入框上方一排「点一下就有话」的入口。 */
+    scripts: List<AppScriptHint> = emptyList(),
+    /** 点了某个脚本入口:调用方把它的 [AppScriptHint.prompt] 填进输入框。 */
+    onPickScript: (AppScriptHint) -> Unit = {},
 ) {
     val c = MikaTheme.colors
     var fieldFocused by remember { mutableStateOf(false) }
@@ -1480,6 +1490,11 @@ internal fun Composer(
             }
             FollowUpTray(queued, active = mode != ComposerMode.Idle, onEdit = onEditQueued, onCancel = onCancelQueued, onStartNow = onStartQueued)
             quote?.let { QuoteChip(it, onRemoveQuote, Modifier.padding(bottom = 6.dp)) }
+            // 输入框空着时给一排「这件事我能直接做」的入口。文案来自插件包，不是写死的提示词；
+            // 点一下只是把话说进输入框，发不发由用户决定。
+            if (scripts.isNotEmpty() && !busy && text.isBlank() && attachments.isEmpty()) {
+                ScriptHintStrip(scripts, onPickScript)
+            }
             if (attachments.isNotEmpty()) PendingTray(attachments, onRemove, Modifier.padding(bottom = 2.dp))
             if (importing || rejected.isNotEmpty() || overLimit > 0) {
                 Column(Modifier.fillMaxWidth().padding(start = 4.dp, bottom = 6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -1664,3 +1679,36 @@ private val CardBody = TextStyle(fontSize = 14.sp, lineHeight = 21.5.sp)
 private val PillText = TextStyle(fontSize = 13.sp, lineHeight = 18.sp)
 private val FileName = TextStyle(fontSize = 14.5.sp, lineHeight = 20.sp, fontWeight = FontWeight.Medium)
 private val FileMeta = TextStyle(fontSize = 12.5.sp, lineHeight = 17.sp)
+
+/**
+ * 输入框上方那排 App 脚本入口。
+ *
+ * 每个胶囊都是插件包自己声明的一句话（`flow.prompt`）：点一下只把它填进输入框，发不发由用户决定。
+ * 这里不判断「这句话能不能跑」——判定在宿主：命中的脚本会把 flow id 直接接在任务后面，见 `AppScripts.taskHint`。
+ */
+@Composable
+private fun ScriptHintStrip(scripts: List<AppScriptHint>, onPick: (AppScriptHint) -> Unit) {
+    val c = MikaTheme.colors
+    val shape = RoundedCornerShape(50)
+    Row(
+        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(start = 4.dp, bottom = 6.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        scripts.forEach { hint ->
+            val interaction = remember { MutableInteractionSource() }
+            Text(
+                hint.label,
+                Modifier
+                    .mikaPress(interaction, pressedScale = 0.96f, shape = shape)
+                    .clip(shape)
+                    .background(c.fill)
+                    .border(0.75.dp, c.edge, shape)
+                    .clickable(interactionSource = interaction, indication = null, role = Role.Button, onClickLabel = hint.label) { onPick(hint) }
+                    .padding(horizontal = 10.dp, vertical = 6.dp),
+                style = MikaType.Caption,
+                color = c.ink2,
+                maxLines = 1,
+            )
+        }
+    }
+}
