@@ -9,7 +9,7 @@ user:
 
 ## main #2
 system: len=14242 #66f3787b | You are Mika, a capable assistant that gets real work done for the user across ⏎…
-tools: #9129b652 [wait, ask_user, request_confirmation, end_not_done, tool_search, tool_activate, phone_list_apps, phone_launch_app, phone_set_alarm, phone_set_timer, phone_add_calendar_event, phone_calendar_bulk_insert, phone_inspect_network, web_navigate, web_read_page, web_tap, web_scroll, web_swipe, web_type_text, web_clear_text, web_back, web_press_key, web_interact, web_wait_for, web_observe, web_list_elements, web_diagnose, web_capture, view_past_screens, hand_to_user, handle_obstacle]
+tools: #77d8b9ab [wait, ask_user, request_confirmation, end_not_done, tool_search, tool_activate, phone_list_apps, phone_launch_app, phone_set_alarm, phone_set_timer, phone_add_calendar_event, phone_calendar_bulk_insert, phone_inspect_network, web_navigate, web_read_page, web_tap, web_scroll, web_swipe, web_type_text, web_clear_text, web_back, web_press_key, web_interact, web_wait_for, web_observe, web_list_elements, web_diagnose, web_capture, view_past_screens, hand_to_user, handle_obstacle]
 … 1 messages unchanged
 assistant:
   call main_1 web_navigate {"url":"https://shop.example.com/"}
@@ -18,7 +18,7 @@ tool:
   ctx:runtime_state source="runtime" #79a4ef5f | Current place: website shop.example.com (desktop version) ⏎…
 
 ## main #3
-tools: #b1074e92 [wait, ask_user, request_confirmation, end_not_done, tool_search, tool_activate, phone_list_apps, phone_launch_app, phone_set_alarm, phone_set_timer, phone_add_calendar_event, phone_calendar_bulk_insert, phone_inspect_network, web_navigate, web_read_page, web_tap, web_scroll, web_swipe, web_type_text, web_clear_text, web_back, web_press_key, web_interact, web_wait_for, web_observe, web_list_elements, web_diagnose, web_capture, view_past_screens, hand_to_user, handle_obstacle, web_evaluate_js, web_tabs, web_downloads, web_upload, web_site_mode, web_script, web_keep_open]
+tools: #9c596c3c [wait, ask_user, request_confirmation, end_not_done, tool_search, tool_activate, phone_list_apps, phone_launch_app, phone_set_alarm, phone_set_timer, phone_add_calendar_event, phone_calendar_bulk_insert, phone_inspect_network, web_navigate, web_read_page, web_tap, web_scroll, web_swipe, web_type_text, web_clear_text, web_back, web_press_key, web_interact, web_wait_for, web_observe, web_list_elements, web_diagnose, web_capture, view_past_screens, hand_to_user, handle_obstacle, web_evaluate_js, web_tabs, web_downloads, web_upload, web_site_mode, web_script, web_keep_open]
 … 3 messages unchanged
 assistant:
   call main_2 web_script {"code":"await mika.tap('@e1'); await mika.tap('@e2')"}

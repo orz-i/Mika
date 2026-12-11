@@ -162,7 +162,7 @@ tool_activate #3a11ee25ae12
 view_past_screens #ffbc0c2b9665
 hand_to_user #26582d67eb46
 handle_obstacle #31695598de59
-phone_observe #4afaedb18d15
+phone_observe #65859ddde651
 phone_list_elements #25a7cf83dc2b
 phone_tap #6627db23be95
 phone_scroll #7221d42e926c
@@ -198,7 +198,7 @@ phone_wait_network #e22682dd9cf9
 phone_get_network_response #58bd5b39275e
 phone_inspect_network #37d075ffa10d
 phone_probe_ebpf #f9c58b4f01e7
-web_observe #a9c658a2ef1a
+web_observe #8e2c2e6f5f30
 web_list_elements #b47dc224f313
 web_tap #6be2eacff6ac
 web_scroll #e4f038cd7734
