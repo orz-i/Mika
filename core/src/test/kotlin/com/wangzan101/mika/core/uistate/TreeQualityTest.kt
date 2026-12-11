@@ -68,6 +68,16 @@ class TreeQualityTest {
         assertEquals(TreeCheck(TreeQuality.Adequate), TreeAdequacy.ofTree(shot(named, listOf(backdrop) + textNodes)))
     }
 
+    @Test
+    fun namedElementsWithoutBoxesStillNeedOcr() {
+        // 起点福利中心：8 个「去完成」都在树里，但 bounds 全是 [0,0,0,0]。
+        // 这种树一个都点不了，判 adequate 就不会去读字，脚本判据全废（2026-12-11 实测）。
+        val ghosts = (1..8).map { el(it, "去完成", listOf(0, 0, 0, 0)) }
+        assertEquals(TreeCheck(null), TreeAdequacy.ofTree(shot(ghosts)))
+        // 有盒子的照样 adequate，别把正常页面也拖去读字
+        assertEquals(TreeCheck(TreeQuality.Adequate), TreeAdequacy.ofTree(shot(rows(8))))
+    }
+
     // ---- 读字之后 ----
 
     @Test fun ocrTextOutsideTheTreeDecidesPartialOrAdequate() {

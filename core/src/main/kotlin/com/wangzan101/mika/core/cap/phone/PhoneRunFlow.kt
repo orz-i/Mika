@@ -407,7 +407,7 @@ internal object PhoneRunFlow : PhoneTool {
 
         /** 屏上读得出来的字，按文本层给（千分比坐标）。 */
         private suspend fun words(): List<ScreenWord> {
-            val content = call("phone_observe", "{}") ?: return emptyList()
+            val content = call("phone_observe", TEXT_ONLY) ?: return emptyList()
             val list = content["visibleText"] as? JsonArray ?: return emptyList()
             return list.mapNotNull { item ->
                 val obj = item as? JsonObject ?: return@mapNotNull null
@@ -489,7 +489,7 @@ internal object PhoneRunFlow : PhoneTool {
         }
 
         private suspend fun textHits(selector: FlowSelector): List<FlowHit> {
-            val content = call("phone_observe", "{}") ?: return emptyList()
+            val content = call("phone_observe", TEXT_ONLY) ?: return emptyList()
             val words = content["visibleText"] as? JsonArray ?: return emptyList()
             val lines = words.mapNotNull { element ->
                 val obj = element as? JsonObject ?: return@mapNotNull null
@@ -620,6 +620,16 @@ private const val ACCEPT_TEXTS = "打开,确定,允许,继续"
 
 /** 激励广告结账的那条接口，路径片段匹配。 */
 private const val FINISH_WATCH = "video/adv/finishWatch"
+
+/**
+ * 脚本读屏一律带上 OCR（`phone_observe` 的 `text`）。
+ *
+ * 起点福利中心是 H5：按钮在无障碍树里只有名字、`bounds` 全是 `[0,0,0,0]`，
+ * 一个都点不了（2026-12-11 实测：8 个「去完成」全零盒子，`phone_query` 的 `total` 是 8）。
+ * 而 `observe` 默认「树看着够用就不读字」，这一页有 65 个有盒子的文字节点，永远判够用，
+ * 于是文字层一直是空的——脚本查「去完成」查了个寂寞。
+ */
+private const val TEXT_ONLY = "{\"text\":true}"
 
 /** 逗号分隔的词表拆开。 */
 private fun splitTexts(raw: String): List<String> =

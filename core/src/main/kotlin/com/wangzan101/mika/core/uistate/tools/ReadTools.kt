@@ -11,6 +11,7 @@ import com.wangzan101.mika.core.visual.Recall
 import com.wangzan101.mika.core.tool.Risk
 import com.wangzan101.mika.core.tool.ToolContext
 import com.wangzan101.mika.core.tool.ToolDef
+import com.wangzan101.mika.core.tool.bool
 import com.wangzan101.mika.core.tool.ToolExecution
 import com.wangzan101.mika.core.tool.Verb
 import com.wangzan101.mika.core.tool.fail
@@ -27,11 +28,14 @@ internal class Observe(f: ScreenFamily) : ScreenTool(f, "observe") {
     override val verb = Verb.Observe
     override val label = "看屏幕"
     override val risk = Risk.Read
-    override val def by lazy { ToolDef(name, describe()) }
+    override val def by lazy { ToolDef(name, describe(), mapOf(
+        "text" to bool("Also read on-device OCR text even when the tree looks complete. Needed when controls carry names but no positions (web pages): centers from text are then the only way to locate them."),
+    )) }
 
     override suspend fun execute(a: Args, ctx: ToolContext) = ctx.session.observe(
         withImage = ctx.config.visionEnabled && !ctx.config.adaptiveVision,
         adaptiveImage = ctx.config.visionEnabled && ctx.config.adaptiveVision,
+        forceText = a.bool("text", false),
     )
 }
 

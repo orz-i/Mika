@@ -164,9 +164,15 @@ internal class ScreenSession(
     /** 此刻重新读一屏,不登记编号、不改模型手里的读屏;读不到为 null。 */
     suspend fun peek(): ScreenSnapshot? = screenAttempt { screen.peek() }
 
-    suspend fun observe(withImage: Boolean, adaptiveImage: Boolean = false, recordFrame: Boolean = true): ToolExecution {
+    suspend fun observe(
+        withImage: Boolean,
+        adaptiveImage: Boolean = false,
+        recordFrame: Boolean = true,
+        /** 树看着够用也照样读一遍屏上文字：H5 页面（起点福利中心）的按钮有名字没有盒子，只有文字层给得出坐标。 */
+        forceText: Boolean = false,
+    ): ToolExecution {
         val s = snapshot()
-        val (tree, ocr, ocrStatus) = readTree(s)
+        val (tree, ocr, ocrStatus) = readTree(s, forceText)
         val imageReason = if (adaptiveImage && tree.poor) tree.reason else null
         val sendImage = withImage || imageReason != null
         stabilizer?.latest?.let { shown = it; chain.clear(); chain += it.snapshotId }
@@ -493,10 +499,12 @@ internal class ScreenSession(
      * 树明显够用、受保护时不读字;判不准时读字再定;树不够用时一定读字:看不到图的主模型靠它,
      * 能看图的主模型也拿它的位置去点,证据账本(回答来源、核查)和 phone_collect 也只能从这里拿到屏上写着什么。
      */
-    private suspend fun readTree(s: ScreenSnapshot): TreeRead {
+    private suspend fun readTree(s: ScreenSnapshot, forceText: Boolean = false): TreeRead {
         val tree = TreeAdequacy.ofTree(s)
-        if (tree.quality == TreeQuality.Adequate || tree.quality == TreeQuality.Protected) return TreeRead(tree, null, null).also { lastTree = it.tree }
-        val (ocr, status) = visibleText(s, if (tree.poor) OCR_WAIT_POOR_MS else OCR_WAIT_MS)
+        if (tree.quality == TreeQuality.Protected) return TreeRead(tree, null, null).also { lastTree = it.tree }
+        if (tree.quality == TreeQuality.Adequate && !forceText) return TreeRead(tree, null, null).also { lastTree = it.tree }
+        val waitMs = if (tree.poor || forceText) OCR_WAIT_POOR_MS else OCR_WAIT_MS
+        val (ocr, status) = visibleText(s, waitMs, keepAll = forceText)
         val checked = TreeAdequacy.withText(tree, ocr)
         lastTree = checked
         // 树不够用、屏上文字也一行没有:照实说为什么,模型才知道该看图找,而不是再读一次
@@ -508,8 +516,16 @@ internal class ScreenSession(
      * timeout(时限内没认完)、unavailable(端口给不出:没有画面、画面一直在大变)、failed(识别出错)。
      * 不读(网页、受保护、没窗口)时都为 null。树在读的过程中变了也照样读:字的位置来自画面本身,
      * 端口自己会等画面停稳,认的过程中整页变了会重认。
+     *
+     * [keepAll]：连树里已经有的文字也留着。默认会去掉「树里已有」的行（补盲区用，重复的没意义）；
+     * 但 H5 页面（起点福利中心）的按钮在树里有名字、没有盒子，那些行恰恰是唯一能点到的坐标，
+     * 按「树里已有」剔掉就什么都不剩了。
      */
-    private suspend fun visibleText(s: ScreenSnapshot, waitMs: Long): Pair<List<VisibleTextLine>?, String?> {
+    private suspend fun visibleText(
+        s: ScreenSnapshot,
+        waitMs: Long,
+        keepAll: Boolean = false,
+    ): Pair<List<VisibleTextLine>?, String?> {
         if (surface.id != "phone" || s.protected || s.captureError != null || !s.hasWindow) return null to null
         var timedOut = true
         val raw = try {
@@ -519,7 +535,7 @@ internal class ScreenSession(
         if (raw.isEmpty()) return raw to "empty"
         val legible = VisibleText.legible(raw)
         if (legible.isEmpty()) return legible to "illegible"
-        return VisibleText.missing(s, legible) to null
+        return (if (keepAll) legible else VisibleText.missing(s, legible)) to null
     }
 
     /** 写进读屏结果的 treeQuality:只在手机上、树不够用时写(网页没有屏上文字可补)。 */
