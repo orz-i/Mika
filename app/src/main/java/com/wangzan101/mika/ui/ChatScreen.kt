@@ -207,6 +207,7 @@ fun ChatScreen(
             ?: MutableStateFlow<List<RecommendedTask>>(emptyList())
     }
     val recommendedTasks by recommendedTasksFlow.collectAsState()
+    val appScripts by vm.appScriptHints.collectAsState()
     val ui by vm.ui.collectAsState()
     val others by vm.otherRunning.collectAsState()
     val keptAny by vm.keptPage.collectAsState()
@@ -455,7 +456,7 @@ fun ChatScreen(
                 steerTarget = if (ui.followUpMode == FollowUpMode.Steer) last?.goal?.let(ChatCopy::plainTitle) else null,
                 onVoiceHolding = { voiceHolding = it },
                 editRequest = editRequest,
-                scripts = vm.appScripts,
+                scripts = appScripts,
                 // 点一下只把话说进输入框（并把光标放过去），发不发由用户决定
                 onPickScript = { hint -> vm.input(hint.prompt); editRequest++ },
             )

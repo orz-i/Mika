@@ -357,9 +357,8 @@ class MikaApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
             serviceBusy = taskState.busy,
             appLabel = { ConfirmationNotifier.appLabel(app, it) },
             // 输入框上方那排 App 脚本入口：读的是插件包（flows），不写死哪个 App
-            appScripts = com.wangzan101.mika.core.cap.phone.AppScriptCatalog.hints(
-                com.wangzan101.mika.cap.phone.network.AppPluginPacks.roots(app),
-            ),
+            appScriptHints = com.wangzan101.mika.cap.phone.network.CapturePluginProfileStore.forContext(app)
+                .scriptHints.stateIn(scope, SharingStarted.Eagerly, emptyList()),
             // 虚拟屏上打开过 App,或在用内置浏览器:画中画才有画面可看(只建了空屏的不算)
             screenOpen = tasks.previewOpen
                 .stateIn(scope, SharingStarted.Eagerly, tasks.agentAppShown.value || tasks.webScreenOpen.value),

@@ -1,17 +1,14 @@
 package com.wangzan101.mika.core.cap.phone
 
 import com.agent.use.flow.AppFlow
-import com.agent.use.flow.AppFlowSpec
 import com.agent.use.flow.FlowStep
 import java.io.File
-import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.doubleOrNull
 import kotlinx.serialization.json.intOrNull
-import kotlinx.serialization.json.jsonObject
 
 /**
  * 插件包里的**图片模板**：一张控件小图，给 Flow 的 `source=template` 用。
@@ -46,8 +43,7 @@ internal data class PackTemplate(
  * 用户包在 `capture_plugins/`）：一个 App 一个包，包里既能写解码规则，也能写操作脚本，
  * 还能带控件截图。这里只读 flows 与 templates，不碰抓包注册表——脚本跑不跑和抓包开不开是两件事。
  *
- * 每次按「每份 plugin.json 的路径 + 修改时间 + 大小 + 模板目录内容」判断要不要重读。
- * 插件包是用户能改的文件，缓存不能只认路径；换掉一张模板图也要立刻生效。
+ * 清单与 API 共用缓存。只跟踪声明过的模板文件，包括尚未放进包里的图片。
  */
 internal object FlowPacks {
 
@@ -67,61 +63,33 @@ internal object FlowPacks {
         val packTitles: Map<String, String> = emptyMap(),
     )
 
-    private var cacheKey: String = ""
+    private var discovered: PluginPackFiles.Snapshot? = null
+    private var watched = emptyMap<File, PluginPackFiles.Stamp?>()
     private var cache = Snapshot()
 
     @Synchronized
     fun load(roots: List<File>): Snapshot {
-        val files = roots.filter { it.isDirectory }.flatMap { root ->
-            root.listFiles().orEmpty()
-                .filter { it.isDirectory }
-                .mapNotNull { dir -> File(dir, "plugin.json").takeIf(File::isFile)?.let { dir to it } }
-                .sortedBy { it.first.name }
-        }
-        val key = files.joinToString("|") { (dir, file) -> packStamp(dir, file) }
-        if (key == cacheKey) return cache
+        val packs = PluginPackFiles.load(roots)
+        if (packs === discovered && watched.all { (file, stamp) -> PluginPackFiles.stamp(file) == stamp }) return cache
 
-        val parsedFlows = ArrayList<AppFlow>()
+        val byId = LinkedHashMap<String, AppFlow>()
         val parsedTemplates = LinkedHashMap<String, PackTemplate>()
+        val files = mutableMapOf<File, PluginPackFiles.Stamp?>()
         val titles = LinkedHashMap<String, String>()
-        val errors = ArrayList<String>()
-        for ((dir, file) in files) {
-            val rootName = dir.parentFile?.name.orEmpty()
-            val origin = if (rootName.endsWith("_builtin")) "builtin" else "external"
-            val packId = "$origin.${dir.name}"
-            val text = runCatching { file.readText() }.getOrNull()
-            if (text == null) {
-                errors += "$packId: unreadable"
-                continue
-            }
-            val parsed = AppFlowSpec.parsePack(text, packId)
-            parsedFlows += parsed.flows
+        val errors = packs.errors.toMutableList()
+        for (pack in packs.packs) {
+            val parsed = pack.flows
+            // 同名脚本由外部包覆盖，模板仍按脚本所属包查找。
+            parsed.flows.forEach { byId[it.id] = it }
             errors += parsed.errors
-            val root = runCatching { Json.parseToJsonElement(text).jsonObject }.getOrNull()
-            if (root != null) {
-                string(root["declaration"] as? JsonObject ?: JsonObject(emptyMap()), "name")?.let { titles[packId] = it }
-                parseTemplates(root, dir, packId, errors, parsedTemplates)
-            }
-            // 模板表要先于脚本引用检查准备好，所以放这里而不是循环里就地做。
+            pack.title?.let { titles[pack.id] = it }
+            parseTemplates(pack, errors, parsedTemplates, files)
             parsed.flows.forEach { checkTemplateRefs(it, parsedTemplates, errors) }
         }
-        // 用户包覆盖内置包：同一个 flow id 以外部目录里的为准（外部目录排在后面）。
-        // 这样「现场改 JSON 试新文案」不用先删内置包，也不会因为 id 重复被判 flow_ambiguous。
-        val byId = LinkedHashMap<String, AppFlow>()
-        parsedFlows.forEach { byId[it.id] = it }
-        val flows = byId.values.toList()
-        cache = Snapshot(flows, errors, files.size, parsedTemplates, titles)
-        cacheKey = key
+        cache = Snapshot(byId.values.toList(), errors, packs.packs.size, parsedTemplates, titles)
+        discovered = packs
+        watched = files
         return cache
-    }
-
-    /** 一份包的重读判据：plugin.json、包目录本身，以及包内每个文件（模板图换了也要生效）。 */
-    private fun packStamp(dir: File, spec: File): String {
-        val contents = dir.walkTopDown()
-            .filter { it.isFile && it.name != "plugin.json" }
-            .sortedBy { it.path }
-            .joinToString(",") { "${it.relativeTo(dir).path}:${it.lastModified()}:${it.length()}" }
-        return "${dir.absolutePath}:${dir.lastModified()}:${spec.lastModified()}:${spec.length()}:$contents"
     }
 
     /**
@@ -133,20 +101,27 @@ internal object FlowPacks {
         templates: Map<String, PackTemplate>,
         errors: MutableList<String>,
     ) {
+        fun selector(query: JsonObject?, path: String) {
+            if (query == null || !string(query, "source").equals("template", ignoreCase = true)) return
+            val id = string(query, "template")
+            val at = "${flow.packId}/${flow.id}$path"
+            when {
+                id == null -> errors += "$at: template_id_missing"
+                "${flow.packId}/$id" !in templates -> errors += "$at: template_unknown($id)"
+            }
+        }
+        fun condition(obj: JsonObject, path: String) {
+            selector(obj["query"] as? JsonObject, "$path.query")
+            val not = obj["not"] as? JsonObject ?: return
+            selector(not["query"] as? JsonObject ?: not, "$path.not")
+        }
         fun walk(steps: List<FlowStep>, path: String) {
             steps.forEachIndexed { index, step ->
                 val at = "$path#$index:${step.op}"
-                // `until` 也是选择器（`returnto` 用它把「到家」从包名收紧到页面），
-                // 写错模板 id 在同一屏上的表现和 `query` 完全一样，得一起查。
-                listOf("query", "until").forEach { key ->
-                    val query = step.raw[key] as? JsonObject ?: return@forEach
-                    if ((query["source"] as? JsonPrimitive)?.contentOrNull != "template") return@forEach
-                    val id = (query["template"] as? JsonPrimitive)?.contentOrNull?.trim()
-                    when {
-                        id.isNullOrEmpty() -> errors += "${flow.packId}/${flow.id}$at.$key: template_id_missing"
-                        !templates.containsKey("${flow.packId}/$id") ->
-                            errors += "${flow.packId}/${flow.id}$at.$key: template_unknown($id)"
-                    }
+                condition(step.raw, at)
+                // returnto.until 是选择器，loop.until 则是条件。
+                (step.raw["until"] as? JsonObject)?.let { until ->
+                    if (step.op == "loop") condition(until, "$at.until") else selector(until, "$at.until")
                 }
                 walk(step.then, "$at.then")
                 walk(step.otherwise, "$at.otherwise")
@@ -154,6 +129,7 @@ internal object FlowPacks {
                 // `branch` 的子步骤挂在 cases 上，不在 then/otherwise/body 里：
                 // 漏掉这一支，case 里写错模板 id 就查不出来，现场表现为「那一路永远不成立」。
                 step.cases.forEachIndexed { i, case ->
+                    condition(case.whenRaw, "$at.case$i.when")
                     walk(case.then, "$at.case$i")
                 }
             }
@@ -162,14 +138,13 @@ internal object FlowPacks {
     }
 
     private fun parseTemplates(
-        root: JsonObject,
-        dir: File,
-        packId: String,
+        pack: PluginPackFiles.Pack,
         errors: MutableList<String>,
         out: MutableMap<String, PackTemplate>,
+        files: MutableMap<File, PluginPackFiles.Stamp?>,
     ) {
-        val array = root["templates"] as? JsonArray ?: return
-        val packages = stringList(root, "packages")
+        val array = pack.root["templates"] as? JsonArray ?: return
+        val packId = pack.id
         array.forEachIndexed { index, element ->
             val obj = element as? JsonObject
             if (obj == null) {
@@ -186,7 +161,7 @@ internal object FlowPacks {
                 errors += "$packId/templates/$id: missing_file"
                 return@forEachIndexed
             }
-            val file = resolveTemplateFile(dir, path)
+            val file = resolveTemplateFile(pack.dir, path, files)
             if (file == null) {
                 errors += "$packId/templates/$id: bad_file"
                 return@forEachIndexed
@@ -210,33 +185,28 @@ internal object FlowPacks {
                 threshold = threshold,
                 refWidth = refWidth,
                 scales = scales,
-                packages = packages,
+                packages = pack.packages,
             )
         }
     }
 
     /** 包目录里的相对路径；绝对路径、`..`、盘符、非图片扩展名、超限的一律不算。 */
-    private fun resolveTemplateFile(dir: File, path: String): File? {
+    private fun resolveTemplateFile(dir: File, path: String, files: MutableMap<File, PluginPackFiles.Stamp?>): File? {
         val clean = path.replace('\\', '/').trim()
         if (clean.isEmpty() || clean.startsWith("/") || clean.contains(':')) return null
         if (clean.split('/').any { it.isEmpty() || it == "." || it == ".." }) return null
-        val target = runCatching { File(dir, clean).canonicalFile }.getOrNull() ?: return null
+        val file = File(dir, clean)
+        val target = runCatching { file.canonicalFile }.getOrNull() ?: return null
         val base = runCatching { dir.canonicalFile }.getOrNull() ?: return null
         if (!target.path.startsWith(base.path + File.separator)) return null
-        if (!target.isFile) return null
-        if (target.length() <= 0 || target.length() > MAX_TEMPLATE_BYTES) return null
         if (target.extension.lowercase() !in TEMPLATE_EXT) return null
-        return target
+        val stamp = PluginPackFiles.stamp(file)
+        files[file] = stamp
+        return target.takeIf { stamp != null && stamp.size in 1..MAX_TEMPLATE_BYTES }
     }
 
     private fun string(obj: JsonObject, key: String): String? =
         (obj[key] as? JsonPrimitive)?.contentOrNull?.trim()?.takeIf { it.isNotEmpty() }
-
-    private fun stringList(obj: JsonObject, key: String): List<String> = when (val value = obj[key]) {
-        is JsonArray -> value.mapNotNull { (it as? JsonPrimitive)?.contentOrNull?.trim()?.takeIf(String::isNotEmpty) }
-        is JsonPrimitive -> value.contentOrNull?.split(',')?.map(String::trim)?.filter(String::isNotEmpty).orEmpty()
-        else -> emptyList()
-    }
 
     /** 给工具回执与调试用：当前所有模板 id。 */
     fun ids(snapshot: Snapshot): List<String> = snapshot.templates.keys.sorted()

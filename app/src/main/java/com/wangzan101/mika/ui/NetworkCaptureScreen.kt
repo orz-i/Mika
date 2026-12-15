@@ -111,8 +111,10 @@ fun NetworkCaptureScreen(
         ebpfSupported = withContext(Dispatchers.IO) { runCatching { network.isEbpfSupported() }.getOrDefault(false) }
         vpnGranted = VpnService.prepare(context) == null
         cacheCount = network.cachedHistoryCount()
-        pluginStore.loadIntoRegistry()
-        pluginEntries = pluginStore.snapshotEntries()
+        pluginEntries = withContext(Dispatchers.IO) {
+            pluginStore.loadIntoRegistry()
+            pluginStore.snapshotEntries()
+        }
     }
 
     val vpnAuthLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {

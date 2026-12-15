@@ -435,6 +435,9 @@
     <string name="network_capture_packs_channel_cronet">افست‌های Cronet ×%1$d</string>
     <string name="network_capture_packs_channel_jni">قلاب درون‌فرآیندی ×%1$d</string>
     <string name="network_capture_packs_channel_codec">رمزگشاهای پاسخ ×%1$d</string>
+    <string name="network_capture_packs_channel_flow">گردش کار برنامه ×%1$d</string>
+    <string name="network_capture_packs_channel_api">اسکریپت API ×%1$d</string>
+    <string name="network_capture_packs_channel_template">الگوی تصویر ×%1$d</string>
     <string name="network_capture_packs_channel_host">اصلاح میزبان</string>
     <string name="network_capture_packs_channel_code">کد dex</string>
     <string name="network_capture_packs_import">درون‌ریزی بستهٔ افزونه</string>

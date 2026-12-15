@@ -464,6 +464,9 @@
     <string name="network_capture_packs_channel_cronet">إزاحات Cronet ×%1$d</string>
     <string name="network_capture_packs_channel_jni">اعتراض داخل العملية ×%1$d</string>
     <string name="network_capture_packs_channel_codec">مفكّكات الاستجابة ×%1$d</string>
+    <string name="network_capture_packs_channel_flow">مسارات التطبيقات ×%1$d</string>
+    <string name="network_capture_packs_channel_api">نصوص API البرمجية ×%1$d</string>
+    <string name="network_capture_packs_channel_template">قوالب الصور ×%1$d</string>
     <string name="network_capture_packs_channel_host">تصحيح المضيف</string>
     <string name="network_capture_packs_channel_code">شيفرة dex</string>
     <string name="network_capture_packs_import">استيراد حزمة إضافة</string>

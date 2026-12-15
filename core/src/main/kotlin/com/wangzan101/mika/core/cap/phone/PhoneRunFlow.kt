@@ -1,6 +1,6 @@
 package com.wangzan101.mika.core.cap.phone
 
-import com.agent.use.flow.AppFlow
+import com.agent.use.flow.FlowFrame
 import com.agent.use.flow.FlowGuard
 import com.agent.use.flow.FlowHit
 import com.agent.use.flow.FlowHost
@@ -23,10 +23,13 @@ import com.wangzan101.mika.core.uistate.LocalIconRegion
 import com.wangzan101.mika.core.uistate.ScreenTemplate
 import com.wangzan101.mika.core.uistate.TemplateResult
 import com.wangzan101.mika.core.uistate.screen
+import com.wangzan101.mika.core.uistate.screenAttempt
 import com.wangzan101.mika.core.uistate.session
-import java.util.Base64
+import java.io.DataInputStream
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -65,14 +68,17 @@ internal object PhoneRunFlow : PhoneTool {
     )
 
     override suspend fun execute(a: Args, ctx: ToolContext): ToolExecution = ctx.session.textOnly {
-        try {
+        currentCoroutineContext().ensureActive()
+        val result = try {
             run(a, ctx)
-        } catch (e: kotlinx.coroutines.CancellationException) {
+        } catch (e: CancellationException) {
             throw e
         } catch (t: Throwable) {
             // 脚本是外部数据，解释器里任何一处初始化失败都不该把整个 App 带走。
             failure(t.message ?: t::class.simpleName.orEmpty())
         }
+        currentCoroutineContext().ensureActive()
+        result
     }
 
     private suspend fun run(a: Args, ctx: ToolContext): ToolExecution {
@@ -87,10 +93,10 @@ internal object PhoneRunFlow : PhoneTool {
             })
         }
 
-        val host = Host(sub, ctx)
-        val app = host.foreground()
+        val host = Host(sub, ctx, snapshot.templates)
         val wanted = a.str("flow", max = 80)?.trim()
         val flow = if (wanted.isNullOrEmpty()) {
+            val app = host.foreground()
             val matching = snapshot.flows.filter { it.matchesPackage(app) }
             when {
                 matching.size == 1 -> matching.single()
@@ -166,30 +172,61 @@ internal object PhoneRunFlow : PhoneTool {
     private class Host(
         private val sub: SubActions,
         private val ctx: ToolContext,
+        private val templates: Map<String, PackTemplate>,
     ) : FlowHost {
 
         private var n = 0
 
-        /** 上一次 [a11yHits] 的命中里有没有整串相等的；没有就说明只有「包含」噪声。 */
-        private var lastExact = false
+        override fun newFrame(): FlowFrame = Frame()
 
-        override suspend fun find(selector: FlowSelector): List<FlowHit> {
-            if (selector.source == FlowSelector.Source.TEXT) return textHits(selector)
-            // 无障碍树里 H5 的词节点常常没有真实 bounds（四个数全 0），但有 ref：
-            // 这种命中照样点得动——`phone_tap` 走 WebView 自己的点击派发。
-            // 不能因为「没有坐标」把它丢掉，否则只能退回 OCR，而 OCR 是按**整行**给的，
-            // 「激励任务     去完成」这一行的中心落在两段字中间，点下去什么都不会发生。
-            val hits = a11yHits(selector)
-            if (hits.isEmpty()) return textHits(selector)
-            if (lastExact) return hits
-            // a11y 只有「包含」命中，一条整串相等的都没有：很可能是这个字在树里只出现在长句里
-            // （书架上查「我」，命中的全是小说简介和评论），而真正要点的那个控件树里没名字
-            // ——起点底栏五个 tab 就是纯图标加自绘文字，a11y 读到的名字是空的。
-            // 这时候 OCR 才是准的：它按行给，底栏那行就正好是「我」。
-            val ocrExact = textHits(selector).filter { hit ->
-                selector.texts.any { hit.name.trim().equals(it.trim(), ignoreCase = true) }
+        override suspend fun find(selector: FlowSelector): List<FlowHit> = newFrame().find(selector)
+
+        /** 引擎串行使用一帧。只保留无 ref 的原始 OCR 行，空结果也只读一次。 */
+        private inner class Frame : FlowFrame {
+            private var cachedLines: List<FlowHit>? = null
+
+            private suspend fun lines() = cachedLines ?: readLines().also { cachedLines = it }
+
+            override suspend fun find(selector: FlowSelector): List<FlowHit> {
+                val keys = selector.texts
+                if (keys.isEmpty()) {
+                    // OCR 行没有 id/role。只接受无障碍查询的结果，包括有名字的控件。
+                    if (selector.id.isNullOrBlank() && selector.role.isNullOrBlank()) return emptyList()
+                    return queryTree(selector)
+                }
+                val tree = if (selector.source == FlowSelector.Source.TEXT) null else a11yHits(selector, keys)
+                if (tree == null) return textLineHits(lines(), keys, lengthGate = !selector.anchor)
+                // H5 整串相等时即使没有盒子也优先用 ref，只有包含命中才让位给 OCR 整行相等。
+                if (tree.exact) return tree.hits
+                val refreshRef = cachedLines == null && tree.hits.any { it.ref != null }
+                val exact = exactTextHits(lines(), keys)
+                if (exact.isNotEmpty()) return exact
+
+                // 首次 phone_observe 也会登记新快照。重新查树取配套的 ref 和 snapshotId，
+                // 目标已经消失就本次未命中。已有行表时没有新读屏，可直接用刚查到的树。
+                return if (refreshRef) a11yHits(selector, keys)?.hits.orEmpty() else tree.hits
             }
-            return ocrExact.ifEmpty { hits }
+        }
+
+        // 清单取自本次选脚本的快照。只保留最近一张小图，连续轮询仍逐次匹配实时画面。
+        private var lastTemplate: Pair<PackTemplate, ByteArray>? = null
+
+        private suspend fun templateBytes(spec: PackTemplate): ByteArray? {
+            lastTemplate?.let { if (it.first === spec) return it.second }
+            val bytes = attempt {
+                // 清单加载到首次使用之间文件可能已被替换。只认 FlowPacks 校验过的规范路径和大小范围。
+                val file = spec.file
+                if (file.canonicalFile != file || !file.isFile) return@attempt null
+                val size = file.length()
+                if (size !in 1L..(512L * 1024)) return@attempt null
+                DataInputStream(file.inputStream()).use { input ->
+                    val image = ByteArray(size.toInt())
+                    input.readFully(image)
+                    image.takeIf { input.read() == -1 }
+                }
+            } ?: return null
+            lastTemplate = spec to bytes
+            return bytes
         }
 
         /**
@@ -201,12 +238,11 @@ internal object PhoneRunFlow : PhoneTool {
          */
         override suspend fun findTemplate(packId: String, selector: FlowSelector): List<FlowHit> {
             val id = selector.template?.trim()?.takeIf(String::isNotEmpty) ?: return emptyList()
-            val snapshot = FlowPacks.load(ctx.phone.screen.flowPackRoots)
-            val spec = snapshot.templates["$packId/$id"] ?: run {
+            val spec = templates["$packId/$id"] ?: run {
                 notes += "template:$packId/$id missing"
                 return emptyList()
             }
-            val bytes = runCatching { spec.file.readBytes() }.getOrNull() ?: return emptyList()
+            val bytes = templateBytes(spec) ?: return emptyList()
             val region = when (selector.region?.lowercase()) {
                 "top" -> LocalIconRegion.Top
                 "bottom" -> LocalIconRegion.Bottom
@@ -219,13 +255,7 @@ internal object PhoneRunFlow : PhoneTool {
                 refWidth = spec.refWidth,
                 scales = spec.scales,
             )
-            val result = try {
-                ctx.phone.screen.matchTemplate(template, region)
-            } catch (c: CancellationException) {
-                throw c
-            } catch (t: Throwable) {
-                return emptyList()
-            }
+            val result = attempt { ctx.phone.screen.matchTemplate(template, region) } ?: return emptyList()
             if (result is TemplateResult.Miss) {
                 // `not_found` 是等页面出现的常态，记下来只会把 trace 灌满；其余原因（受保护、截不到）值得留一行。
                 if (result.reason != TemplateResult.Miss.NotFound.reason) {
@@ -312,8 +342,7 @@ internal object PhoneRunFlow : PhoneTool {
             // 这里只是把已经打开过的 App 拉到前台，不改变这次任务的目标 App。
             // `cold` 由脚本显式要求时才杀进程重起——第一步要的是「从上首页开始」，
             // 热启动会回到上次停留的页面，底栏可能根本不在那一屏。
-            val opened = runCatching { ctx.phone.screen.openApp(packageName, cold = cold) }
-                .getOrNull() ?: return false
+            val opened = attempt { ctx.phone.screen.openApp(packageName, cold = cold) } ?: return false
             if (opened !is ActionResult.Ok) {
                 notes += "launch:$packageName:${opened::class.simpleName}"
                 return false
@@ -350,14 +379,24 @@ internal object PhoneRunFlow : PhoneTool {
          * 停十几秒之后屏上早就不是原来那一帧了。
          */
         override suspend fun dialog(seconds: Int, dismiss: List<String>): Boolean {
-            val shut = dismiss.ifEmpty { splitTexts(DISMISS_TEXTS) }
-            // 先确认「打开/允许」在——只有一个「取消」不算框，正经 App 里到处都是取消
-            if (firstWord(splitTexts(ACCEPT_TEXTS)) == null) return false
-            if (firstWord(shut) == null) return false
+            val shut = dismiss.ifEmpty { DISMISS_TEXTS }
+            if (dialogTarget(shut) == null) return false
             delay(seconds.coerceIn(0, 120) * 1_000L)
-            // 框可能自己超时消失了：不在了也算过关，广告那边早记上了这次跳转
-            val again = firstWord(shut) ?: return true
-            return tapAt(again.second, again.third)
+            // 框自己消失也算过关。重新确认两侧仍在同一屏，避免点到下一页的「取消」。
+            val (x, y) = dialogTarget(shut) ?: return true
+            return tapAt(x.coerceIn(0, 999), y.coerceIn(0, 999))
+        }
+
+        private suspend fun dialogTarget(dismiss: List<String>): Pair<Int, Int>? {
+            val lines = readLines()
+            val target = dismiss.firstNotNullOfOrNull { key ->
+                lines.firstOrNull { it.name.contains(key, ignoreCase = true) }
+            } ?: return null
+            // 「不允许」本身也包含「允许」，同一条 OCR 行不能独自证明两侧都在。
+            val hasAccept = lines.any { line ->
+                line !== target && ACCEPT_TEXTS.any { line.name.contains(it, ignoreCase = true) }
+            }
+            return if (hasAccept) target.center else null
         }
 
         /**
@@ -369,7 +408,7 @@ internal object PhoneRunFlow : PhoneTool {
         override suspend fun hold(seconds: Int): Int {
             val command = "am start --display \$MIKA_DISPLAY_ID " +
                 "-n com.wangzan101.mika/.cap.phone.hold.HoldOverlayActivity --ei seconds $seconds"
-            val result = runCatching { ctx.screen.systemCommand(command) }.getOrNull() ?: return 0
+            val result = attempt { ctx.screen.systemCommand(command) } ?: return 0
             if (result.exitCode != 0) return 0
             // 遮罩自己带倒计时。等它撤掉再往下走，否则后面的点击全落在它身上。
             delay(seconds * 1_000L + 800)
@@ -379,11 +418,9 @@ internal object PhoneRunFlow : PhoneTool {
         /** 抓包开着时读最近一次 `finishWatch` 的奖励条数，并累计到这一趟的总数。 */
         override suspend fun reward(): Int {
             val net = ctx.network ?: return unknownReward()
-            val status = runCatching { net.captureStatus() }.getOrNull() ?: return unknownReward()
+            val status = attempt { net.captureStatus() } ?: return unknownReward()
             if (!status.capturing) return unknownReward()
-            val body = runCatching {
-                net.getResponseBody(null, FINISH_WATCH, asString = true)
-            }.getOrNull() ?: return 0
+            val body = attempt { net.getResponseBody(null, FINISH_WATCH, asString = true) } ?: return 0
             val text = body.body ?: return 0
             if (RewardTaskPlan.succeeded(text) == false) return 0
             val n = RewardTaskPlan.rewardCount(text).coerceAtLeast(0)
@@ -405,29 +442,27 @@ internal object PhoneRunFlow : PhoneTool {
         var rewardUnknown = false
             private set
 
-        /** 屏上读得出来的字，按文本层给（千分比坐标）。 */
-        private suspend fun words(): List<ScreenWord> {
-            val content = call("phone_observe", TEXT_ONLY) ?: return emptyList()
-            val list = content["visibleText"] as? JsonArray ?: return emptyList()
-            return list.mapNotNull { item ->
-                val obj = item as? JsonObject ?: return@mapNotNull null
-                val name = (obj["text"] as? JsonPrimitive)?.contentOrNull ?: return@mapNotNull null
-                val c = (obj["center"] as? JsonArray)
-                    ?.mapNotNull { (it as? JsonPrimitive)?.intOrNull } ?: return@mapNotNull null
-                if (c.size < 2) return@mapNotNull null
-                ScreenWord(name, c[0].coerceIn(0, 999), c[1].coerceIn(0, 999))
-            }
-        }
+        private data class TreeHits(val hits: List<FlowHit>, val exact: Boolean)
 
-        /** 按候选词顺序挑第一个出现在屏上的，返回 (原词, x, y)。 */
-        private suspend fun firstWord(keys: List<String>): Triple<String, Int, Int>? {
-            if (keys.isEmpty()) return null
-            val found = words()
-            for (k in keys) {
-                found.firstOrNull { it.text.contains(k, ignoreCase = true) }
-                    ?.let { return Triple(it.text, it.x, it.y) }
+        private suspend fun queryTree(selector: FlowSelector, text: String? = null): List<FlowHit> {
+            val args = buildJsonObject {
+                text?.let { put("text", it) }
+                selector.role?.let { put("role", it) }
+                selector.id?.let { put("resourceId", it) }
+                put("limit", 100)
             }
-            return null
+            val label = text ?: selector.label
+            val content = call("phone_query", args.toString()) ?: run {
+                notes += "qfail:$label"
+                return emptyList()
+            }
+            val hits = parseMatches(content, label)
+            if (hits.isEmpty()) {
+                // 只记录有候选却全部被剔除的情况，正常的轮询未命中不记日志。
+                val total = (content["total"] as? JsonPrimitive)?.intOrNull ?: 0
+                if (total > 0) notes += "drop:$label(total=$total)"
+            }
+            return hits
         }
 
         /**
@@ -440,40 +475,15 @@ internal object PhoneRunFlow : PhoneTool {
          * 都是严格的独立文本，一条就够；一条都不等时才退回包含（「恭喜获得 +10积分」
          * 这类带后缀的按钮只能靠包含）。
          *
-         * `limit` 也从 30 提到 200：单字候选动辄几十条，底栏那个最靠下的很容易被截掉。
+         * `limit` 取端口上限 100，单字候选动辄几十条，底栏那个最靠下的很容易被截掉。
          */
-        private suspend fun a11yHits(selector: FlowSelector): List<FlowHit> {
-            val texts = selector.texts.ifEmpty { listOf("") }
-            for (text in texts) {
-                val args = buildJsonObject {
-                    if (text.isNotEmpty()) put("text", text)
-                    selector.role?.let { put("role", it) }
-                    selector.id?.let { put("resourceId", it) }
-                    // 上限就是 100，传 200 会被端口判成非法参数、整个查询失败。
-                    put("limit", 100)
-                }
-                val content = call("phone_query", args.toString())
-                if (content == null) {
-                    // 参数不合法时端口直接回 ok:false（例如 limit 超出 1..100），
-                    // 以前这里静默 continue，看起来就是「屏上查不到这个词」。
-                    notes += "qfail:$text"
-                    continue
-                }
-                val hits = parseMatches(content, text)
-                if (hits.isEmpty()) {
-                    // `total=0` 是「这一屏就是没有这个词」，wait/loop 每圈都会碰到，记了只是灌水。
-                    // 有候选却被剔空才值得留一行——那种才是判据写错了。
-                    val total = (content["total"] as? JsonPrimitive)?.intOrNull ?: 0
-                    if (total > 0) notes += "drop:$text(total=$total)"
-                    continue
-                }
+        private suspend fun a11yHits(selector: FlowSelector, keys: List<String>): TreeHits? {
+            for (text in keys) {
+                val hits = queryTree(selector, text)
+                if (hits.isEmpty()) continue
                 val w = text.trim()
                 val exact = hits.filter { it.name.trim().equals(w, ignoreCase = true) }
-                if (exact.isNotEmpty()) {
-                    lastExact = true
-                    return exact
-                }
-                lastExact = false
+                if (exact.isNotEmpty()) return TreeHits(exact, exact = true)
                 // 一两个字的选择器（底栏「我」）不接受包含兜底：这种词出现在长句里太常见，
                 // 拿它当命中只会点到书评和简介上。宁可这一圈判「没找到」，让上层换个 case。
                 if (w.length < 3) continue
@@ -482,16 +492,15 @@ internal object PhoneRunFlow : PhoneTool {
                 // 兜底的前提是「这个名字就是这个控件，只是带了后缀」：后缀不该比词本身还长。
                 // `开心收下 +10`（8 字，词 4 字）要留，`听一分钟就知道了`（8 字，词只有 3 字）要剔。
                 val bounded = hits.filter { it.name.trim().length <= w.length * 2 + 1 }
-                if (bounded.isNotEmpty()) return bounded
-                continue
+                if (bounded.isNotEmpty()) return TreeHits(bounded, exact = false)
             }
-            return emptyList()
+            return null
         }
 
-        private suspend fun textHits(selector: FlowSelector): List<FlowHit> {
+        private suspend fun readLines(): List<FlowHit> {
             val content = call("phone_observe", TEXT_ONLY) ?: return emptyList()
             val words = content["visibleText"] as? JsonArray ?: return emptyList()
-            val lines = words.mapNotNull { element ->
+            return words.mapNotNull { element ->
                 val obj = element as? JsonObject ?: return@mapNotNull null
                 val name = (obj["text"] as? JsonPrimitive)?.contentOrNull ?: return@mapNotNull null
                 val center = obj["center"] as? JsonArray ?: return@mapNotNull null
@@ -499,9 +508,6 @@ internal object PhoneRunFlow : PhoneTool {
                 val y = (center.getOrNull(1) as? JsonPrimitive)?.intOrNull ?: return@mapNotNull null
                 FlowHit(name = name, center = x to y, fromText = true)
             }
-            // 锚点不做长度闸：锚点是标题，天生就长（「再完成3个广告任务得10点章节卡」20 字），
-            // 闸只该管「要点的东西」——3 字的「知道了」不许命中 8 字的广告文案。
-            return textLineHits(lines, selector.texts, lengthGate = !selector.anchor)
         }
 
         /**
@@ -581,10 +587,19 @@ internal object PhoneRunFlow : PhoneTool {
             return out
         }
 
+        /** 普通端口失败可降级。即使端口取消后仍给出回执，也要在下一次读屏或动作前退出。 */
+        private suspend inline fun <T> attempt(block: () -> T): T? {
+            val context = currentCoroutineContext()
+            context.ensureActive()
+            val result = screenAttempt(block)
+            context.ensureActive()
+            return result
+        }
+
         private suspend fun call(tool: String, args: String): JsonObject? {
-            val result = runCatching {
+            val result = attempt {
                 sub.run(Part.ToolCall("${ctx.callId}.flow${n++}", tool, args))
-            }.getOrNull() ?: return null
+            } ?: return null
             val content = result.content
             if (content["ok"] != JsonPrimitive(true)) return null
             return content
@@ -592,19 +607,16 @@ internal object PhoneRunFlow : PhoneTool {
     }
 }
 
-/** 屏上的一句话和它的千分比中心。 */
-private data class ScreenWord(val text: String, val x: Int, val y: Int)
-
 /**
  * 跳转确认框上「取消」那一侧的词。
  *
  * 顺序是从最安全到最将就：`取消` 什么也不做，`仅此一次`/`以后再说` 只是把授权推迟。
- * 全部不含「打开」「允许」——这两个在 [ACCEPT_TEXTS] 里，用来判断框在不在，永远不点。
+ * [ACCEPT_TEXTS] 只用来判断框在不在，落指只按取消侧的词表挑选。
  */
-private const val DISMISS_TEXTS = "取消,不允许,拒绝,禁止,暂不允许,暂不,仅此一次,以后再说"
+private val DISMISS_TEXTS = listOf("取消", "不允许", "拒绝", "禁止", "暂不允许", "暂不", "仅此一次", "以后再说")
 
 /** 确认框上「放行」那一侧的词。只用来看「框在不在」，不点。 */
-private const val ACCEPT_TEXTS = "打开,确定,允许,继续"
+private val ACCEPT_TEXTS = listOf("打开", "确定", "允许", "继续")
 
 /** 激励广告结账的那条接口，路径片段匹配。 */
 private const val FINISH_WATCH = "video/adv/finishWatch"
@@ -619,9 +631,8 @@ private const val FINISH_WATCH = "video/adv/finishWatch"
  */
 private const val TEXT_ONLY = "{\"text\":true}"
 
-/** 逗号分隔的词表拆开。 */
-private fun splitTexts(raw: String): List<String> =
-    raw.split(',', '，').map(String::trim).filter(String::isNotEmpty)
+private fun exactTextHits(lines: List<FlowHit>, keys: List<String>): List<FlowHit> =
+    lines.filter { line -> keys.any { line.name.trim().equals(it.trim(), ignoreCase = true) } }
 
 /**
  * 屏上文字（OCR 整行）怎么对上选择器的词表。
@@ -632,9 +643,7 @@ private fun splitTexts(raw: String): List<String> =
  * 2. 一两个字的词不做包含兜底（「我」会命中整段书评，「福利」命中「领福利」）；
  * 3. 包含兜底要求**整行长度 ≤ 词长×2+1**——超出这条就是「一句话」，不是按钮：
  *    「听一分钟就知道了」（8 字）不该被 3 字的「知道了」抓走；
- *    而锚点 `taskNearTexts` 也因此必须够长，7 字的「广告任务得奖励」对 11 字的整行
- *    （11 ≤ 15）过得去，4 字的「广告任务」（11 > 9）过不去——2026-12-11 实测，
- *    锚点永远查不到，收手判据永远不成立。
+ *    查锚点时跳过长度闸，允许在长标题里用「广告任务」定位。
  *
  * 抽出来是为了能被单测钉住：它是纯函数，跑真机的条件（整行多长、词多长）在测试里能复现。
  */
@@ -645,7 +654,7 @@ internal fun textLineHits(
     lengthGate: Boolean = true,
 ): List<FlowHit> {
     if (keys.isEmpty()) return lines
-    val exact = lines.filter { line -> keys.any { line.name.trim().equals(it.trim(), ignoreCase = true) } }
+    val exact = exactTextHits(lines, keys)
     if (exact.isNotEmpty()) return exact
     if (keys.all { it.trim().length < 3 }) return emptyList()
     return lines.filter { line ->

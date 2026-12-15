@@ -414,6 +414,9 @@
     <string name="network_capture_packs_channel_cronet">Cronet 偏移 ×%1$d</string>
     <string name="network_capture_packs_channel_jni">进程内入口 ×%1$d</string>
     <string name="network_capture_packs_channel_codec">响应解码 ×%1$d</string>
+    <string name="network_capture_packs_channel_flow">应用脚本 ×%1$d</string>
+    <string name="network_capture_packs_channel_api">接口脚本 ×%1$d</string>
+    <string name="network_capture_packs_channel_template">图片模板 ×%1$d</string>
     <string name="network_capture_packs_channel_host">域名补全</string>
     <string name="network_capture_packs_channel_code">dex 代码</string>
     <string name="network_capture_packs_import">导入插件包</string>

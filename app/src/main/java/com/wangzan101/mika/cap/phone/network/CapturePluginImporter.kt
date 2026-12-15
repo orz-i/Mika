@@ -2,6 +2,7 @@ package com.wangzan101.mika.cap.phone.network
 
 import com.agent.use.common.network.plugin.EXTERNAL_PLUGIN_ID_PREFIX
 import com.agent.use.common.network.plugin.external.ExternalCapturePluginLoader
+import com.agent.use.common.network.plugin.external.ExternalCapturePluginLoader.PackInfo
 import java.io.File
 import java.util.zip.ZipInputStream
 
@@ -12,8 +13,7 @@ import java.util.zip.ZipInputStream
  *
  * 1. [stage] 解到 `capture_plugins_staging/<token>/` 并校验，得到 [Staged]。
  *    此时**还没有生效**——包里写了什么、会碰哪些通道，都在这一步读出来给界面显示。
- * 2. [install] 把暂存目录搬进 `capture_plugins/<id>/`。目录名用包自己的 id，
- *    所以再导入同一个包是覆盖升级，不是并排两份。
+ * 2. [install] 按清单 id 覆盖已有包。新包放到 `capture_plugins/<id>/`。
  *
  * 支持两种来源：`.zip`（包里可以再套一层目录）和单独的 `plugin.json`（纯配置包）。
  * 没做代码签名——这里只保证"路径不越界、大小有上限、接口版本和校验和对得上"，
@@ -71,7 +71,7 @@ object CapturePluginImporter {
     /**
      * 解出来、校验过、还没装的一个包。
      *
-     * [root] 是 inspect 的扫描根（里面只有 [dir] 一项），[info] 是加载器对它的判断。
+     * [root] 是本次导入的暂存目录，[dir] 是其中的包目录，[info] 是加载器对它的判断。
      */
     data class Staged(
         val root: File,
@@ -101,17 +101,18 @@ object CapturePluginImporter {
                 root.deleteRecursively()
                 return Outcome.Failed(Reason.Unreadable, "mkdirs")
             }
+            val candidates = mutableListOf<File>()
             if (looksLikeZip(source)) {
-                unzipInto(source, unpacked)?.let { failure ->
+                unzipInto(source, unpacked, candidates)?.let { failure ->
                     root.deleteRecursively()
                     return failure
                 }
             } else {
                 // 不是压缩包就当单份 plugin.json：纯配置包常见这种分发方式。
                 source.copyTo(File(unpacked, ExternalCapturePluginLoader.PLUGIN_FILE_NAME), overwrite = true)
+                candidates += unpacked
             }
 
-            val candidates = packageDirs(unpacked)
             when {
                 candidates.isEmpty() -> {
                     root.deleteRecursively()
@@ -126,23 +127,8 @@ object CapturePluginImporter {
                 }
             }
 
-            // 统一成「扫描根下只有一层包目录」，inspect 才有确定的输入。
-            val dir = File(root, "pkg")
-            val from = candidates.single()
-            if (!from.renameTo(dir)) {
-                if (!copyTree(from, dir)) {
-                    root.deleteRecursively()
-                    return Outcome.Failed(Reason.Unreadable, "move")
-                }
-                from.deleteRecursively()
-            }
-            // 剩下的顶层杂物（压缩包里夹的 README、__MACOSX）不装。
-            unpacked.deleteRecursively()
-
-            val info = ExternalCapturePluginLoader.inspect(
-                rootDir = root,
-                idPrefix = EXTERNAL_PLUGIN_ID_PREFIX,
-            ).firstOrNull()
+            val dir = candidates.single()
+            val info = ExternalCapturePluginLoader.inspectPackage(dir)
             if (info == null) {
                 root.deleteRecursively()
                 return Outcome.Failed(Reason.NotAPackage)
@@ -164,30 +150,51 @@ object CapturePluginImporter {
      */
     fun install(staged: Staged, pluginsDir: File): InstallResult {
         val id = staged.specId
-        if (id.isBlank() || id.any { it == '/' || it == '\\' } || ".." == id) {
+        if (id.isBlank() || id.startsWith('.') || id.any { it == '/' || it == '\\' }) {
             return InstallResult.Failed(Reason.Invalid, "spec_invalid_id")
+        }
+        if (!File(staged.dir, ExternalCapturePluginLoader.PLUGIN_FILE_NAME).isFile) {
+            return InstallResult.Failed(Reason.NotAPackage)
         }
         if (!pluginsDir.isDirectory && !pluginsDir.mkdirs()) {
             return InstallResult.Failed(Reason.Unreadable, "mkdirs")
         }
-        val target = File(pluginsDir, id)
+        // 手工放入的包目录可以任意命名。沿用已有目录，避免同一 id 并排两份，或覆盖别的包。
+        val installed = ExternalCapturePluginLoader.inspect(pluginsDir, verifyChecksum = false)
+        val existing = updateTarget(installed, staged.info.id)?.let { File(it.dir) }
+        val target = existing ?: File(pluginsDir, id)
+        if (existing == null && target.exists()) return InstallResult.Failed(Reason.Invalid, "directory_in_use:$id")
+        if (target.canonicalFile != File(pluginsDir.canonicalFile, target.name)) {
+            return InstallResult.Failed(Reason.Invalid, "invalid_target:$id")
+        }
         val staging = File(pluginsDir, INSTALL_TMP_PREFIX + id)
         if (staging.exists()) staging.deleteRecursively()
 
         if (!staged.dir.renameTo(staging) && !copyTree(staged.dir, staging)) {
+            staging.deleteRecursively()
             return InstallResult.Failed(Reason.Unreadable, "copy")
         }
-        val replaced = target.isDirectory
-        if (replaced && !target.deleteRecursively()) {
+        val backup = File(staged.root, "previous")
+        val replaced = existing != null
+        if (replaced && !target.renameTo(backup)) {
             staging.deleteRecursively()
             return InstallResult.Failed(Reason.Unreadable, "replace")
         }
         if (!staging.renameTo(target)) {
+            if (replaced) backup.renameTo(target)
             staging.deleteRecursively()
             return InstallResult.Failed(Reason.Unreadable, "rename")
         }
         staged.root.deleteRecursively()
         return InstallResult.Installed(id, replaced)
+    }
+
+    /** 加载器按目录名升序返回。清单损坏时 id 只是目录名占位，不能据此覆盖目录。 */
+    internal fun updateTarget(packs: List<PackInfo>, id: String): PackInfo? {
+        val matches = packs.filter { it.id == id && it.packages.isNotEmpty() }
+        return matches.lastOrNull { it.error == null && !it.disabledInFile }
+            ?: matches.lastOrNull { it.error == null }
+            ?: matches.lastOrNull()
     }
 
     /** 用户取消导入：把暂存目录删掉，别留在那儿占地方。 */
@@ -218,7 +225,7 @@ object CapturePluginImporter {
      * 只做两件事：拒绝越界路径、限制解出来的总量。条目本身不挑扩展名——
      * 一个插件包可以有 json、dex、说明文件，加载器只认它认识的那几个。
      */
-    private fun unzipInto(source: File, target: File): Outcome.Failed? {
+    private fun unzipInto(source: File, target: File, candidates: MutableList<File>): Outcome.Failed? {
         val targetRoot = target.canonicalFile
         var total = 0L
         var entries = 0
@@ -235,6 +242,13 @@ object CapturePluginImporter {
                 val out = File(target, relative)
                 if (!out.canonicalFile.startsWith(targetRoot)) {
                     return Outcome.Failed(Reason.UnsafeEntry, entry.name)
+                }
+                // 解包时已经知道清单位置，无需再递归扫描图片等附属目录。
+                if (out.name == ExternalCapturePluginLoader.PLUGIN_FILE_NAME) {
+                    val dirs = relative.split('/').dropLast(1)
+                    if (dirs.size <= MAX_SCAN_DEPTH && dirs.none { it.startsWith('.') || it == "__MACOSX" }) {
+                        candidates += requireNotNull(out.parentFile)
+                    }
                 }
                 out.parentFile?.mkdirs()
                 var written = 0L
@@ -265,20 +279,9 @@ object CapturePluginImporter {
         return parts.joinToString("/")
     }
 
-    /** 找所有含 `plugin.json` 的目录，最多下探 [MAX_SCAN_DEPTH] 层。 */
-    private fun packageDirs(root: File, depth: Int = 0): List<File> {
-        if (File(root, ExternalCapturePluginLoader.PLUGIN_FILE_NAME).isFile) return listOf(root)
-        if (depth >= MAX_SCAN_DEPTH) return emptyList()
-        return root.listFiles()
-            ?.filter { it.isDirectory && !it.name.startsWith(".") && it.name != "__MACOSX" }
-            ?.sortedBy { it.name }
-            ?.flatMap { packageDirs(it, depth + 1) }
-            .orEmpty()
-    }
-
     private fun copyTree(from: File, to: File): Boolean {
         if (!to.mkdirs() && !to.isDirectory) return false
-        val children = from.listFiles().orEmpty()
+        val children = from.listFiles() ?: return false
         for (child in children) {
             val dest = File(to, child.name)
             if (child.isDirectory) {

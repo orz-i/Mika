@@ -6,6 +6,7 @@ import java.nio.file.Files
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotSame
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -108,9 +109,12 @@ class FlowPacksTest {
             """{"id":"acme","apiVersion":1,"packages":["a.b"],
                "templates":[{"id":"close-x","file":"templates/close.png"}],
                "flows":[{"id":"f","steps":[
-                 {"op":"tap","query":{"source":"template","template":"close-x"}},
-                 {"op":"tap","query":{"source":"template","template":"close-y"}},
-                 {"op":"tap","query":{"source":"template"}}]}]}"""
+                  {"op":"tap","query":{"source":"template","template":"close-x"}},
+                  {"op":"tap","query":{"source":"template","template":"close-y"}},
+                  {"op":"branch","cases":[{"when":{"not":{"query":{"source":"template","template":"branch"}}},"then":[]}]},
+                  {"op":"loop","until":{"query":{"source":"template","template":"loop"}}},
+                  {"op":"returnto","until":{"source":"template","template":"home"}},
+                  {"op":"tap","query":{"source":"template"}}]}]}"""
         )
 
         val snapshot = FlowPacks.load(listOf(external))
@@ -118,12 +122,16 @@ class FlowPacksTest {
         assertEquals("拼错模板不影响脚本加载", 1, snapshot.flows.size)
         val errors = snapshot.errors.joinToString("\n")
         assertTrue(errors, errors.contains("template_unknown(close-y)"))
+        assertTrue(errors, errors.contains("template_unknown(branch)"))
+        assertTrue(errors, errors.contains("template_unknown(loop)"))
+        assertTrue(errors, errors.contains("template_unknown(home)"))
         assertTrue(errors, errors.contains("template_id_missing"))
         assertFalse("已有的模板不该报错", errors.contains("template_unknown(close-x)"))
     }
 
     @Test
-    fun replacingATemplateFileInvalidatesTheCache() {        val external = root("capture_plugins")
+    fun replacingATemplateFileInvalidatesTheCache() {
+        val external = root("capture_plugins")
         val dir = File(external, "acme")
         dir.mkdirs()
         File(dir, "templates").mkdirs()
@@ -134,6 +142,8 @@ class FlowPacksTest {
         )
 
         val first = FlowPacks.load(listOf(external))
+        File(dir, "templates/unused.png").writeText("other")
+        assertSame(first, FlowPacks.load(listOf(external)))
         png.writeBytes(byteArrayOf(9, 9, 9, 9))
         png.setLastModified(png.lastModified() + 2_000)
         val second = FlowPacks.load(listOf(external))
@@ -144,6 +154,12 @@ class FlowPacksTest {
             first.templates.getValue("external.acme/close-x").file,
             second.templates.getValue("external.acme/close-x").file,
         )
+        assertTrue(png.delete())
+        val absent = FlowPacks.load(listOf(external))
+        assertTrue(absent.templates.isEmpty())
+        assertTrue(absent.errors.any { "bad_file" in it })
+        png.writeText("back")
+        assertEquals(listOf("external.acme/close-x"), FlowPacks.ids(FlowPacks.load(listOf(external))))
     }
 
     /**

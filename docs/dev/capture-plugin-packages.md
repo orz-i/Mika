@@ -1,38 +1,26 @@
 # 抓包插件：所有 App 规则都是数据
 
-这份文档讲一件事：**接入或修复一个 App 的抓包，什么时候需要重编 aau，什么时候不需要。**
-
-结论先给：**不需要了。** 内置的 BOSS / 抖音 / 小红书 / cronet 兜底本身就是插件包，
-和用户自己放的插件包走同一份 `plugin.json`、同一个加载器。只有「自定义加密 / 有状态解码」
-这类本质是代码的东西才需要插件包里的 dex。
+内置包和外部包都用 `plugin.json` 声明抓包规则、应用脚本（`flows`）、接口脚本（`apis`）和图片模板（`templates`）。
+这些能力可以单独提供。更新声明无需重编 AAU，自定义解码逻辑可随包提供 dex。
 
 ---
 
-## 一、三种来源，一条加载路径
+## 一、插件来源与内置包更新
 
 | 来源 | 位置 | id 前缀 | 谁维护 |
 |---|---|---|---|
 | 内置插件包 | `assets/aau_capture_plugins/` → 安装到 `filesDir/capture_plugins_builtin/` | `builtin.` | 随 APK 发布，按 `version` 升级 |
 | 外部插件包 | `filesDir/capture_plugins/<名字>/plugin.json` | `external.` | 用户 / 现场 |
-| 覆盖配置 | `filesDir/aau_capture_plugins.json` | — | 设置页保存，优先级最高 |
+| 抓包覆盖配置 | `filesDir/aau_capture_plugins.json` | — | 设置页保存，仅用于抓包规则 |
 
-三者最后都进 `NetworkCapturePluginRegistry`，解析（`resolveEbpfProfile` / `resolveMiddlewares`）
-不区分来源。**注册表启动时是空的**——没有「编译进 aau 的那一份」，所以不会出现
-「配置改了但代码里那份还在赢」的情况。
-
-内置包安装到磁盘而不是直接从 assets 读，是为了：用户能看见它、能对比、能覆盖；
-加载器只需要认识目录，不必再写一套 `AssetManager` 分支。
+设置页和 `AppPluginPacks.roots()` 共用 `CapturePluginProfileStore`。抓包规则按内置包、外部包、覆盖配置的顺序加载到
+`NetworkCapturePluginRegistry`。脚本和模板直接从两个包目录发现，无需连接手机或初始化抓包注册表。
 
 ### 内置包的升级规则
 
-`plugin.json` 里的 `version`（整数）决定覆盖：
-
-- 磁盘上没有 → 安装
-- 磁盘上的 `version` < APK 里的 `version` → 覆盖
-- 否则跳过
-
-等于也跳过，是为了让「我手动调过的内置包」在一次无关的 APK 升级后还留着。
-**要改规则请走覆盖配置**（设置页保存），别直接改内置包目录——那份目录归版本管理。
+进程内首次使用时检查内置包。仅在磁盘缺少清单或磁盘 `version` 更低时安装，先复制模板等附件，最后写入 `plugin.json`。
+安装失败会在下次使用时重试。安装成功且内置根目录仍在时，后续调用复用该目录。
+**修改内置包的规则、脚本或图片都要递增 `version`。**
 
 ---
 
@@ -172,7 +160,8 @@ filesDir/capture_plugins_builtin/    # 内置包，由 assets 安装
     plugin.dex       # 可选，仅当需要自定义逻辑
 ```
 
-启动抓包时扫描一次（设置页打开时也会扫），单个包失败只记日志，不影响其它包。
+两个根目录都只查找直接子目录中的 `plugin.json`，跳过以 `.` 开头的目录。清单上限为 512 KiB。
+同一来源按目录名升序扫描，包的完整 id 由来源前缀和清单 `id` 组成。
 
 ### 4.2 `plugin.json`
 
@@ -199,12 +188,13 @@ filesDir/capture_plugins_builtin/    # 内置包，由 assets 安装
 
 | 字段 | 必填 | 说明 |
 |---|---|---|
-| `id` | 是 | `[A-Za-z0-9][A-Za-z0-9._-]{0,63}`，注册为 `external.<id>` 或 `builtin.<id>` |
+| `id` | 是 | `[A-Za-z0-9][A-Za-z0-9._-]{0,63}`，完整 id 为 `external.<id>` 或 `builtin.<id>` |
 | `apiVersion` | 否（默认 1） | 必须等于宿主支持的版本，否则直接拒绝 |
-| `version` | 否（默认 1） | 内置包的覆盖判据，只有内置包用得上 |
+| `version` | 否（默认 1） | 内置包按版本升级，外部包按清单 id 替换 |
 | `enabled` | 否（默认 true） | 设 false 等于停用这个包 |
 | `fallback` | 否（默认 false） | 兜底包：匹配所有包，用户要求「替换内置偏移」时不会被拆掉 |
 | `packages` | 是 | 匹配的包名；`*` 表示匹配所有包（兜底包的唯一表达方式） |
+| `flows` / `apis` / `templates` | 否 | 应用脚本、接口脚本和图片模板，分别用数组声明 |
 | `dex` | 否 | 只能是包目录内的文件名，不允许 `/`、`..` |
 | `sha256` | 否 | dex 的 SHA-256，写了就校验 |
 | `entryClass` | 否 | 实现 `NetworkCapturePlugin` 的类 |
@@ -234,7 +224,6 @@ filesDir/capture_plugins_builtin/    # 内置包，由 assets 安装
   宁可多一个 op，也不要让已有配置悄悄变味。
 - 原子操作刻意保持少而稳。想解 AES？那是插件包的活，不要往 DSL 里堆。
 - `apiVersion` 只在「插件与宿主的接口」变化时 +1，不是每次加字段都 +1。
-- 内置包的 `version` 在自己那份规则变了（App 升级、偏移重算）时 +1。
 
 ---
 
@@ -330,14 +319,11 @@ Mika 自身链路回归（装新包后跑「打开抖音，往下刷三条视频
 
 ---
 
-## 八、插件包自己声明，用户自己开关
+## 八、插件声明、启停与更新
 
-前七节都在讲"一个包能干什么"。这一节讲两件更基本的事：**它自己说它是干什么的**，
-以及**用户能不能在不改它的情况下把它关掉**。
+### 8.1 包自述
 
-### 8.1 `declaration`：包自述，给人看
-
-`plugin.json` 多一个可选段：
+`plugin.json` 的可选字段 `declaration` 提供名称、摘要、作者和说明。省略它不影响加载。
 
 ```json
 "declaration": {
@@ -351,209 +337,134 @@ Mika 自身链路回归（装新包后跑「打开抖音，往下刷三条视频
 }
 ```
 
-它**不参与任何判定**——写错了不影响抓包，`inspect` 也不会因为缺了它就拒绝。
-设置页原样显示：`name` 是标题、`summary` 是副标题、`author` 一行、`notes` 逐条列出。
+### 8.2 设置页的插件列表
 
-四个内置包都补了，版本从 1 升到 2（不升版本，设备上已安装的副本不会被覆盖，
-声明就永远看不见）。
+设置页复用本次加载的 `PackInfo`，显示来源、版本、适用包名、自述、通道和停用或出错原因。
+`PackInfo.channels` 中的 `flow:1`、`api:2`、`template:1` 等数字来自清单数组长度，实际可用条目由各自的解析器确定。
+只有脚本或模板的包也列在「插件包」中，不向抓包注册表写入空规则。
 
-### 8.2 声明分两栏：自述 + 实测
+### 8.3 禁用与同名回退
 
-`PackInfo` 同时带两样东西：
+用户停用的完整 id 写在 `filesDir/capture_plugin_state.txt`，每行一个。`builtin.demo` 与 `external.demo` 可独立开关。
+清单中 `enabled=false` 或用户停用都会让整包退出抓包、脚本和模板的可用列表。加载器把停用包列入 `skipped`，设置页仍可查看。
+清单自行停用或加载出错时，界面开关不可用。
 
-| 字段 | 来源 | 用途 |
+`PluginPackFiles` 先读内置包，再读外部包。清单无效、超限或 `apiVersion` 不兼容的包不能覆盖有效声明。
+同一完整 id 只保留最后一个有效且启用的包。若它只提供脚本或模板，旧副本的抓包规则也会退出注册表。
+`FlowPacks` 与 `ApiPacks` 共用清单和禁用状态，按需解析各自的条目。
+
+| 声明 | 使用入口 | 同名处理 |
 |---|---|---|
-| `declares` | `declaration.notes` | 包自己说它做什么 |
-| `sslRules` / `cronetRules` / `jniRules` / `codecs` / `hostFix` / `hasCode` | 解析 `ebpfProfile` 与 `declarative` 得出 | 它实际会碰什么 |
+| `flows` | `phone_run_flow`、聊天入口、模型脚本目录 | 按 Flow id 取最后一条解析成功的脚本 |
+| `apis` | `phone_app_api` | 按 API id 独立取最后一条解析成功的接口脚本 |
+| `templates` | Flow 选择器、`phone_match_template` | 按 `packId/templateId` 区分，Flow 只用所属包的模板 |
 
-界面上拼成一行「会碰：SSL 偏移 ×1 · 进程内入口 ×1 · 响应解码 ×6 · 域名补全 · dex 代码」。
-**只信自述**，一个包可以写"只读响应体"却挂 JNI；**只看计数**，用户又不知道为什么它要挂。
-两栏并排，撒谎的成本就落到明面上。
+停用或删除外部包后，同名 Flow 和 API 回退到仍启用的内置条目。两边都停用时，相关条目从目录中消失。
+`phone_app_api` 未指定 `api` 时默认列出匹配当前应用的接口。`phone_match_template` 可用完整键消除同名歧义。
 
-`PackInfo.channels` 是给程序用的稳定编码（`ssl:1`、`jni:2`、`codec:6`…），
-文案在 app 侧按语言拼，aau 不认识语言。
+未变的清单复用解析结果。`FlowPacks` 另行跟踪 `templates[].file`，只接受包内相对路径指向的 PNG、JPEG 或 WebP 图片，单张上限 512 KiB。
+模板引用缺失会记入 `errors`，补齐或替换图片后下次加载可见。
 
-### 8.3 开关不写进插件包
+### 8.4 聊天可见性
 
-关一个包的开关存在 `filesDir/capture_plugin_state.txt`，一行一个 id：
+`AppScriptCatalog` 从当前可用的 Flow 生成聊天入口。设置页导入、更新、删除或切换开关后，
+`loadIntoRegistry()` 重建注册表并通知已打开的聊天页刷新。点击入口只把 `prompt` 填入输入框，未声明时用插件名称和脚本标题组合。
+任务匹配先看 `triggers`，再看 `declaration.name`。单独的 API 或图片模板不生成聊天入口。
 
-```
-# 被关掉的抓包插件包，每行一个 id（带 builtin./external. 前缀）。
-builtin.xiaohongshu
-external.acme.market
-```
+### 8.5 外部包的安装与更新
 
-**为什么不改 `plugin.json` 的 `"enabled": false`**：包是随 APK 分发的货或者别人给的货，
-改它等于改坏它——下次升级覆盖、下一个人拿到的是被改过的副本，而且用户看不出"我关过"。
-id 带前缀是为了内置包和外部包同名时不互相影响。
+设置页接受单份 `plugin.json` 或 ZIP。导入器在 `capture_plugins_staging/` 中检查路径、大小和清单，
+ZIP 在根目录或最多三层子目录内只能有一份可识别的清单。源文件和解压总量各限 8 MiB，单文件限 4 MiB，最多 512 项。
+`inspectPackage()` 静态校验接口版本及所声明的 dex 和校验值，确认安装前不加载代码。
 
-配套的三处改动：
+新包默认装到 `capture_plugins/<id>/`。更新按清单 id 找到原目录，即使目录改过名也沿用，保留用户的禁用状态。
+若目标目录已被其他包占用或清单损坏、无法确认 id，则拒绝覆盖。替换前先备份旧目录，新目录改名失败时尝试恢复。
 
-- `ExternalCapturePluginLoader.load(..., disabledIds)` 跳过被关的包：不注册、不告警。
-  它们进 `Report.packs` 与 `Report.skipped`，**不再进 `rejected`**——"用户关掉的"不是错误。
-  文件里 `"enabled": false` 同理，以前报 `disabled` 错误，现在也只是 skipped。
-- `loadIntoRegistry()` 先摘掉上一次注册的所有 `builtin.` / `external.` 包再重装。
-  不摘的话，关掉一个包之后它还挂在注册表里，等于没关。
-- `inspect()` 是只读版：不实例化 dex、不碰 dalvik、不写注册表，设置页可以直接调。
-  坏包用目录名占位（`external.<目录名>`）留在列表里，否则它会从界面上凭空消失。
-
-### 8.4 设置页
-
-设置 › 高级与其他 › 端侧网络抓包 › eBPF 探测规则，顶部多一组「插件包」：
-
-- 每行：标题（没有 `declaration.name` 就用 id）、作用范围（兜底包写"全部应用"）、
-  通道摘要、来源胶囊（内置 / 外部 / 已关 / 有错）、右侧开关。
-- 点行打开声明弹窗：版本与接口号、`summary`、作者、作用范围、通道、`notes` 逐条，
-  以及为什么没生效（`plugin.json` 自己关的 / 在这里关的 / 校验失败的原因）。
-- 开关立刻生效：`setPackEnabled` 写完状态文件就重装注册表，不用等下一次抓包 attach。
-
-### 8.5 从设置页导入
-
-8.4 之前，装一个外部包只有一条路：把目录推进
-`/data/data/com.wangzan101.mika/files/capture_plugins/`。手机上没有文件管理器能进私有目录，
-所以那条路实际上只有 adb 能走。现在设置页里有「导入插件包」：
-
-```
-选文件 → 落暂存 → 解包 + 校验 → 声明确认框 → 搬进 capture_plugins/<id> → 重装注册表
-```
-
-**支持两种文件**：`.zip`（包可以再套一层目录，`acme/plugin.json` 也认）和单份 `plugin.json`
-（纯配置包）。判断是不是 zip 看头四个字节 `PK`，不看扩展名——文件和它的名字经常对不上。
-
-**为什么要两次确认**：解包和校验都在暂存区（`capture_plugins_staging/`）做，`capture_plugins/`
-一个字节都不动。用户在确认框里看到的是这个包自己的声明和实测通道（和 8.2 的详情弹窗同一套），
-带 dex 的包额外警告一行「会跑在 Mika 的进程里」。点「安装」才搬。取消就把暂存目录删掉。
-
-**目录名用裸 id**（`external.acme.market` → `acme.market`），所以再导入同一个包是覆盖升级而不是
-并排两份。覆盖不是原地写：先落到 `.install-<id>` 再改名，中途失败最多留一个 `.` 开头的残骸，
-加载器不扫它，`loadIntoRegistry` 下次会清掉。
-
-**校验的分寸**：只保证路径不越界（绝对路径、`..`、盘符）、大小有上限（单包 8 MiB、单片 4 MiB、
-512 条）、接口版本与 sha256 对得上。**没有做代码签名**——插件代码与宿主同进程，这件事从
-`allowCode` 那一侧管，不在这里假装解决。
-
-**一个坑**：SAF 给的 `content://` uri 只在回调前后有效，而解包可能很慢，所以先整份复制到暂存区
-再解。复制这一层换来的是：解包失败时文件已经在私有目录里，不需要再向系统要一次读权限。
-
-**删除**：外部包的详情弹窗底部有「删除这个插件包」，确认后删目录并重装注册表。
-内置包不给删——它在 assets 里，删了下次启动又回来；对它该做的是关掉开关。
-
-失败原因按类别给（没有 `plugin.json` / 一个包里有多份 / 太大 / 路径越界 / 读不出来 / 校验不过），
-最后一种额外把加载器的原话（`api_version_mismatch:99!=1`）照原样显示：用户要拿它去改包，
-转述一遍只会丢信息。
+手动放入多个同 id 副本时，设置页会在名称旁显示目录名。更新优先选目录名排序最后、校验通过且清单启用的副本。
+只有停用或出错的副本时，优先更新清单有效的那份。用户开关按完整 id 对所有副本生效。
+删除只移除选中的目录。仍有同 id 副本时保留开关状态，删掉最后一份才清除禁用记录。内置包只能停用。
 
 ---
 
-## 九、L4：应用脚本（`flows`）
+## 九、L4 应用脚本（`flows`）
 
-抓包解决「看得见请求」，脚本解决「点得动界面」。同一个 `plugin.json` 里多一个 `flows` 数组，
-一个 App 一个包：既能写解码规则，也能写操作流程，改文案不用重编宿主。
+`aau-ui` 的 `AppFlowSpec` 解析脚本，`FlowRunner` 解释步骤，Mika 通过 `FlowHost` 实现读屏和动作。
+脚本只能使用已定义的操作。未知字段会被忽略，未知 `op` 使所在脚本解析失败，同包其他脚本仍可用。
 
-### 9.1 形态
+### 9.1 脚本选择与参数
 
-`assets/aau_capture_plugins/qidian/plugin.json`（起点读书）就是只带脚本的包：
+`phone_run_flow` 指定 `flow` 时按 id 查找，省略时要求当前前台应用恰好匹配一条脚本。
+脚本未指定 `packages` 时继承包的声明。`params` 是 JSON 对象，如 `{"rounds":2}`，标量值覆盖脚本默认值。
+`${name}` 引用未定义的变量会报 `missing_var`。
+
+起点读书 `assets/aau_capture_plugins/qidian/plugin.json` 中的 `reward-video` 用 `loop` 和 `branch` 判断当前页面。
+下面节选导航循环中的一个分支，条件和点击使用同一组文字。
 
 ```json
 {
-  "id": "qidian",
-  "apiVersion": 1,
-  "packages": ["com.qidian.QDReader"],
-  "flows": [{
-    "id": "reward-video",
-    "params": {"rounds": {"type": "int", "default": "9"}},
-    "steps": [
-      {"op": "wait", "query": {"textAny": ["激励任务", "书架", "今日阅读"]}, "timeoutMs": 15000, "optional": true},
-      {"op": "if", "not": {"text": "激励任务"}, "then": [
-        {"op": "tap", "at": [870, 209]},
-        {"op": "sleep", "ms": 1500}
-      ]},
-      {"op": "repeat", "times": "${rounds}", "as": "round", "steps": [
-        {"op": "tap", "query": {"text": "领取", "exclude": ["已领"]}, "optional": true},
-        {"op": "tap", "query": {"text": "去完成", "near": "激励任务", "pick": "nearest"}},
-        {"op": "wait", "query": {"text": "激励任务"}, "gone": true, "timeoutMs": 25000, "optional": true},
-        {"op": "if", "query": {"text": "激励任务"}, "then": [
-          {"op": "if", "query": {"text": "已领取"}, "then": [{"op": "stop", "reason": "all_claimed"}]},
-          {"op": "stop", "reason": "ad_not_shown"}
-        ]},
-        {"op": "sleep", "ms": 15600},
-        {"op": "tap", "query": {"textAny": ["去微信立即玩", "立即试玩"], "source": "text", "pick": "maxY"}, "optional": true},
-        {"op": "returnto", "package": "com.qidian.QDReader", "max": 3},
-        {"op": "tap", "query": {"textAny": ["退出关闭", "关闭视频"]}, "optional": true}
-      ]},
-      {"op": "stop", "reason": "round_limit"}
+  "op": "branch",
+  "cases": [{
+    "when": {"query": {"textAny": ["${giftTexts}"]}},
+    "then": [
+      {"op": "tap", "query": {"textAny": ["${giftTexts}"]}, "optional": true},
+      {"op": "sleep", "ms": 800}
     ]
   }]
 }
 ```
 
-### 9.2 九个 op
+### 9.2 操作与条件
 
-| `op` | 字段 | 做什么 |
+| `op` | 主要字段 | 行为 |
 |---|---|---|
-| `tap` | `query` 或 `at: [x,y]`、`optional` | 点一个元素；**先按命中项的中心点落指**，坐标缺失才退回 `ref`（原因见 9.3） |
-| `wait` | `query`、`gone`、`timeoutMs`、`stop`、`optional` | 等它出现/消失；超时可以按 `stop` 给的 reason 结束整条脚本 |
-| `sleep` | `ms` | 等固定时长（正片、浏览时长） |
-| `back` | `times` | 按返回键 |
-| `returnto` | `package`、`max`、`settleMs` | 按返回直到回到指定 App；回不去就 `stuck_outside` |
-| `if` | `query` / `not` / `foreground`，`then`、`else` | 条件分支。`foreground` 写 `!com.foo` 表示「不是它」 |
-| `repeat` | `times`、`as`（默认 `round`）、`steps` | 定次循环，当前轮次进 `${round}` |
-| `stop` | `reason` | 正常收尾（`round_limit`、`all_claimed`、`ad_not_shown`）；理由会原样进回执 |
-| `log` | `text` | 进回执的 `log`，不碰界面 |
+| `tap` | `query` 或 `at`、`coords`、`retries`、`retryMs` | 点击目标或指定坐标。按选择器点击时 `retries` 是总尝试次数（1–5） |
+| `swipe` | `from`、`to`、`durationMs` | 按千分比坐标滑动 |
+| `wait` | `query`、`gone`、`timeoutMs`、`stop`、`optional` | 等待出现，`gone=true` 时等待消失 |
+| `sleep` | `ms` | 固定等待 |
+| `launch` / `back` | `package`、`cold`、`settleMs` / `times` | 在任务屏启动应用或按返回键 |
+| `returnto` | `package`、`until`、`max`、`settleMs`、`strict`、`as` | 逐次返回并检查前台包名和可选的页面选择器，仍未到达时尝试重新拉起应用 |
+| `if` / `branch` | 条件、`then`、`else` / `cases`、`else` | `branch` 按顺序执行首个 `when` 成立的分支 |
+| `repeat` | `times`、`as`、`steps` | 定次循环，轮次从 1 开始，变量名默认 `round` |
+| `loop` | `until`、`max`、`pollMs`、`steps`、`as` | 每轮先判断条件，`as` 记录实际执行轮数 |
+| `dialog` | `seconds`、`dismiss`、`as` | 等待前后分别用 OCR 核对确认和取消两侧，按新位置点击取消侧 |
+| `hold` / `reward` | `seconds`、`as` / `as` | 分别记录遮罩秒数和奖励条数。奖励核对通道未开启时记 `-1` |
+| `stop` / `log` | `reason` / `text` | 正常结束并写入 `stopped`，或仅记录日志 |
 
-选择器字段：
+`if`、`branch.cases[].when` 和 `loop.until` 都支持 `query`、`not`、`foreground` 或 `var` 条件。
+`foreground` 可用 `!` 取反，`var` 按 `equals` 比较，默认比较 `yes`。
+`returnto.until` 直接写选择器。回到目标应用但页面不符时默认记录 `stuck_in_page` 并继续，`strict=true` 时失败。
+返回失败或仍在应用外会以 `back_failed` 或 `stuck_outside` 结束。
 
-| 字段 | 说明 |
+### 9.3 选择器与落指
+
+**Mika 默认用 `ref` 点击无障碍节点**，同时传回对应的 `snapshotId`。无有效边界框但有 `ref` 的节点仍可点击。
+`ref` 缺失或点击失败时，不自动改点节点中心。Flow 的 OCR 行和模板命中按中心坐标落指。
+显式写 `coords=true` 且中心有效时优先点坐标，`at` 则直接指定 0–999 的坐标。
+
+| `source` | 查找规则 |
 |---|---|
-| `text` / `textAny` | 包含匹配，忽略大小写 |
-| `exclude` | 名字里含这些词的命中不算。`领取` 会命中 `已领取`，点灰按钮没反应还占掉一轮 |
-| `role` / `id` | 无障碍类名 / 资源 ID 的子串 |
-| `source` | `a11y`（默认，带 ref）或 `text`（OCR 行，只有 0–999 坐标） |
-| `pick` | `first` / `last` / `maxY` / `minY` / `nearest`；`nearest` 要配 `near`（锚点文字） |
-| `near` | 锚点。**先查锚点、再查目标**——每次查询都会刷新快照，顺序反了 ref 就过期 |
+| `a11y`（默认） | `text` / `textAny` 按词查树。整串相等时直接采用，只有包含匹配时优先采用整行相等的 OCR 结果。树未命中时再按 OCR 行匹配。只给 `role` 或 `id` 时仅查树 |
+| `text` | 直接匹配 OCR 行，忽略大小写，优先整行相等。词表全是一两个字时不做包含匹配。包含匹配要求行长不超过词长的两倍加一，OCR 锚点免除此长度限制 |
+| `template` | 按 `template` 在脚本所属包中找图。`region` 可选 `whole`、`top` 或 `bottom`，`threshold` 可覆盖模板阈值。缺图或无法匹配按未命中处理 |
 
-参数用 `params` 声明默认值，脚本里写 `${name}`，调用方传同名参数覆盖。缺参数直接报
-`missing_var`，不拿空串去点屏幕。`phone_run_flow` 的 `params` 是 JSON **对象**
-（`{"rounds":2}`），不是字符串——schema 里就声明成 object，模型不用绕一道转义。
+`exclude` 排除含指定词的候选。`pick` 支持 `first`、`last`、`maxY`、`minY` 和 `nearest`。
+文字目标用 `nearest` 配合 `near` 选最近项。缺锚点时默认取首项，指定 `within` 后则必须找到锚点且垂直距离在指定的千分比范围内。
+`between` 限定上下标题之间的区域，上界必须存在，下界缺失时延伸到屏底。
 
-**同名脚本谁说了算**：内置包在 `capture_plugins_builtin/`、用户包在 `capture_plugins/`，
-两处出现同一个 `flow id` 时以**用户包**为准。所以试新文案不用先删内置包：把改过的
-`plugin.json` 放进 `capture_plugins/qidian/`，下一次调用就跑它。
+### 9.4 决策帧
 
-`pick=maxY` 挑中的是**最靠下那一个**，落指用它当次读到的中心点，不会按名字重查一次取首个——
-同屏常常好几个「查看详情」，重查会把最靠下悄悄换成最靠上。
+`FlowDecision` 按需复用一次判断中的前台包名和相同选择器的结果，包含空结果。`loop.until`、循环体开头的
+`if` 或 `branch` 以及选中路径第一步的 `tap` 可以共用一帧。只计算实际走到的条件，后续步骤、点击重试、下一轮循环和每次 `wait` 轮询都重新判断。
 
-### 9.3 落指为什么先坐标、后 ref
+锚点先于目标查询。判断存在性可复用先前的结果，落指只能直接复用最近一次实际读取的目标。
+中间另查过前台或其他目标，即使未命中，再点先前查过的目标也会换帧，重新读取锚点和目标坐标。
+首次 OCR 可能刷新快照，若仍需使用先前的树节点，Mika 会重新取回配套的 `ref` 与 `snapshotId`。
 
-起点福利中心整页是 H5。真机上照节点发 `phone_tap`（无障碍的点击动作），页面上只起一个
-按下的涟漪，JS 的 `click` 不触发——点「去完成」毫无反应，广告永远不出来，而且 `phone_tap`
-自己回的是 `ok`，看不出问题。同一个位置改用 `phone_gesture` 落指，广告立刻出来。
+宿主可通过 `FlowHost.newFrame()` 提供按需读取的 `FlowFrame`。默认返回 `null`，引擎直接调用 `find`。
+Mika 在帧内按需读取一次 OCR 行表，各选择器独立筛选。模板通过 `findTemplate` 匹配，单次运行沿用选脚本时的模板清单，只缓存最近一张模板的文件内容，每轮重新匹配当前画面。
 
-所以 `FlowHost.tap` 现在**先按中心点落指**：无障碍树的 `bounds` 已经是 0–999（`ScreenReader`
-按屏宽高归一化过），OCR 行本来就是，两条路的中心点同一套网格，和手指点下去一模一样。
-`ref` 留作坐标缺失时的退路。
+### 9.5 轮询与取消
 
-配套的一个前提：**App 必须在任务自己那块屏上**。用户手动开的起点留在主屏，Mika 的手势注进
-虚拟屏，一样是「点下去没反应」；任务里 `phone_launch_app` 起的才在 agent 屏上。所以脚本开头
-先用坐标点书架右上角的「领福利」自己进福利中心，不假设起点已经停在那一页。
-
-### 9.4 边界
-
-- 脚本只能经 `FlowHost` 做六件事：找元素、点元素、点坐标、返回、取前台、记日志。
-  **没有「调用任意工具」的口子**——插件包是用户能放的文件，能力越少越好审。
-- 解释器不认的 `op` 直接判这条脚本坏掉（`unknown_op`），不静默跳过：脚本是行为，跑一半比报错更难查。
-- 未知**字段**忽略，方便以后加参数而不涨 `apiVersion`；改语义才涨。
-- 脚本不带 dex，也不参与抓包注册表——脚本跑不跑和抓包开不开是两件事。
-
-### 9.5 谁跑它
-
-- 解析与解释在 `aau-ui` 的 `com.agent.use.flow`（纯 JVM，宿主可换读屏实现）；
-- 落地在宿主的 `phone_run_flow`：挑当前 App 的脚本、填参数、把每一步接到和手点一样的手机工具上；
-- 内置包每次取插件包目录时都过一遍安装器：磁盘上那份不比 assets 里的旧就跳过，旧了才覆盖
-  （和抓包同一个安装器）。所以**改了内置脚本要把 `version` 往上加**，否则升级完还是跑旧的那份；
-  现场试新文案则不必动版本——放进 `capture_plugins/` 就覆盖内置的同名脚本。
-
-设置页的插件包详情里，`channels` 会多一行 `flow:1`，表示这个包带了脚本。
-
-真机回归是 `FlowPackDeviceTest`（`app/src/androidTest`）：一份写到 `capture_plugins/` 的设置页脚本
-验「用户包即时生效、按前台包名挑脚本、读屏落指都对」，一份打开起点跑内置的 `reward-video`，
-以回执里的 `stopped` 和步数说话。
+- `wait` 按单调时钟检查截止时间，预算包含锚点查询、目标查询和轮询间隔。预算为零时不读屏。阻塞调用可能晚于截止时间返回，迟到的结果不能判为命中或消失。超时优先按 `stop` 正常结束，其次按 `optional` 继续，否则报 `timeout`。
+- `loop` 按正数 `pollMs` 等待。未指定正间隔且本轮没有实际动作或等待时，使用引擎轮询间隔。跑满 `max` 后再检查一次 `until`，仍不满足则正常停止并记录 `loop_exhausted`，`optional=true` 时继续。单次运行最多执行 2,000 步。
+- 外层取消和宿主自身的超时向上传递，不触发降级或重试。脚本结束、出错或取消时，引擎在 `NonCancellable` 中限时尝试撤销可能已安装的 `guards`，保留原始取消原因。

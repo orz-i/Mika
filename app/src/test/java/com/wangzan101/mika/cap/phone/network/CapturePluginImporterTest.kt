@@ -1,6 +1,10 @@
 package com.wangzan101.mika.cap.phone.network
 
 import com.agent.use.common.network.plugin.NetworkCapturePluginRegistry
+import com.wangzan101.mika.core.cap.phone.AppScriptCatalog
+import kotlinx.coroutines.flow.produceIn
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -156,6 +160,13 @@ class CapturePluginImporterTest {
     }
 
     @Test
+    fun anOuterManifestDoesNotHideASecondPackageInAZip() {
+        val archive = zip("nested.zip", mapOf("plugin.json" to spec(), "other/plugin.json" to spec(id = "other")))
+        val result = CapturePluginImporter.stage(archive, "nested.zip", staging)
+        assertEquals(CapturePluginImporter.Reason.Ambiguous, (result as CapturePluginImporter.Outcome.Failed).reason)
+    }
+
+    @Test
     fun anArchiveWithoutAManifestIsNotAPackage() {
         val archive = zip("empty.zip", mapOf("readme.txt" to "nothing here"))
         val outcome = CapturePluginImporter.stage(archive, "empty.zip", staging)
@@ -220,6 +231,127 @@ class CapturePluginImporterTest {
         assertEquals(1, packs.size)
         assertEquals("Acme v2", packs.single().info.title)
         assertEquals(2, packs.single().info.version)
+    }
+
+    private fun flowOnly(name: String, version: Int = 1) = """{
+        "id":"demo","version":$version,"packages":["com.example"],
+        "declaration":{"name":"$name"},
+        "flows":[{"id":"open","steps":[{"op":"log","text":"hello"}]}]
+    }"""
+
+    @Test
+    fun settingsAndAnOpenChatSeeTheSameFlowOnlyPackageAcrossItsLifetime() = runBlocking {
+        val assets = tempFolder.newFolder("assets")
+        val builtin = File(assets, "factory").apply { mkdirs() }
+        File(builtin, "plugin.json").writeText(flowOnly("factory"))
+        val store = CapturePluginProfileStore.forDirectory(tempFolder.root, assets)
+        val hints = store.scriptHints.produceIn(this)
+        suspend fun expect(title: String?) {
+            val expected = listOfNotNull(title)
+            assertEquals(expected, withTimeout(5_000) { hints.receive() }.map { it.packTitle })
+            assertEquals(expected, AppScriptCatalog.hints(store.roots()).map { it.packTitle })
+        }
+        try {
+            expect("factory") // 尚未打开设置或加载注册表。
+            val staged = stageReady(zip("flow.zip", mapOf("demo/plugin.json" to flowOnly("custom"))))
+            assertEquals(listOf("flow:1"), staged.info.channels)
+            store.importPack(staged)
+            expect("custom")
+            assertEquals(listOf("builtin.demo", "external.demo"), store.loadedPacks.map { it.id })
+            assertTrue(store.snapshotEntries().none { it.packageName == "com.example" })
+            store.setPackEnabled("external.demo", false)
+            expect("factory")
+            store.importPack(stageReady(zip("v2.zip", mapOf("plugin.json" to flowOnly("v2", 2)))))
+            assertTrue(store.loadedPacks.single { it.isExternal }.info.disabledByUser)
+            assertEquals("factory", AppScriptCatalog.hints(store.roots()).single().packTitle)
+            store.setPackEnabled("external.demo", true)
+            expect("v2")
+            assertTrue(store.removePack("external.demo"))
+            expect("factory")
+            store.setPackEnabled("builtin.demo", false)
+            expect(null)
+            store.setPackEnabled("builtin.demo", true)
+            expect("factory")
+        } finally {
+            hints.cancel()
+        }
+    }
+
+    @Test
+    fun aLostStagingDirectoryCannotReplaceTheInstalledPack() {
+        val store = CapturePluginProfileStore.forDirectory(tempFolder.root)
+        val staged = stageReady(zip("demo.zip", mapOf("plugin.json" to flowOnly("original"))))
+        store.importPack(staged)
+        val replacement = stageReady(zip("v2.zip", mapOf("plugin.json" to flowOnly("new"))))
+        store.clearStaging()
+        assertTrue(store.importPack(replacement) is CapturePluginImporter.InstallResult.Failed)
+        assertEquals("original", AppScriptCatalog.hints(store.roots()).single().packTitle)
+    }
+
+    @Test
+    fun importingOverAManuallyNamedPackReplacesByManifestIdAndPreservesOtherPacks() {
+        val store = CapturePluginProfileStore.forDirectory(tempFolder.root)
+        val manual = File(store.pluginsDir, "unrelated-name").apply { mkdirs() }
+        File(manual, "plugin.json").writeText(flowOnly("manual"))
+        val occupied = File(store.pluginsDir, "demo").apply { mkdirs() }
+        File(occupied, "plugin.json").writeText(spec(id = "another"))
+        val result = store.importPack(stageReady(zip("demo.zip", mapOf("plugin.json" to flowOnly("replacement")))))
+        assertEquals(CapturePluginImporter.InstallResult.Installed("demo", true), result)
+        assertEquals("replacement", AppScriptCatalog.hints(store.roots()).single().packTitle)
+        assertTrue(store.removePack("external.demo"))
+        assertFalse(manual.exists())
+        assertEquals("external.another", store.snapshotPacks().single().id)
+        val blocked = store.importPack(stageReady(zip("demo.zip", mapOf("plugin.json" to flowOnly("new")))))
+        assertTrue(blocked is CapturePluginImporter.InstallResult.Failed)
+        assertEquals("external.another", store.snapshotPacks().single().id)
+    }
+
+    @Test
+    fun updateFollowsTheEffectiveManifestAndRemovalPreservesAnotherDisabledCopy() {
+        val store = CapturePluginProfileStore.forDirectory(tempFolder.root)
+        val original = File(store.pluginsDir, "demo").apply { mkdirs() }
+        val active = File(store.pluginsDir, "z-custom").apply { mkdirs() }
+        File(original, "plugin.json").writeText(flowOnly("original"))
+        File(active, "plugin.json").writeText(flowOnly("active"))
+        fun title() = AppScriptCatalog.hints(store.roots()).singleOrNull()?.packTitle
+        assertEquals("active", title())
+        store.importPack(stageReady(zip("v2.zip", mapOf("plugin.json" to flowOnly("updated", 2)))))
+        assertEquals("updated", title())
+        store.setPackEnabled("external.demo", false)
+        assertTrue(store.removePack("external.demo"))
+        assertFalse(active.exists())
+        assertTrue(original.isDirectory)
+        assertNull(title())
+        store.setPackEnabled("external.demo", true)
+        assertEquals("original", title())
+    }
+
+    @Test
+    fun removingASelectedCopyChecksTheDirectoryAndTheCurrentId() {
+        val store = CapturePluginProfileStore.forDirectory(tempFolder.root)
+        val original = File(store.pluginsDir, "demo").apply { mkdirs() }
+        val active = File(store.pluginsDir, "z-custom").apply { mkdirs() }
+        File(original, "plugin.json").writeText(flowOnly("original"))
+        File(active, "plugin.json").writeText(flowOnly("active"))
+        val selected = store.snapshotPacks().first().info
+        assertTrue(store.removePack(selected.id, selected.dir))
+        assertFalse(original.exists())
+        assertEquals("active", AppScriptCatalog.hints(store.roots()).single().packTitle)
+        original.mkdirs()
+        File(original, "plugin.json").writeText(spec(id = "replacement"))
+        assertFalse(store.removePack(selected.id, selected.dir))
+        assertTrue(original.isDirectory)
+        assertTrue(active.isDirectory)
+    }
+
+    @Test
+    fun invalidManifestDirectoryIsNotAnInstallationOfTheSameName() {
+        val store = CapturePluginProfileStore.forDirectory(tempFolder.root)
+        val dir = File(store.pluginsDir, "demo").apply { mkdirs() }
+        val file = File(dir, "plugin.json").apply { writeText("{") }
+        val result = store.importPack(stageReady(zip("demo.zip", mapOf("plugin.json" to flowOnly("new")))))
+        assertTrue(result is CapturePluginImporter.InstallResult.Failed)
+        assertEquals("{", file.readText())
     }
 
     @Test

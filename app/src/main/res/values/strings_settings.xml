@@ -435,6 +435,9 @@
     <string name="network_capture_packs_channel_cronet">Cronet offsets ×%1$d</string>
     <string name="network_capture_packs_channel_jni">In-process hooks ×%1$d</string>
     <string name="network_capture_packs_channel_codec">Response decoders ×%1$d</string>
+    <string name="network_capture_packs_channel_flow">App flows ×%1$d</string>
+    <string name="network_capture_packs_channel_api">API scripts ×%1$d</string>
+    <string name="network_capture_packs_channel_template">Image templates ×%1$d</string>
     <string name="network_capture_packs_channel_host">Host fixup</string>
     <string name="network_capture_packs_channel_code">dex code</string>
     <string name="network_capture_packs_import">Import plugin package</string>

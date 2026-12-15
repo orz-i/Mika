@@ -392,15 +392,16 @@ fun CapturePluginProfilesScreen(onBack: () -> Unit) {
 
     fun refreshEntries() {
         entries = store.snapshotEntries()
-        packs = store.snapshotPacks()
+        packs = store.loadedPacks
     }
 
     LaunchedEffect(store) {
-        store.loadIntoRegistry()
+        withContext(Dispatchers.IO) {
+            store.clearStaging()
+            store.loadIntoRegistry()
+        }
         refreshEntries()
         installedApps = withContext(Dispatchers.IO) {
-            // 上一次导入要是被杀在确认框上，暂存目录还在；顺手清掉。
-            store.clearStaging()
             runCatching { launchableApps(context.packageManager, context.packageName) }.getOrDefault(emptyList())
         }
     }
@@ -441,8 +442,10 @@ fun CapturePluginProfilesScreen(onBack: () -> Unit) {
             refreshEntries()
         },
         onTogglePack = { id, enabled ->
-            store.setPackEnabled(id, enabled)
-            refreshEntries()
+            scope.launch {
+                withContext(Dispatchers.IO) { store.setPackEnabled(id, enabled) }
+                refreshEntries()
+            }
         },
         onImportPack = {
             pickPack.launch(
@@ -454,9 +457,9 @@ fun CapturePluginProfilesScreen(onBack: () -> Unit) {
                 ),
             )
         },
-        onRemovePack = { id ->
+        onRemovePack = { pack ->
             scope.launch {
-                withContext(Dispatchers.IO) { store.removePack(id) }
+                withContext(Dispatchers.IO) { store.removePack(pack.id, pack.info.dir) }
                 refreshEntries()
             }
         },
@@ -470,7 +473,7 @@ fun CapturePluginProfilesScreen(onBack: () -> Unit) {
     when (val s = importState) {
         is PackImportState.Confirm -> ImportPackDialog(
             staged = s.staged,
-            installed = packs.firstOrNull { it.id == s.staged.info.id },
+            installed = CapturePluginImporter.updateTarget(packs.map { it.info }, s.staged.info.id),
             onDismiss = {
                 CapturePluginImporter.discard(s.staged)
                 importState = null
@@ -548,7 +551,7 @@ private fun stagePickedPack(
 @Composable
 private fun ImportPackDialog(
     staged: CapturePluginImporter.Staged,
-    installed: CapturePluginPack?,
+    installed: ExternalCapturePluginLoader.PackInfo?,
     onDismiss: () -> Unit,
     onInstall: () -> Unit,
 ) {
@@ -615,7 +618,7 @@ private fun ImportPackDialog(
                 }
                 if (installed != null) {
                     Text(
-                        stringResource(R.string.network_capture_packs_import_replace, installed.info.version),
+                        stringResource(R.string.network_capture_packs_import_replace, installed.version),
                         Modifier.padding(top = 10.dp),
                         style = MikaType.Caption,
                         color = c.ink3,
@@ -684,7 +687,7 @@ fun CapturePluginProfilesContent(
     /** 选一个 .zip / plugin.json 导入。真正装不装，由调用方再问一次。 */
     onImportPack: () -> Unit = {},
     /** 删掉一个外部插件包。内置包不给删，对它该做的是关掉开关。 */
-    onRemovePack: (id: String) -> Unit = {},
+    onRemovePack: (CapturePluginPack) -> Unit = {},
 ) {
     val appLabels = remember(installedApps) { installedApps.toMap() }
     var draft by remember { mutableStateOf<CapturePluginDraft?>(null) }
@@ -693,6 +696,10 @@ fun CapturePluginProfilesContent(
     var appSearch by remember { mutableStateOf("") }
     var confirmingResetAll by remember { mutableStateOf(false) }
     var packDetail by remember { mutableStateOf<CapturePluginPack?>(null) }
+    val duplicateIds = remember(packs) { packs.groupingBy { it.id }.eachCount().filterValues { it > 1 }.keys }
+    fun packTitle(pack: CapturePluginPack) = if (pack.id in duplicateIds) {
+        "${pack.displayTitle} · ${File(pack.info.dir).name}/"
+    } else pack.displayTitle
     var removingPack by remember { mutableStateOf<CapturePluginPack?>(null) }
     var scanInputOpen by remember { mutableStateOf(false) }
     var scanPackageInput by remember { mutableStateOf("com.xingin.xhs") }
@@ -742,7 +749,7 @@ fun CapturePluginProfilesContent(
                 }
                 ListRow(
                     icon = MikaIcons.Apps,
-                    title = pack.displayTitle,
+                    title = packTitle(pack),
                     subtitle = packScopeSummary(info),
                     detail = packChannelText(info).takeIf { it.isNotEmpty() },
                     first = idx == 0,
@@ -756,7 +763,7 @@ fun CapturePluginProfilesContent(
                         MikaSwitch(
                             checked = info.enabled,
                             onCheckedChange = { onTogglePack(pack.id, it) },
-                            enabled = info.error == null,
+                            enabled = info.error == null && !info.disabledInFile,
                         )
                     }
                 }
@@ -1366,12 +1373,12 @@ fun CapturePluginProfilesContent(
     }
 
     // 开关状态以最新一份 packs 为准：弹窗里点开关后，手里那个对象就是旧的了。
-    val detail = packDetail?.let { open -> packs.firstOrNull { it.id == open.id } ?: open }
+    val detail = packDetail?.let { open -> packs.firstOrNull { it.id == open.id && it.info.dir == open.info.dir } }
     if (detail != null) {
         val info = detail.info
         MikaDialog(
             onDismissRequest = { packDetail = null },
-            title = { Text(detail.displayTitle) },
+            title = { Text(packTitle(detail)) },
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState())) {
                     Text(
@@ -1460,7 +1467,7 @@ fun CapturePluginProfilesContent(
                         MikaSwitch(
                             checked = info.enabled,
                             onCheckedChange = { onTogglePack(info.id, it) },
-                            enabled = info.error == null,
+                            enabled = info.error == null && !info.disabledInFile,
                         )
                     }
                     // 内置包在 assets 里，删了下次启动又回来——对它该做的是关掉上面的开关。
@@ -1496,7 +1503,7 @@ fun CapturePluginProfilesContent(
                 Text(
                     stringResource(
                         R.string.network_capture_packs_remove_title,
-                        removing.displayTitle,
+                        packTitle(removing),
                     ),
                 )
             },
@@ -1505,7 +1512,7 @@ fun CapturePluginProfilesContent(
                 TextButton(
                     onClick = {
                         removingPack = null
-                        onRemovePack(removing.id)
+                        onRemovePack(removing)
                     },
                 ) {
                     Text(
@@ -1588,6 +1595,9 @@ private fun packChannelText(info: ExternalCapturePluginLoader.PackInfo): String 
     if (info.cronetRules > 0) add(stringResource(R.string.network_capture_packs_channel_cronet, info.cronetRules))
     if (info.jniRules > 0) add(stringResource(R.string.network_capture_packs_channel_jni, info.jniRules))
     if (info.codecs > 0) add(stringResource(R.string.network_capture_packs_channel_codec, info.codecs))
+    if (info.flows > 0) add(stringResource(R.string.network_capture_packs_channel_flow, info.flows))
+    if (info.apis > 0) add(stringResource(R.string.network_capture_packs_channel_api, info.apis))
+    if (info.templates > 0) add(stringResource(R.string.network_capture_packs_channel_template, info.templates))
     if (info.hostFix) add(stringResource(R.string.network_capture_packs_channel_host))
     if (info.hasCode) add(stringResource(R.string.network_capture_packs_channel_code))
 }.joinToString(" · ")

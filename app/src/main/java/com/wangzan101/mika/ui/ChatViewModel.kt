@@ -463,12 +463,12 @@ class ChatViewModel(
     /** 正在跟用户学习时不另开任务，也不把这句话记成已经开始。 */
     private val teaching: () -> Boolean = { false },
     private val onTeachingBlocked: () -> Unit = {},
-    /**
-     * 本机插件包里的 App 脚本（起点读书的视频激励这一类），输入框上方那排可选入口。
-     * 内容全来自 `plugin.json`：换了文案、加了脚本，重启一次就跟着变，代码里没有哪个 App 的名字。
-     */
-    val appScripts: List<com.wangzan101.mika.core.cap.phone.AppScriptHint> = emptyList(),
+    appScripts: List<com.wangzan101.mika.core.cap.phone.AppScriptHint> = emptyList(),
+    /** 输入框上方的 App 脚本入口，跟随设置里的导入、删除和启停。 */
+    val appScriptHints: StateFlow<List<com.wangzan101.mika.core.cap.phone.AppScriptHint>> = MutableStateFlow(appScripts),
 ) {
+    val appScripts get() = appScriptHints.value
+
     /** 用户在对话页上关掉留在后台的那一页。 */
     fun closeKeptPage() = closeKept()
 

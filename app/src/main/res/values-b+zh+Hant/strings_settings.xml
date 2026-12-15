@@ -414,6 +414,9 @@
     <string name="network_capture_packs_channel_cronet">Cronet 偏移 ×%1$d</string>
     <string name="network_capture_packs_channel_jni">行程內入口 ×%1$d</string>
     <string name="network_capture_packs_channel_codec">回應解碼 ×%1$d</string>
+    <string name="network_capture_packs_channel_flow">應用程式腳本 ×%1$d</string>
+    <string name="network_capture_packs_channel_api">介面腳本 ×%1$d</string>
+    <string name="network_capture_packs_channel_template">圖片範本 ×%1$d</string>
     <string name="network_capture_packs_channel_host">網域補全</string>
     <string name="network_capture_packs_channel_code">dex 程式碼</string>
     <string name="network_capture_packs_import">匯入外掛套件</string>

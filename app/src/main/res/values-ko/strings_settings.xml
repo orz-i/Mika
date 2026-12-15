@@ -414,6 +414,9 @@
     <string name="network_capture_packs_channel_cronet">Cronet 오프셋 ×%1$d</string>
     <string name="network_capture_packs_channel_jni">프로세스 내 후킹 ×%1$d</string>
     <string name="network_capture_packs_channel_codec">응답 디코더 ×%1$d</string>
+    <string name="network_capture_packs_channel_flow">앱 스크립트 ×%1$d</string>
+    <string name="network_capture_packs_channel_api">API 스크립트 ×%1$d</string>
+    <string name="network_capture_packs_channel_template">이미지 템플릿 ×%1$d</string>
     <string name="network_capture_packs_channel_host">호스트 보정</string>
     <string name="network_capture_packs_channel_code">dex 코드</string>
     <string name="network_capture_packs_import">플러그인 패키지 가져오기</string>

@@ -434,6 +434,9 @@
     <string name="network_capture_packs_channel_cronet">Deslocamentos Cronet ×%1$d</string>
     <string name="network_capture_packs_channel_jni">Ganchos no processo ×%1$d</string>
     <string name="network_capture_packs_channel_codec">Decodificadores de resposta ×%1$d</string>
+    <string name="network_capture_packs_channel_flow">Fluxos de aplicativos ×%1$d</string>
+    <string name="network_capture_packs_channel_api">Scripts de API ×%1$d</string>
+    <string name="network_capture_packs_channel_template">Modelos de imagem ×%1$d</string>
     <string name="network_capture_packs_channel_host">Correção de host</string>
     <string name="network_capture_packs_channel_code">Código dex</string>
     <string name="network_capture_packs_import">Importar pacote de extensão</string>

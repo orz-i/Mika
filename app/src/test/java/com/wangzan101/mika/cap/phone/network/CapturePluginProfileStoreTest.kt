@@ -86,6 +86,36 @@ class CapturePluginProfileStoreTest {
     }
 
     @Test
+    fun firstUseInstallsTemplateAndManifestTogetherAndOnlyUpgradesHigherVersions() {
+        val assets = tempFolder.newFolder("assets")
+        val dir = File(assets, "manual-dir").apply { mkdirs() }
+        val image = File(dir, "images/icon.png").apply { parentFile!!.mkdirs() }
+        File(dir, "images/unrelated.png").writeText("scratch")
+        fun writeVersion(version: Int) {
+            File(dir, "plugin.json").writeText(
+                """{"id":"demo","version":$version,"packages":["a.b"],
+                   "templates":[{"id":"icon","file":"images/icon.png"}]}"""
+            )
+            image.writeText("image$version")
+        }
+        writeVersion(1)
+        val store = CapturePluginProfileStore.forDirectory(tempFolder.root, assets)
+        val root = store.roots().first()
+        val installed = File(root, "manual-dir/images/icon.png")
+        assertEquals("image1", installed.readText())
+        assertFalse(File(installed.parentFile, "unrelated.png").exists())
+        installed.writeText("edited")
+        store.loadIntoRegistry()
+        assertEquals(listOf("template:1"), store.loadedPacks.single().info.channels)
+        CapturePluginProfileStore.forDirectory(tempFolder.root, assets).roots()
+        assertEquals("edited", installed.readText())
+        writeVersion(2)
+        val upgraded = CapturePluginProfileStore.forDirectory(tempFolder.root, assets)
+        assertEquals(2, upgraded.snapshotPacks().single().info.version)
+        assertEquals("image2", installed.readText())
+    }
+
+    @Test
     fun snapshotPacksCarriesTheDeclarationFromEachPackage() {
         val store = newStore()
         val packs = store.snapshotPacks()

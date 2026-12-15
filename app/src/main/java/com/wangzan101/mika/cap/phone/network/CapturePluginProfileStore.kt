@@ -9,7 +9,14 @@ import com.agent.use.common.network.plugin.EbpfProbeProfile
 import com.agent.use.common.network.plugin.NetworkCapturePluginRegistry
 import com.agent.use.common.network.plugin.external.BuiltinCapturePluginPackages
 import com.agent.use.common.network.plugin.external.ExternalCapturePluginLoader
+import com.wangzan101.mika.core.cap.phone.AppScriptCatalog
+import com.wangzan101.mika.core.cap.phone.PluginPackFiles
 import java.io.File
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 
 /**
  * 端侧抓包 eBPF 插件/偏移覆盖配置条目，用于在设置页展示默认插件与自定义覆盖。
@@ -57,7 +64,7 @@ data class CapturePluginPack(
 class CapturePluginProfileStore(
     private val filesDir: File?,
     private val builtinPackages: List<BuiltinCapturePluginPackages.Package> = emptyList(),
-    /** 内置包目录里的非 JSON 文件（Flow 的图片模板）也从这里装；纯目录调试时为 null。 */
+    /** APK 中的内置清单和图片模板，首次取根目录时才打开。 */
     private val assets: android.content.res.AssetManager? = null,
 ) {
 
@@ -65,22 +72,24 @@ class CapturePluginProfileStore(
         private const val TAG = "CapturePluginStore"
 
         /** 被用户关掉的插件包 id，每行一个。放在这里而不是改 `plugin.json`：包是只读的货。 */
-        const val STATE_FILE_NAME = "capture_plugin_state.txt"
+        const val STATE_FILE_NAME = PluginPackFiles.STATE_FILE_NAME
 
         /**
          * 跨实例的锁。
          *
-         * `loadIntoRegistry()` 是"清空注册表 → 逐个注册"，实例锁挡不住并发：调用方
-         * （`PhoneNetworkManager`、设置页）每次都是 `forContext()` 新建一个 store。
-         * 两次交错就会一边清掉另一边刚注册的包。
+         * 文件变更与注册表刷新要串行，避免清掉另一个入口刚注册的包。
          */
         private val LOAD_LOCK = Any()
 
-        fun forContext(context: Context?): CapturePluginProfileStore = CapturePluginProfileStore(
-            runCatching { context?.filesDir }.getOrNull(),
-            BuiltinCapturePluginPackages.fromAssets(context?.assets),
-            context?.assets,
-        )
+        private var appStore: CapturePluginProfileStore? = null
+
+        fun forContext(context: Context?): CapturePluginProfileStore {
+            val dir = runCatching { context?.filesDir }.getOrNull() ?: return CapturePluginProfileStore(null)
+            return synchronized(LOAD_LOCK) {
+                appStore?.takeIf { it.filesDir == dir }
+                    ?: CapturePluginProfileStore(dir, assets = context?.assets).also { appStore = it }
+            }
+        }
 
         /** 测试与本地调试用：内置包从磁盘目录读，布局与 assets 一致。 */
         fun forDirectory(dir: File, builtinAssetDir: File? = null): CapturePluginProfileStore =
@@ -106,6 +115,33 @@ class CapturePluginProfileStore(
     val stagingDir: File?
         get() = filesDir?.let { File(it, CapturePluginImporter.STAGING_DIR_NAME) }
 
+    private var installed = false
+    private var cleanedInstalls = false
+    private val revision = MutableStateFlow(0L)
+
+    /** 聊天页可以跨设置页存活，不能只在创建 ViewModel 时读一次。 */
+    val scriptHints = revision.map { AppScriptCatalog.hints(roots()) }.distinctUntilChanged().flowOn(Dispatchers.IO)
+
+    fun roots(): List<File> = synchronized(LOAD_LOCK) {
+        ensureBuiltinInstalled()
+        listOfNotNull(builtinPluginsDir, pluginsDir)
+    }
+
+    private fun ensureBuiltinInstalled() {
+        val root = builtinPluginsDir ?: return
+        if (installed && root.isDirectory) return
+        val packages = builtinPackages.ifEmpty { BuiltinCapturePluginPackages.fromAssets(assets) }
+        if (packages.isEmpty()) return
+        val report = BuiltinCapturePluginPackages.install(packages, root, assets = assets)
+        installed = report.failed.isEmpty()
+        report.failed.forEach { Log.w(TAG, "Failed to install builtin capture plugin: $it") }
+    }
+
+    /** 本轮注册已读取过完整清单，设置页可以直接复用。 */
+    @Volatile
+    var loadedPacks: List<CapturePluginPack> = emptyList()
+        private set
+
     fun ensurePluginsDir(): File? = pluginsDir?.apply { if (!isDirectory) mkdirs() }
 
     /**
@@ -114,7 +150,6 @@ class CapturePluginProfileStore(
      * 装完不清禁用状态：同一个 id 之前被用户关掉过，这次导入不该把它悄悄打开——
      * 那是用户的决定，不是包的属性。
      */
-    @Synchronized
     fun importPack(staged: CapturePluginImporter.Staged): CapturePluginImporter.InstallResult {
         val dir = pluginsDir ?: return CapturePluginImporter.InstallResult.Failed(
             CapturePluginImporter.Reason.Unreadable,
@@ -136,27 +171,22 @@ class CapturePluginProfileStore(
      *
      * 只删 `capture_plugins` 的直接子目录，不看注册表给的路径——注册表里的路径来自插件自己。
      */
-    @Synchronized
-    fun removePack(id: String): Boolean {
+    fun removePack(id: String, directory: String? = null): Boolean = synchronized(LOAD_LOCK) {
+        if (!id.startsWith(EXTERNAL_PLUGIN_ID_PREFIX)) return false
         val root = pluginsDir ?: return false
-        val pack = try {
-            ExternalCapturePluginLoader.inspect(root, EXTERNAL_PLUGIN_ID_PREFIX, verifyChecksum = false)
-                .firstOrNull { it.id == id }
-        } catch (t: Throwable) {
-            Log.w(TAG, "Failed to inspect capture plugins: ${t.message}")
-            return false
-        } ?: return false
-        val dir = File(pack.dir)
-        if (dir.parentFile?.canonicalFile != root.canonicalFile) {
+        val copies = ExternalCapturePluginLoader.inspect(root, verifyChecksum = false).filter { it.id == id }
+        val selected = if (directory == null) CapturePluginImporter.updateTarget(copies, id)
+            else copies.singleOrNull { it.dir == directory }
+        val dir = File(selected?.dir ?: return false)
+        if (dir.canonicalFile != File(root.canonicalFile, dir.name)) {
             Log.w(TAG, "Refusing to delete ${dir.absolutePath}: not a direct child of $root")
             return false
         }
         if (!dir.deleteRecursively()) return false
-        synchronized(LOAD_LOCK) {
-            val left = readDisabledPacks() - id
-            writeDisabledPacks(left)
-            loadIntoRegistry()
+        if (copies.none { it.dir != selected.dir && it.packages.isNotEmpty() }) {
+            writeDisabledPacks(readDisabledPacks() - id)
         }
+        loadIntoRegistry()
         Log.i(TAG, "Removed capture plugin $id")
         return true
     }
@@ -170,9 +200,12 @@ class CapturePluginProfileStore(
         val disabled = readDisabledPacks()
         // 上一次导入被杀在改名前后留下的中间目录。加载器本来就不扫 `.` 开头的目录，
         // 但它会一直占着地方，而且用户看不见。
-        pluginsDir?.listFiles()
-            ?.filter { it.isDirectory && it.name.startsWith(CapturePluginImporter.INSTALL_TMP_PREFIX) }
-            ?.forEach { it.deleteRecursively() }
+        if (!cleanedInstalls) {
+            pluginsDir?.listFiles()
+                ?.filter { it.name.startsWith(CapturePluginImporter.INSTALL_TMP_PREFIX) && it.isDirectory }
+                ?.forEach { it.deleteRecursively() }
+            cleanedInstalls = true
+        }
         // 先把上一次注册的包摘掉：关掉一个包之后它要是还挂在注册表里，等于没关。
         for (id in NetworkCapturePluginRegistry.listPluginIds()) {
             if (id.startsWith(BUILTIN_PLUGIN_ID_PREFIX) || id.startsWith(EXTERNAL_PLUGIN_ID_PREFIX)) {
@@ -180,8 +213,11 @@ class CapturePluginProfileStore(
             }
         }
         // 先装内置包、再装外部包，最后套覆盖配置：覆盖是"改参数"，本来就该后落。
-        loadBuiltinPlugins(disabled)
-        loadExternalPlugins(disabled)
+        val builtin = loadBuiltinPlugins(disabled)
+        val external = loadExternalPlugins(disabled)
+        loadedPacks = builtin.packs.map { CapturePluginPack(it, isBuiltin = true) } +
+            external.packs.map { CapturePluginPack(it, isBuiltin = false) }
+        revision.value++
         val file = overrideFile ?: return@synchronized 0
         if (!file.isFile) return@synchronized 0
         try {
@@ -194,15 +230,9 @@ class CapturePluginProfileStore(
 
     // ------------------------------------------------------------------ 插件包开关
 
-    @Synchronized
     fun readDisabledPacks(): Set<String> {
-        val file = stateFile ?: return emptySet()
-        if (!file.isFile) return emptySet()
         return try {
-            file.readLines()
-                .map { it.substringBefore('#').trim() }
-                .filter { it.isNotEmpty() }
-                .toSet()
+            PluginPackFiles.disabledIds(stateFile)
         } catch (t: Throwable) {
             Log.w(TAG, "Failed to read capture plugin state: ${t.message}")
             emptySet()
@@ -215,7 +245,6 @@ class CapturePluginProfileStore(
      * 写完立刻重装注册表，否则要等下一次抓包 attach 才生效——用户在设置页点开关，
      * 期望的是马上生效。
      */
-    @Synchronized
     fun setPackEnabled(id: String, enabled: Boolean) {
         val clean = id.trim()
         if (clean.isEmpty()) return
@@ -231,10 +260,10 @@ class CapturePluginProfileStore(
     /**
      * 列出磁盘上的所有插件包（内置 + 外部），带声明与开关状态。
      *
-     * 只读：不注册、不加载 dex，可以在界面线程直接调。
+     * 首次使用先准备内置包，只检查清单，不注册、不加载代码。
      */
-    @Synchronized
-    fun snapshotPacks(): List<CapturePluginPack> {
+    fun snapshotPacks(): List<CapturePluginPack> = synchronized(LOAD_LOCK) {
+        ensureBuiltinInstalled()
         val disabled = readDisabledPacks()
         val builtin = ExternalCapturePluginLoader.inspect(
             rootDir = builtinPluginsDir,
@@ -271,16 +300,11 @@ class CapturePluginProfileStore(
      *
      * 内置包与外部包是同一份 `plugin.json` 结构，只是 id 前缀是 `builtin.`。
      */
-    @Synchronized
-    fun loadBuiltinPlugins(disabledIds: Set<String> = readDisabledPacks()): ExternalCapturePluginLoader.Report {
+    fun loadBuiltinPlugins(
+        disabledIds: Set<String> = readDisabledPacks(),
+    ): ExternalCapturePluginLoader.Report = synchronized(LOAD_LOCK) {
         val root = builtinPluginsDir ?: return ExternalCapturePluginLoader.Report()
-        if (builtinPackages.isEmpty()) return ExternalCapturePluginLoader.Report()
-        BuiltinCapturePluginPackages.install(builtinPackages, root, assets = assets).let { report ->
-            if (report.installed.isNotEmpty()) {
-                Log.i(TAG, "Installed builtin capture plugins: ${report.installed.joinToString()}")
-            }
-            report.failed.forEach { Log.w(TAG, "Failed to install builtin capture plugin: $it") }
-        }
+        ensureBuiltinInstalled()
         val parent = javaClass.classLoader ?: return ExternalCapturePluginLoader.Report()
         val report = try {
             ExternalCapturePluginLoader.load(
@@ -304,8 +328,9 @@ class CapturePluginProfileStore(
      *
      * 单个包坏掉只记日志，不影响其它包，也不影响抓包本身。
      */
-    @Synchronized
-    fun loadExternalPlugins(disabledIds: Set<String> = readDisabledPacks()): ExternalCapturePluginLoader.Report {
+    fun loadExternalPlugins(
+        disabledIds: Set<String> = readDisabledPacks(),
+    ): ExternalCapturePluginLoader.Report = synchronized(LOAD_LOCK) {
         val dir = pluginsDir
         val parent = javaClass.classLoader ?: return ExternalCapturePluginLoader.Report()
         val report = try {

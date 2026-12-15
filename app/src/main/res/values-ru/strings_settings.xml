@@ -444,6 +444,9 @@
     <string name="network_capture_packs_channel_cronet">Смещения Cronet ×%1$d</string>
     <string name="network_capture_packs_channel_jni">Внутрипроцессные перехваты ×%1$d</string>
     <string name="network_capture_packs_channel_codec">Декодеры ответов ×%1$d</string>
+    <string name="network_capture_packs_channel_flow">Сценарии приложений ×%1$d</string>
+    <string name="network_capture_packs_channel_api">Сценарии API ×%1$d</string>
+    <string name="network_capture_packs_channel_template">Шаблоны изображений ×%1$d</string>
     <string name="network_capture_packs_channel_host">Исправление хоста</string>
     <string name="network_capture_packs_channel_code">Код dex</string>
     <string name="network_capture_packs_import">Импорт пакета расширения</string>

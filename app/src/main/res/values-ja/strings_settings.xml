@@ -414,6 +414,9 @@
     <string name="network_capture_packs_channel_cronet">Cronet オフセット ×%1$d</string>
     <string name="network_capture_packs_channel_jni">プロセス内フック ×%1$d</string>
     <string name="network_capture_packs_channel_codec">レスポンスデコーダ ×%1$d</string>
+    <string name="network_capture_packs_channel_flow">アプリのフロー ×%1$d</string>
+    <string name="network_capture_packs_channel_api">API スクリプト ×%1$d</string>
+    <string name="network_capture_packs_channel_template">画像テンプレート ×%1$d</string>
     <string name="network_capture_packs_channel_host">ホスト補正</string>
     <string name="network_capture_packs_channel_code">dex コード</string>
     <string name="network_capture_packs_import">プラグインパッケージを読み込む</string>

@@ -414,6 +414,9 @@
     <string name="network_capture_packs_channel_cronet">Offset Cronet ×%1$d</string>
     <string name="network_capture_packs_channel_jni">Hook dalam proses ×%1$d</string>
     <string name="network_capture_packs_channel_codec">Dekoder respons ×%1$d</string>
+    <string name="network_capture_packs_channel_flow">Alur aplikasi ×%1$d</string>
+    <string name="network_capture_packs_channel_api">Skrip API ×%1$d</string>
+    <string name="network_capture_packs_channel_template">Templat gambar ×%1$d</string>
     <string name="network_capture_packs_channel_host">Perbaikan host</string>
     <string name="network_capture_packs_channel_code">Kode dex</string>
     <string name="network_capture_packs_import">Impor paket plugin</string>
