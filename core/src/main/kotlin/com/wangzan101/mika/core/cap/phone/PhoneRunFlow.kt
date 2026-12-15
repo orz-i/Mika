@@ -499,21 +499,9 @@ internal object PhoneRunFlow : PhoneTool {
                 val y = (center.getOrNull(1) as? JsonPrimitive)?.intOrNull ?: return@mapNotNull null
                 FlowHit(name = name, center = x to y, fromText = true)
             }
-            val keys = selector.texts
-            if (keys.isEmpty()) return lines
-            val exact = lines.filter { line -> keys.any { line.name.trim().equals(it.trim(), ignoreCase = true) } }
-            // OCR 给的是整行（「激励任务 去完成」合成一行），整串相等很少成立；
-            // 和 a11y 同一条规矩：整行就是这个词的优先，没有才退回包含——
-            // 但一两个字的词不兜底，理由同上（「我」会命中整段书评）。
-            if (exact.isNotEmpty()) return exact
-            if (keys.all { it.trim().length < 3 }) return emptyList()
-            // 同 a11y 那条：整行比词长太多就是一句话，不是按钮（「听一分钟就知道了」≠「知道了」）。
-            return lines.filter { line ->
-                keys.any { k ->
-                    val w = k.trim()
-                    line.name.contains(w, ignoreCase = true) && line.name.trim().length <= w.length * 2 + 1
-                }
-            }
+            // 锚点不做长度闸：锚点是标题，天生就长（「再完成3个广告任务得10点章节卡」20 字），
+            // 闸只该管「要点的东西」——3 字的「知道了」不许命中 8 字的广告文案。
+            return textLineHits(lines, selector.texts, lengthGate = !selector.anchor)
         }
 
         /**
@@ -634,3 +622,37 @@ private const val TEXT_ONLY = "{\"text\":true}"
 /** 逗号分隔的词表拆开。 */
 private fun splitTexts(raw: String): List<String> =
     raw.split(',', '，').map(String::trim).filter(String::isNotEmpty)
+
+/**
+ * 屏上文字（OCR 整行）怎么对上选择器的词表。
+ *
+ * OCR 给的是整行：「激励任务 去完成」合成一行，「完成3个广告任务得奖励」11 个字一整条。
+ * 所以整串相等很少成立，规则是：
+ * 1. **整行恰好等于某个词** → 只留这些（「去完成」精确命中时不该再带回别的行）；
+ * 2. 一两个字的词不做包含兜底（「我」会命中整段书评，「福利」命中「领福利」）；
+ * 3. 包含兜底要求**整行长度 ≤ 词长×2+1**——超出这条就是「一句话」，不是按钮：
+ *    「听一分钟就知道了」（8 字）不该被 3 字的「知道了」抓走；
+ *    而锚点 `taskNearTexts` 也因此必须够长，7 字的「广告任务得奖励」对 11 字的整行
+ *    （11 ≤ 15）过得去，4 字的「广告任务」（11 > 9）过不去——2026-12-11 实测，
+ *    锚点永远查不到，收手判据永远不成立。
+ *
+ * 抽出来是为了能被单测钉住：它是纯函数，跑真机的条件（整行多长、词多长）在测试里能复现。
+ */
+internal fun textLineHits(
+    lines: List<FlowHit>,
+    keys: List<String>,
+    /** false = 这次是查锚点/区块标题，跳过长度闸（标题比词长得多是常态，不是误命中）。 */
+    lengthGate: Boolean = true,
+): List<FlowHit> {
+    if (keys.isEmpty()) return lines
+    val exact = lines.filter { line -> keys.any { line.name.trim().equals(it.trim(), ignoreCase = true) } }
+    if (exact.isNotEmpty()) return exact
+    if (keys.all { it.trim().length < 3 }) return emptyList()
+    return lines.filter { line ->
+        keys.any { k ->
+            val w = k.trim()
+            line.name.contains(w, ignoreCase = true) &&
+                (!lengthGate || line.name.trim().length <= w.length * 2 + 1)
+        }
+    }
+}
