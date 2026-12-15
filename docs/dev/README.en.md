@@ -12,6 +12,7 @@ Apart from the knowledge format, the developer docs are in Chinese for now.
 | --- | --- |
 | [architecture.md](architecture.md) | The overall structure as the code stands, with class names and file paths: main loop, tools, phone control, browser, sandbox, computer access, knowledge and skills |
 | [roadmap.md](roadmap.md) | Done, next, known issues and deferred items |
+| [ledger.md](ledger.md) | Leftover ledger: nothing is a leftover unless it has a row here, with a close condition and a state cell |
 
 ## Writing knowledge and skills
 
