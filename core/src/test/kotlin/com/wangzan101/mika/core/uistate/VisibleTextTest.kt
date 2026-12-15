@@ -40,4 +40,29 @@ class VisibleTextTest {
         assertTrue(shown, "群聊" !in shown)
         assertEquals(null, result.image)
     }
+
+    /**
+     * `text:true` 是脚本要坐标的那条路：H5 的按钮在树里有名字、没有盒子，
+     * 按「树里已有」剔掉就什么都不剩（2026-12-11 起点福利中心，8 个「去完成」全零盒子）。
+     * 这两例一正一反，钉住「默认去重、强制读字保留」两条都还在。
+     */
+    @Test fun forcedTextKeepsLinesTheTreeAlreadyHas() = runTest {
+        val screen = object : ScreenPort by FakeScreen() {
+            override suspend fun snapshot() = ScreenSnapshot("p1", "com.example", listOf(
+                UiElement("@e1", "TextView", "去完成", 834, 818, listOf(790, 800, 878, 836), null, false, false, false),
+            ), 1080, 2400)
+            override suspend fun readVisibleText() = listOf(
+                VisibleTextLine("去完成", listOf(790, 800, 878, 836)),
+            )
+        }
+        val plain = toolDispatcher(screen).executeRead(Part.ToolCall("o", "phone_observe", "{}"))
+        assertTrue(plain.content.toString(), "去完成" !in plain.content["visibleText"].toString())
+
+        val forced = toolDispatcher(screen).executeRead(
+            Part.ToolCall("o", "phone_observe", """{"text":true}"""),
+        )
+        val shown = forced.content["visibleText"].toString()
+        assertTrue(shown, "去完成" in shown)
+        assertTrue(shown, "center" in shown)
+    }
 }
